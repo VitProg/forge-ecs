@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createWorld } from '@forge-ecs/core';
+import { component, createWorld } from '@forge-ecs/core';
 import {
     createUtilityAI,
     defineUtilityAction,
@@ -497,4 +497,100 @@ test('duplicate descriptor references are rejected when composed', () => {
     assert.throws(() => {
         defineUtilityDomain({ channels: [channel, channel] });
     }, /twice/);
+});
+
+test('agent scores use per-entity components and mutable action state is isolated', () => {
+    const Sensor = component(() => {
+        return { visible: false };
+    });
+    const Weapon = component(() => {
+        return { ready: false };
+    });
+    const observedStates = new Map();
+    const patrol = defineUtilityAction({
+        score({ entity }) {
+            return entity.read(Sensor).visible ? 0.1 : 1;
+        },
+    });
+    const pursue = defineUtilityAction({
+        score({ entity }) {
+            return entity.read(Sensor).visible ? 2 : 0;
+        },
+    });
+    const fire = defineUtilityAction({
+        score({ entity }) {
+            return entity.read(Weapon).ready ? 2 : 0;
+        },
+    });
+    const holdFire = defineUtilityAction({
+        score({ entity }) {
+            return entity.read(Weapon).ready ? 0 : 1;
+        },
+    });
+    const observe = defineUtilityAction({
+        score() {
+            return 1;
+        },
+        createState() {
+            return { ticks: 0 };
+        },
+        update({ entity }, state) {
+            state.ticks += 1;
+            observedStates.set(entity, state);
+        },
+    });
+    const movement = defineUtilityChannel({
+        actions: [patrol, pursue],
+    });
+    const combat = defineUtilityChannel({
+        actions: [fire, holdFire],
+    });
+    const observation = defineUtilityChannel({
+        actions: [observe],
+    });
+    const domain = defineUtilityDomain({
+        channels: [movement, combat, observation],
+    });
+    const world = createWorld();
+
+    world.types
+        .component(Sensor)
+        .component(Weapon);
+    const ai = createUtilityAI(world, domain);
+
+    world.initialize();
+    const visibleReady = world
+        .newEntity()
+        .set(Sensor, { visible: true })
+        .set(Weapon, { ready: true });
+    const hiddenEmpty = world
+        .newEntity()
+        .set(Sensor, { visible: false })
+        .set(Weapon, { ready: false });
+
+    ai.add(visibleReady);
+    ai.add(hiddenEmpty);
+    world.update(0.1);
+
+    assert.equal(active(ai, visibleReady, movement), pursue);
+    assert.equal(active(ai, visibleReady, combat), fire);
+    assert.equal(active(ai, hiddenEmpty, movement), patrol);
+    assert.equal(active(ai, hiddenEmpty, combat), holdFire);
+
+    const visibleState = observedStates.get(visibleReady);
+    const hiddenState = observedStates.get(hiddenEmpty);
+
+    assert.ok(visibleState);
+    assert.ok(hiddenState);
+    assert.notEqual(visibleState, hiddenState);
+    visibleState.ticks = 10;
+    world.update(0.1);
+
+    assert.equal(observedStates.get(visibleReady), visibleState);
+    assert.equal(observedStates.get(hiddenEmpty), hiddenState);
+    assert.equal(visibleState.ticks, 11);
+    assert.equal(hiddenState.ticks, 2);
+
+    ai.dispose();
+    world.dispose();
 });

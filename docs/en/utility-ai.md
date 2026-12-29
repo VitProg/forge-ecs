@@ -13,7 +13,7 @@ pnpm add @forge-ecs/core @forge-ecs/utility-ai
 ## Working example
 
 ```ts
-import { createWorld } from '@forge-ecs/core';
+import { component, createWorld } from '@forge-ecs/core';
 import {
     createUtilityAI,
     defineUtilityAction,
@@ -21,40 +21,43 @@ import {
     defineUtilityDomain,
 } from '@forge-ecs/utility-ai';
 
-const world = createWorld();
-let targetVisible = false;
-let weaponReady = true;
+const Sensor = component(() => {
+    return { visible: false };
+});
+const Weapon = component(() => {
+    return { ready: false };
+});
 
 const Patrol = defineUtilityAction({
     name: 'Patrol',
-    createState: () => {
+    createState() {
         return { elapsed: 0 };
     },
-    score: () => {
-        return targetVisible ? 0.1 : 1;
+    score({ entity }) {
+        return entity.read(Sensor).visible ? 0.1 : 1;
     },
-    update: (context, state) => {
-        state.elapsed += context.dtSeconds;
+    update({ dtSeconds }, state) {
+        state.elapsed += dtSeconds;
     },
 });
 const Pursue = defineUtilityAction({
     name: 'Pursue',
-    score: () => {
-        return targetVisible ? 2 : 0;
+    score({ entity }) {
+        return entity.read(Sensor).visible ? 2 : 0;
     },
     minActiveSeconds: 0.25,
     cooldownSeconds: 0.5,
 });
 const Fire = defineUtilityAction({
     name: 'Fire',
-    score: () => {
-        return weaponReady ? 2 : 0;
+    score({ entity }) {
+        return entity.read(Weapon).ready ? 2 : 0;
     },
 });
 const HoldFire = defineUtilityAction({
-    name: 'Hold fire',
-    score: () => {
-        return weaponReady ? 0 : 1;
+    name: 'HoldFire',
+    score({ entity }) {
+        return entity.read(Weapon).ready ? 0 : 1;
     },
 });
 const Movement = defineUtilityChannel({
@@ -68,30 +71,46 @@ const Combat = defineUtilityChannel({
     actions: [Fire, HoldFire],
     thinkIntervalSeconds: 0.05,
 });
-const Drone = defineUtilityDomain({
+const DroneAI = defineUtilityDomain({
     name: 'Drone',
     channels: [Movement, Combat],
 });
 
-const ai = createUtilityAI(world, Drone);
-const drone = world.newEntity();
+const ecs = createWorld();
+ecs.types
+    .component(Sensor)
+    .component(Weapon);
+const ai = createUtilityAI(ecs, DroneAI);
+
+ecs.initialize();
+
+const drone = ecs
+    .newEntity()
+    .set(Sensor, { visible: true })
+    .set(Weapon, { ready: true });
+const scout = ecs
+    .newEntity()
+    .set(Sensor, { visible: false })
+    .set(Weapon, { ready: false });
 
 ai.add(drone);
-world.initialize();
+ai.add(scout);
+ecs.update(1 / 60);
+ai.request(scout, Movement);
+ecs.update(1 / 60);
 
-world.update(1 / 60);
-ai.request(drone, Movement);
-world.update(1 / 60);
-const snapshot = ai.getSnapshot(drone);
-
-console.log(snapshot?.channels);
+console.log(ai.getSnapshot(drone)?.channels);
+console.log(ai.getSnapshot(scout)?.channels);
 
 ai.remove(drone);
+ai.remove(scout);
 ai.dispose();
-world.dispose();
+ecs.dispose();
 ```
 
-Call `createUtilityAI` before `world.initialize()`. It registers a private agent component and one ordered world update system. `world.update(dtSeconds)` advances the ECS and Utility AI together once per frame. The controller does not need a separate tick call.
+The `Sensor` and `Weapon` components are registered before initialization, then each agent receives its own values after `ecs.initialize()`. Scores read gameplay facts from `context.entity`. `createState` holds mutable action runtime state separately per agent. Use world resources or state for genuinely shared data and services, not per-agent sensor or weapon facts.
+
+Call `createUtilityAI` before `ecs.initialize()`. It registers a private agent component and one ordered world update system. `ecs.update(dtSeconds)` advances the ECS and Utility AI together once per frame. The controller does not need a separate tick call.
 
 ## Scores and choices
 
@@ -112,6 +131,18 @@ The runtime uses three phases per world update: evaluate all eligible channels, 
 If an entity is destroyed outside the controller, the runtime discards its stale registration on the next world update. It skips `exit` for an entity already destroyed because its components are no longer safe to read. A snapshot for a stale or unregistered entity is `undefined`.
 
 Calls to `add`, `remove`, `pause`, `resume`, and `dispose` from action callbacks are rejected to prevent reentrant structural changes. `request` is allowed and deferred. The package does not serialize callbacks or mutable action state.
+
+## Runnable enemy-drone example
+
+The runnable example at [enemy-drone.ts](https://github.com/VitProg/forge-ecs/blob/main/packages/utility-ai/examples/enemy-drone.ts) uses `Position`, `Sensor`, and `Energy` components. Its `Movement` channel chooses between `Patrol` and `ApproachThreat`, while `Combat` chooses between `HoldFire` and `FirePulse`. The movement actions keep an `elapsed` timer in `createState`.
+
+Run it from the repository root:
+
+```sh
+corepack pnpm --filter @forge-ecs/utility-ai example
+```
+
+The first update starts in `Patrol` and `HoldFire`. The example then sets the sensor visible at distance `3`, requests both channels, and checks for `ApproachThreat` and `FirePulse`. It prints the choices and removes the agent before disposing the world. This is a headless behavior example with no rendering or UI.
 
 ## Development
 
