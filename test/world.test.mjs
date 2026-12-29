@@ -10,8 +10,7 @@ import {
     relation,
     resource,
     state as defineState,
-    StateBase,
-    FeatureBase,
+    createFeature,
     flatCodec,
 } from '../dist/src/index.js';
 
@@ -290,22 +289,19 @@ test('snapshots fix GID references and preserve state identity, hooks balance ac
         },
     );
 
-    class Health extends StateBase {
-        constructor() {
-            super({ health: 100 }, 1);
-        }
-
-        set(v) {
-            this.setField('health', v, 1);
-        }
-    }
-
-    const healthDef = defineState(
-        () => {
-            return new Health();
+    const healthDef = defineState({
+        stableId: 'health',
+        createData() {
+            return { health: 100 };
         },
-        { stableId: 'health' },
-    );
+        actions(context) {
+            return {
+                set(value) {
+                    context.set('health', value);
+                },
+            };
+        },
+    });
     const counter = resource({ stableId: 'counter' });
     const w = createWorld();
 
@@ -331,7 +327,7 @@ test('snapshots fix GID references and preserve state identity, hooks balance ac
 
     const state = w.state.get(healthDef);
 
-    state.set(80);
+    state.actions.set(80);
 
     const json = w.save();
 
@@ -468,11 +464,10 @@ test('boot failure disposes feature-owned resources and never double frees', () 
         },
     });
 
-    class F extends FeatureBase {
+    const F = createFeature({
         registerServices(w) {
             w.setResource(R, { id: 1 });
-        }
-
+        },
         registerSystems(w) {
             w.systems.addUpdate({
                 init: () => {
@@ -482,12 +477,12 @@ test('boot failure disposes feature-owned resources and never double frees', () 
                     // Дополнительных действий не требуется.
                 },
             });
-        }
-    }
+        },
+    });
 
     const w = createWorld();
 
-    w.addFeature(new F());
+    w.addFeature(F);
     assert.throws(() => {
         return w.initialize();
     });

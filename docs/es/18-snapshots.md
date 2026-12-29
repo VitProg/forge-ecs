@@ -1,6 +1,6 @@
 # Guardar y cargar
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Usa snapshots cuando la aplicación necesite guardar y restaurar después datos del mundo con el esquema registrado explícitamente. `World.save` devuelve una cadena JSON con el snapshot lógico versión 1. `World.load` la acepta y puede recibir un callback opcional `(world) => void` para reconstruir cachés del juego.
 

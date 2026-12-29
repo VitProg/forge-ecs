@@ -44,7 +44,7 @@
         "prepack": "corepack pnpm run build"
     },
     "peerDependencies": {
-        "@forge-ecs/core": "^0.4.1"
+        "@forge-ecs/core": "^0.5.0"
     },
     "devDependencies": {
         "@forge-ecs/core": "workspace:^"

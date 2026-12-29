@@ -1,5 +1,5 @@
 import { event } from '../src/descriptors.js';
-import { FeatureBase, SystemRegistry } from '../src/features.js';
+import { createFeature, SystemRegistry } from '../src/features.js';
 import type { World } from '../src/world.js';
 
 declare const world: World;
@@ -46,14 +46,33 @@ systems.addRateLimitedUpdate('10', () => {
     // No additional action is required.
 });
 
-class MovementFeature extends FeatureBase {
-    override registerSystems(w: World): void {
+const MovementFeature = createFeature({
+    registerSystems(w) {
         w.systems.addUpdate((_dt, current) => {
             const typed: World = current;
 
             void typed;
         });
-    }
-}
+    },
+});
 
-world.features.add(new MovementFeature());
+world.features.add(MovementFeature);
+world.features.add(MovementFeature);
+
+const EmptyFeature = createFeature({});
+const TypedFeature = createFeature({
+    registerTypes(current) {
+        const typed: World = current;
+
+        void typed;
+    },
+});
+
+world.addFeature(EmptyFeature)
+    .addFeature(TypedFeature);
+createFeature({
+    // @ts-expect-error Unknown feature hook names are rejected.
+    registerType() {
+        throw new Error('Invalid feature hook name');
+    },
+});

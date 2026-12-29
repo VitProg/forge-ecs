@@ -1,6 +1,6 @@
 # Архитектура, ограничения и расширения ForgeECS
 
-Актуально для API **0.4.0**, 2026-12-29. На формирование архитектуры повлияли идеи StaticECS.
+Актуально для API **0.5.0**, 2026-12-29. На формирование архитектуры повлияли идеи StaticECS.
 
 ## Основные контракты
 
@@ -85,16 +85,9 @@ view, поэтому его не следует считать эквивале�
 
 ### Системы, features и state
 
-Фабрики `createSystem`, `createCallOnceSystem` и `createEventSystem` проверяют
-структуру callback или объекта при объявлении и возвращают исходную ссылку. Регистрация
-систем выполняется отдельно через `ecs.systems`.
+`createSystem` проверяет stateless callback, lifecycle-объект или описание контекста для каждой регистрации. Registry создаёт отдельный runner для каждого подключения. `createCallOnceSystem` и `createEventSystem` описывают одноразовую работу и event handlers. Регистрация систем выполняется отдельно через `ecs.systems`.
 
-`FeatureBase` предоставляет этапы `registerTypes`, `registerState`, `registerServices`
-и `registerSystems`. Они вызываются для всех features группами в указанном порядке,
-после чего инициализируются системы. `StateBase` использует typed setters
-`setField` и `setFieldApprox`, а также методы `captureDetailedChanges` и `onRestored`.
-State descriptor предоставляет `changedEvent` и `resource`. Event envelope содержит
-payload в `.value`; событие изменения state содержит `.state` и `.dirty`.
+`createFeature` возвращает setup descriptor с identity объекта и необязательными hooks `registerTypes`, `registerState`, `registerServices`, `registerSystems`. Каждый проход выполняется для всех features перед созданием контекстов систем. `state({...})` создаёт типизированный descriptor данных, actions и необязательного runtime-контекста для мира. Его handle предоставляет `read`, типизированные setters, `actions`, `changedEvent` и `resource`. Payload event хранится в `.value`, а state-change event содержит `.state` и `.dirty`.
 
 Lifecycle-объекты используют методы `init`, `update`, `destroy` и
 `handle`. Мир работает синхронно и не является потокобезопасным для конкурентных

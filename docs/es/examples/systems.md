@@ -38,6 +38,28 @@ ecs.types.component(Counter);
 const order: string[] = [];
 const entity = ecs.newEntity()
     .ensure(Counter);
+const movement = createSystem({
+    createContext(current) {
+        return {
+            query: current.query(all(Counter)),
+        };
+    },
+    init(context) {
+        order.push('init');
+        void context;
+    },
+    update(context, dt) {
+        context.query
+            .forEachStableComponents((counter) => {
+                counter.value += dt;
+            });
+        order.push('update');
+    },
+    destroy(context) {
+        order.push('destroy');
+        void context;
+    },
+});
 
 ecs.systems.addFixed(() => {
     order.push('fixed');
@@ -48,23 +70,8 @@ ecs.systems.addLate(() => {
 ecs.systems.addRender(() => {
     order.push('render');
 });
-ecs.systems.addUpdate(
-    createSystem({
-        init() {
-            order.push('init');
-        },
-        update(dt, world) {
-            world.query(all(Counter))
-                .forEachStableComponents((counter) => {
-                    counter.value += dt;
-                });
-            order.push('update');
-        },
-        destroy() {
-            order.push('destroy');
-        },
-    }),
-);
+ecs.systems.addUpdate(movement);
+
 let elapsed = 0;
 
 ecs.systems.addRateLimitedUpdate(2, (dt) => {

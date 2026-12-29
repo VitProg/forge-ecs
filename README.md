@@ -4,7 +4,7 @@ A typed entity-component-system library for TypeScript. ECS helps organize games
 
 ForgeECS provides worlds, entities, components, queries, systems, features, events, state, and relations. It handles application logic while your host application remains in control of rendering and the main loop. For example, a PixiJS game can keep position and velocity in ForgeECS, update them in a system, and copy the resulting positions to PixiJS sprites in its own frame loop. ForgeECS does not include a PixiJS adapter.
 
-**API 0.4.0** · ESM · TypeScript declarations
+**API 0.5.0** · ESM · TypeScript declarations
 
 **English** · [Русский](README.ru.md) · [Español](README.es.md)
 
@@ -28,9 +28,9 @@ ForgeECS provides worlds, entities, components, queries, systems, features, even
 - Independent event receivers, typed state, and dirty notifications
 - Batch, clone, copy, and JSON snapshots with explicit schema IDs and codecs
 
-## State descriptors
+## Descriptors and runtime context
 
-Use `state(PlayerState, { stableId: 'game.player' })` for a no-argument state class. The factory form remains available when creation needs captured values or extra logic. Every state descriptor requires a non-empty `stableId` so saved state can be matched safely across versions.
+`createFeature({...})` groups world setup hooks without feature classes. `createSystem({...})` can create a typed per-registration context for query caches and runtime data. `state({...})` describes plain data and typed actions, with a separate runtime context when needed. State descriptors require a non-empty `stableId` so saved data can be matched across versions.
 
 ## Packages
 
@@ -39,6 +39,7 @@ Use `state(PlayerState, { stableId: 'game.player' })` for a no-argument state cl
 - `@forge-ecs/examples` runs the executable example programs.
 - [`@forge-ecs/utility-ai`](packages/utility-ai/README.md) provides typed utility-based action selection.
 - [`@forge-ecs/spatial`](packages/spatial/README.md) provides 2D point-center proximity queries.
+- [`@forge-ecs/ik`](packages/ik/README.md) provides a standalone, constraint-aware 2D FABRIK solver.
 
 ## Install
 

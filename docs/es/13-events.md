@@ -1,6 +1,6 @@
 # Eventos
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Los eventos comunican sucesos a sus consumidores, como daño, una acción terminada o una notificación para la interfaz. Úsalos cuando varios receptores independientes deban reaccionar sin acoplar el emisor a cada uno. Para valores que siguen vigentes, usa state.
 

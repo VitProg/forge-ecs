@@ -1,6 +1,6 @@
 # Mundo y ciclo de vida de las entidades
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Un World es dueño de sus entidades y define el ciclo de vida de sus IDs. Usa `EntityGID` para una orden diferida, una relación o una referencia que pueda seguir existiendo después de la operación actual. Este capítulo explica cómo el reset, la carga, la destrucción y la reutilización de slots afectan a esa identidad.
 

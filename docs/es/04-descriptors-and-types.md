@@ -1,6 +1,6 @@
 # Descriptors y tipado
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Los descriptors son claves estables para registrar cada tipo de datos y conservar su forma de TypeScript. Declara cada uno a nivel de módulo para que todos los sistemas usen la misma identidad en runtime. Un descriptor es un objeto único que contiene a la vez identidad en runtime y el tipo de datos de TypeScript:
 

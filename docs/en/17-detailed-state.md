@@ -1,102 +1,110 @@
 # Detailed state changes
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
-A single dirty flag is not enough for stores and large collections. Override the protected `captureDetailedChanges(): DetailedChangeBatch | undefined`. A batch provides:
+Use a detailed change batch when a collection needs addressable notifications instead of one general dirty event. Keep pending keys and indexes in `createContext()` so runtime buffers stay outside snapshot data.
 
-- `send(host)` — sends addressable domain events.
-- `clear()` — clears only the detached pending changes.
-- `restore()` — merges detached changes back after an error.
+The batch contract provides:
 
-When a batch is returned, it **replaces** the generic `changedEvent` for that dispatch. If the result is `undefined`, the regular `changedEvent` is sent. The state must have dirty bits set for capture to run.
+- `send(host)` sends typed domain events for the detached changes.
+- `clear()` clears only the detached batch after successful delivery.
+- `restore()` merges the detached changes back if dispatch fails.
+
+When a batch is returned, it replaces the generic `changedEvent` for that dispatch. Return `undefined` to send the regular dirty mask. Capture runs only when the handle is dirty.
 
 ```ts
 // doc-check: detailed-state
-import { createWorld, event, state, StateBase } from '@forge-ecs/core';
+import { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const slotChanged = event<{ index: number }>();
 
-class StorageState extends StateBase<1, { revision: number }> {
-    private pending = new Set<number>();
-
-    constructor() {
-        super({ revision: 0 }, 1);
-    }
-
-    touch(index: number): void {
-        this.pending.add(index);
-        this.mutable().revision++;
-        this.markChanged(1);
-    }
-
-    protected override captureDetailedChanges(): DetailedChangeBatch | undefined {
-        if (this.pending.size === 0) {
+const Store = state({
+    stableId: 'game.storage.v1',
+    sections: {
+        Revision: 1,
+    } as const,
+    createData() {
+        return {
+            revision: 0,
+        };
+    },
+    createContext() {
+        return {
+            pending: new Set<number>(),
+        };
+    },
+    actions(context) {
+        return {
+            touch(index: number) {
+                context.runtime.pending.add(index);
+                context.set('revision', context.read().revision + 1, ['Revision']);
+            },
+        };
+    },
+    captureDetailedChanges(context): DetailedChangeBatch | undefined {
+        if (context.runtime.pending.size === 0) {
             return undefined;
         }
 
-        const batch = this.pending;
+        const captured = context.runtime.pending;
 
-        this.pending = new Set<number>();
+        context.runtime.pending = new Set<number>();
 
-        // New writes already go to a separate set.
         return {
-            send: (host) => {
-                for (const index of batch) {
+            send(host) {
+                for (const index of captured) {
                     host.sendEvent(slotChanged, { index });
                 }
             },
-            clear: () => {
-                batch.clear();
+            clear() {
+                captured.clear();
             },
-            restore: () => {
-                for (const index of batch) {
-                    this.pending.add(index);
+            restore() {
+                for (const index of captured) {
+                    context.runtime.pending.add(index);
                 }
-
-                batch.clear();
             },
         };
-    }
-}
+    },
+    onRestored(context) {
+        context.runtime.pending.clear();
+    },
+});
 
-const storageState = state(StorageState, { stableId: 'game.storage.v1' });
 const ecs = createWorld();
-const storage = ecs.state.register(storageState);
+const store = ecs.state.register(Store);
 const receiver = ecs.registerEventReceiver(slotChanged);
 
 ecs.initialize();
-storage.touch(3);
-storage.touch(3);
-storage.touch(8);
+store.actions.touch(3);
+store.actions.touch(8);
 ecs.state.dispatch();
 
 const seen: number[] = [];
 
-receiver.forEach((event) => {
-    seen.push(event.value.index);
+receiver.forEach((entry) => {
+    seen.push(entry.value.index);
 });
 
-if (seen.join(',') !== '3,8') {
-    throw Error('Detailed batch');
+if (seen.join(',') !== '3,8' || store.read().revision !== 2) {
+    throw new Error('Detailed batch');
 }
 
 ecs.dispose();
 ```
 
-Do not make `send` or `clear` close over the current `this.pending` set. Otherwise, `clear` could destroy changes accumulated after detachment. On a dispatch error, masks and unfinished batches are restored. Part of the event stream may already have reached receivers, so exactly-once delivery is not guaranteed.
+Do not make `send`, `clear`, or `restore` close over a property that is replaced during detachment. The sample captures one set and directs new writes to another. On a send error, masks and unfinished batches are restored. Some events may already have reached receivers, so retry can duplicate deliveries.
 
-After loading, `onRestored()` can rebuild derived caches and create a full-refresh detailed batch. Old pending detailed changes are cleared, while the state instance is preserved. If detailed notifications replace the generic `changedEvent`, plan a full UI notification after restore instead of sending only the individually changed slots.
+After snapshot load, the state handle and runtime context remain the same. The Data object is replaced, then `onRestored` can rebuild derived state and clear obsolete pending details. If detailed notifications replace the general event, arrange an explicit full refresh after loading when consumers need one.
 
 ## Detached batch lifecycle
 
-`captureDetailedChanges()` is called only when the dirty mask is nonzero. Its implementation must synchronously detach addressable changes from the container where subsequent setters will add new changes. After detachment, CoreState keeps the batch until sending and commit finish. `send(host)` can send any number of typed events through StateHost, but an exception means receivers may already have observed some messages.
+`captureDetailedChanges()` runs after dirty bits are detached from the current frame. The implementation must synchronously separate the current addressable changes from writes that may happen during delivery. `CoreState` holds each batch until send and commit complete.
 
-`clear()` is called only after a successful send and must destroy data from that detached batch only. `restore()` is used after a dispatch error to merge detached data back into the still-current state. Both actions can be part of a rollback with new changes already present, so do not clear or replace the shared current set. Provide deduplication by key if multiple changes to one address should be coalesced within a batch.
+`clear()` runs only after successful sending and must clear the captured batch alone. `restore()` runs after an error and must merge captured changes into the live runtime buffer without dropping changes made after detachment. Deduplicate by key when repeated writes to one address should coalesce.
 
-A returned detailed batch fully replaces the regular `changedEvent` for that dispatch. If `captureDetailedChanges()` returns `undefined`, CoreState sends the standard dirty mask. This allows choosing between general invalidation and an addressable stream, but consumers must know which protocol is in use. For UI that needs to reread the whole state, add a separate full event or dirty section and explicitly support refresh after load.
-
-When restoring a snapshot, previously detached pending changes are cleared, then `onRestored()` is called. If the hook marks the state dirty and creates a full-refresh batch, it will be sent at the next dispatch barrier. Do not send a UI refresh before all game-derived caches have been restored.
+The batch fully replaces the regular `changedEvent` for that dispatch. Keep the protocol consistent for consumers, or add a separate full-refresh event. Runtime buffers are not serialized.
 
 ---
 

@@ -6,6 +6,9 @@ import {
     createCallOnceSystem,
     createEventSystem,
     event,
+    component,
+    all,
+    createFeature,
 } from '../dist/src/index.js';
 
 test('system factories preserve identity and integrate with every scheduled phase and lifecycle', () => {
@@ -110,4 +113,156 @@ test('event system factory preserves handler identity and receiver lifecycle/cle
     w.dispose();
     assert.equal(w.events.receiverCount, 0);
     assert.deepEqual(calls, ['init', 3, 6, 'destroy']);
+});
+
+test('context system descriptors isolate registration state and initialize after feature passes', () => {
+    const Position = component(() => {
+        return { x: 0 };
+    });
+    const calls = [];
+    const samples = [];
+    const contextual = createSystem({
+        createContext(ecs) {
+            calls.push(['context', ecs]);
+
+            return {
+                ecs,
+                query: ecs.query(all(Position)),
+                elapsed: 0,
+            };
+        },
+        init(context, ecs) {
+            assert.equal(context.ecs, ecs);
+            calls.push(['init', ecs]);
+        },
+        update(context, dt, ecs) {
+            assert.equal(context.ecs, ecs);
+            context.elapsed += dt;
+            samples.push([ecs, context.elapsed, context.query.count()]);
+        },
+        destroy(context, ecs) {
+            assert.equal(context.ecs, ecs);
+            calls.push(['destroy', ecs]);
+        },
+    });
+    const feature = createFeature({
+        registerTypes(ecs) {
+            calls.push(['types', ecs]);
+            ecs.types.component(Position);
+        },
+        registerServices(ecs) {
+            calls.push(['services', ecs]);
+        },
+        registerSystems(ecs) {
+            calls.push(['systems', ecs]);
+            ecs.systems.addUpdate(contextual);
+        },
+    });
+    const first = createWorld();
+    const second = createWorld();
+
+    first.addFeature(feature);
+    second.addFeature(feature);
+    assert.throws(() => {
+        return first.addFeature(feature);
+    }, /already registered/);
+    first.initialize();
+    second.initialize();
+
+    assert.deepEqual(calls.slice(0, 5), [
+        ['types', first],
+        ['services', first],
+        ['systems', first],
+        ['context', first],
+        ['init', first],
+    ]);
+    assert.deepEqual(calls.slice(5, 10), [
+        ['types', second],
+        ['services', second],
+        ['systems', second],
+        ['context', second],
+        ['init', second],
+    ]);
+    first.update(0.25);
+    first.update(0.25);
+    second.update(0.75);
+    assert.deepEqual(samples, [
+        [first, 0.25, 0],
+        [first, 0.5, 0],
+        [second, 0.75, 0],
+    ]);
+
+    first.dispose();
+    first.dispose();
+    second.dispose();
+    assert.deepEqual(calls.slice(-2), [
+        ['destroy', first],
+        ['destroy', second],
+    ]);
+});
+
+test('context system rollback skips destroy without a context and destroys once after init failure', () => {
+    const createFailure = new Error('context failed');
+    const createCalls = [];
+    const failedContext = createSystem({
+        createContext() {
+            createCalls.push('create');
+
+            throw createFailure;
+        },
+        update() {
+            createCalls.push('update');
+        },
+        destroy() {
+            createCalls.push('destroy');
+        },
+    });
+    const first = createWorld();
+
+    first.systems.addUpdate(failedContext);
+    assert.throws(
+        () => {
+            return first.initialize();
+        },
+        (error) => {
+            return error === createFailure;
+        },
+    );
+    assert.deepEqual(createCalls, ['create']);
+
+    const initFailure = new Error('init failed');
+    const lifecycle = [];
+    const failedInit = createSystem({
+        createContext() {
+            lifecycle.push('create');
+
+            return { ready: true };
+        },
+        init(context) {
+            assert.equal(context.ready, true);
+            lifecycle.push('init');
+
+            throw initFailure;
+        },
+        update() {
+            lifecycle.push('update');
+        },
+        destroy(context) {
+            assert.equal(context.ready, true);
+            lifecycle.push('destroy');
+        },
+    });
+    const second = createWorld();
+
+    second.systems.addUpdate(failedInit);
+    assert.throws(
+        () => {
+            return second.initialize();
+        },
+        (error) => {
+            return error === initFailure;
+        },
+    );
+    second.dispose();
+    assert.deepEqual(lifecycle, ['create', 'init', 'destroy']);
 });

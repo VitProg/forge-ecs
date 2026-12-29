@@ -1,6 +1,6 @@
 # Consultas y modos de iteración
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Las consultas seleccionan entidades según los datos y tags que necesita la operación. Úsalas dentro de sistemas en vez de recorrer manualmente todas las entidades y elige el modo de iteración según necesites valores, entities o estabilidad estructural. Los ejemplos comparan filtros, recorridos y guards de mutación.
 

@@ -1,6 +1,6 @@
 # Relations and Graphs
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 Relations represent directed links between entities, such as a unit targeting another unit or an object attached to a parent. Use them when code needs to query links from either side or traverse a graph, with an explicit policy for what happens when a target is removed.
 

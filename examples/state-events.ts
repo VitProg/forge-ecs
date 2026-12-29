@@ -1,52 +1,51 @@
-import { createWorld, event, FeatureBase, state, StateBase } from '@forge-ecs/core';
-import type { World } from '@forge-ecs/core';
+import { createFeature, createWorld, event, state } from '@forge-ecs/core';
 
-enum PlayerDirty {
-    None = 0,
-    Health = 1,
-    All = 1,
-}
+const Player = state({
+    stableId: 'example.player',
+    sections: {
+        Health: 1,
+    } as const,
+    createData() {
+        return {
+            health: 100,
+        };
+    },
+    actions(context) {
+        return {
+            damage(amount: number) {
+                context.set('health', Math.max(0, context.read().health - amount), [
+                    'Health',
+                ]);
+            },
+        };
+    },
+});
 
-/** Domain setters preserve types and encapsulate the dirty mask. */
-class PlayerState extends StateBase<PlayerDirty, { health: number }> {
-    constructor() {
-        super({ health: 100 }, PlayerDirty.All);
-    }
-
-    setHealth(value: number): void {
-        this.setFieldApprox('health', value, PlayerDirty.Health);
-    }
-}
-
-const player = state(PlayerState, { stableId: 'example.player' });
 const damage = event<{ amount: number }>();
 
 /** The feature connects state and events without directly calling another feature. */
-class PlayerFeature extends FeatureBase {
-    override registerTypes(world: World): void {
+const PlayerFeature = createFeature({
+    registerTypes(world) {
         world.types.event(damage);
-    }
-
-    override registerState(world: World): void {
-        world.state.register(player);
-    }
-
-    override registerSystems(world: World): void {
-        world.systems.addEventReceiver(damage, (damage, current) => {
-            const state = current.state.get(player);
-
-            state.setHealth(state.read().health - damage.amount);
+    },
+    registerState(world) {
+        world.state.register(Player);
+    },
+    registerSystems(world) {
+        world.systems.addEventReceiver(damage, (payload, current) => {
+            current.state.get(Player).actions.damage(payload.amount);
         });
-    }
-}
+    },
+});
 
-const world = createWorld();
+const world = createWorld()
+    .addFeature(PlayerFeature);
 
-world.features.add(new PlayerFeature());
 world.initialize();
 
-const first = world.registerEventReceiver(player.changedEvent);
-const second = world.registerEventReceiver(player.changedEvent);
+const first = world.registerEventReceiver(Player.changedEvent);
+const second = world.registerEventReceiver(Player.changedEvent);
+const player = world.state.get(Player);
 
 world.sendEvent(damage, { amount: 15 });
 world.sendEvent(damage, { amount: 10 });
@@ -54,18 +53,19 @@ world.update(1 / 60); // The built-in barrier combines both mutations into one c
 
 let changes = 0;
 
-first.forEach((event) => {
+first.forEach((entry) => {
     if (
-        event.value.state.read().health !== 75 ||
-        event.value.dirty !== PlayerDirty.Health
+        entry.value.state !== player ||
+        entry.value.state.read().health !== 75 ||
+        entry.value.dirty !== 1
     ) {
         throw new Error('State/event integration failed');
     }
 
     changes++;
 });
-second.forEach((event) => {
-    if (event.value.state !== world.getResource(player.resource)) {
+second.forEach((entry) => {
+    if (entry.value.state !== world.getResource(Player.resource)) {
         throw new Error('Resource alias copied state');
     }
 
@@ -78,5 +78,5 @@ if (changes !== 2 || world.state.hasChanges()) {
 
 world.dispose();
 console.log(
-    'state-events: feature, batched damage, independent change receivers, cleanup',
+    'state-events: object actions, feature event barrier, independent receivers, cleanup',
 );

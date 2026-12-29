@@ -1,6 +1,6 @@
 # Fast Queries and Numeric Components
 
-API version **0.4.0**. Current results, methodology, and recommendations are in [benchmarks and API guidance](24-benchmarks.md).
+API version **0.5.0**. Current results, methodology, and recommendations are in [benchmarks and API guidance](24-benchmarks.md).
 
 The new modes extend the regular `Query.forEach` API. Types are inferred from descriptors. Game code does not need string lookups, `any`, or required type casts.
 
@@ -76,7 +76,7 @@ Raw column writes use regular TypedArray semantics. `I32`/`U32` can convert valu
 
 ## What stays consistent
 
-In 0.4.0, `all`/`none`/`any` and `and`/`or`/`not` can be nested freely. `or` does not duplicate entities. `where(predicate)` checks current fields on each pass, does not participate in the membership cache, and rejects structural calls while the predicate runs. `count`/`any`/`first`/`one`/`contains` and `toArray`/`entities` use the same contract. With columns, `where` also builds matching IDs on every pass.
+In 0.5.0, `all`/`none`/`any` and `and`/`or`/`not` can be nested freely. `or` does not duplicate entities. `where(predicate)` checks current fields on each pass, does not participate in the membership cache, and rejects structural calls while the predicate runs. `count`/`any`/`first`/`one`/`contains` and `toArray`/`entities` use the same contract. With columns, `where` also builds matching IDs on every pass.
 
 `relatedTo`/`relatedFrom` select direct neighbors of a fixed GID. `reachableTo`/`reachableFrom` select transitive reachability. `withTarget`/`withSource` check neighbor filters. Changing the target of an existing relation invalidates the cache. Endpoint filters do not rebind to a new lifetime after load/destroy. Create them again using the current GID.
 

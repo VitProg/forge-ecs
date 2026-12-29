@@ -1,6 +1,6 @@
 # Multi Components
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 Repeated records work well for hits, accumulated commands, and small collections attached to an entity:
 

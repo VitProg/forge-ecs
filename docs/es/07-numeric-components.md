@@ -1,6 +1,6 @@
 # Componentes numéricos
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Usa componentes numéricos para datos de forma fija cuando su layout TypedArray encaje con tu carga. Siguen siendo componentes ECS ordinarios y se consultan con las mismas APIs de entidad. `numericComponent` almacena sus campos en columnas TypedArray indexadas por **Entity.id**. Es una modalidad de almacenamiento, no otra clase de entidad:
 

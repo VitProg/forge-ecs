@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FeatureBase, FeatureRegistry, SystemRegistry } from '../dist/src/features.js';
+import { createFeature, FeatureRegistry, SystemRegistry } from '../dist/src/features.js';
 import { component, event, resource } from '../dist/src/descriptors.js';
 import { EventBus } from '../dist/src/events.js';
 import { createWorld } from '../dist/src/world.js';
-import { state, StateBase } from '../dist/src/state.js';
+import { state } from '../dist/src/state.js';
 
 function host() {
     const events = new EventBus();
@@ -27,20 +27,16 @@ function host() {
 test('feature bootstrap runs complete passes before system Init, then respects order ties', () => {
     const w = host();
     const calls = [];
-
-    class A extends FeatureBase {
+    const A = createFeature({
         registerTypes() {
             calls.push('A.types');
-        }
-
+        },
         registerState() {
             calls.push('A.state');
-        }
-
+        },
         registerServices() {
             calls.push('A.services');
-        }
-
+        },
         registerSystems(world) {
             calls.push('A.systems');
             world.systems.addUpdate(
@@ -57,22 +53,18 @@ test('feature bootstrap runs complete passes before system Init, then respects o
                 },
                 1,
             );
-        }
-    }
-
-    class B extends FeatureBase {
+        },
+    });
+    const B = createFeature({
         registerTypes() {
             calls.push('B.types');
-        }
-
+        },
         registerState() {
             calls.push('B.state');
-        }
-
+        },
         registerServices() {
             calls.push('B.services');
-        }
-
+        },
         registerSystems(world) {
             calls.push('B.systems');
             world.systems.addUpdate(
@@ -92,14 +84,14 @@ test('feature bootstrap runs complete passes before system Init, then respects o
             world.systems.addUpdate(() => {
                 return calls.push('first.update');
             }, -10);
-        }
-    }
+        },
+    });
 
-    w.features.add(new A())
-        .add(new B());
+    w.features.add(A)
+        .add(B);
     assert.throws(() => {
-        return w.features.add(new A());
-    }, /уже зарегистрирована/);
+        return w.features.add(A);
+    }, /already registered/);
     w.features.initialize();
     assert.deepEqual(calls, [
         'A.types',
@@ -118,10 +110,9 @@ test('feature bootstrap runs complete passes before system Init, then respects o
     w.systems.dispose();
     assert.deepEqual(calls.slice(-2), ['B.destroy', 'A.destroy']);
     assert.throws(() => {
-        return w.features.add(new B());
+        return w.features.add(createFeature({}));
     }, /до Initialize/);
 });
-
 test('system groups remain separate and CallOnce runs Init only once', () => {
     const w = host();
     const calls = [];
@@ -401,26 +392,22 @@ test('real World integrates feature services, receiver-driven state, barriers an
     let resourceDestroyed = 0;
     let stateDestroyed = 0;
 
-    class PlayerState extends StateBase {
-        constructor() {
-            super({ health: 100 }, 1);
-        }
-
-        setHealth(value) {
-            this.setField('health', value, 1);
-        }
-
+    const player = state({
+        stableId: 'state.feature.lifecycle.player',
+        createData() {
+            return { health: 100 };
+        },
+        actions(context) {
+            return {
+                setHealth(value) {
+                    context.set('health', value);
+                },
+            };
+        },
         dispose() {
             stateDestroyed++;
-        }
-    }
-
-    const player = state(
-        () => {
-            return new PlayerState();
         },
-        { stableId: 'state.feature.lifecycle.player' },
-    );
+    });
     const damage = event();
     const position = component(() => {
         return { x: 0 };
@@ -434,19 +421,16 @@ test('real World integrates feature services, receiver-driven state, barriers an
     const changes = w.registerEventReceiver(player.changedEvent);
     let spawned;
 
-    class PlayerFeature extends FeatureBase {
+    const PlayerFeature = createFeature({
         registerTypes(world) {
             world.types.component(position);
-        }
-
+        },
         registerState(world) {
             world.state.register(player);
-        }
-
+        },
         registerServices(world) {
             world.setResource(service, { label: 'ready' });
-        }
-
+        },
         registerSystems(world) {
             world.systems.addCallOnce((current) => {
                 assert.equal(current.getResource(service).label, 'ready');
@@ -463,12 +447,12 @@ test('real World integrates feature services, receiver-driven state, barriers an
             world.systems.addEventReceiver(damage, (value, current) => {
                 const state = current.state.get(player);
 
-                state.setHealth(state.read().health - value.amount);
+                state.actions.setHealth(state.read().health - value.amount);
             });
-        }
-    }
+        },
+    });
 
-    w.addFeature(new PlayerFeature());
+    w.addFeature(PlayerFeature);
     w.initialize();
     assert.equal(spawned.ref(position).x, 4);
     assert.equal(
@@ -507,22 +491,15 @@ test('real World boot failure disposes feature services and state despite system
     let resourceDestroyed = 0;
     let stateDestroyed = 0;
 
-    class PlayerState extends StateBase {
-        constructor() {
-            super({ health: 100 }, 1);
-        }
-
+    const player = state({
+        stableId: 'state.feature.failure.player',
+        createData() {
+            return { health: 100 };
+        },
         dispose() {
             stateDestroyed++;
-        }
-    }
-
-    const player = state(
-        () => {
-            return new PlayerState();
         },
-        { stableId: 'state.feature.failure.player' },
-    );
+    });
     const service = resource({
         onDelete: () => {
             resourceDestroyed++;
@@ -530,15 +507,13 @@ test('real World boot failure disposes feature services and state despite system
     });
     const w = createWorld();
 
-    class BrokenFeature extends FeatureBase {
+    const BrokenFeature = createFeature({
         registerState(world) {
             world.state.register(player);
-        }
-
+        },
         registerServices(world) {
             world.setResource(service, { fakeHandle: 1 });
-        }
-
+        },
         registerSystems(world) {
             world.systems.addUpdate({
                 init: () => {
@@ -551,10 +526,10 @@ test('real World boot failure disposes feature services and state despite system
                     throw new Error('system destroy');
                 },
             });
-        }
-    }
+        },
+    });
 
-    w.addFeature(new BrokenFeature());
+    w.addFeature(BrokenFeature);
     assert.throws(() => {
         return w.initialize();
     }, AggregateError);

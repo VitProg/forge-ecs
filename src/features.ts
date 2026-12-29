@@ -2,7 +2,7 @@ import type { EventDef } from './descriptors.js';
 import type { EventReceiver } from './events.js';
 import type { World } from './world.js';
 
-/** The system receives an explicit world and dt; there is no singleton or hidden game clock. */
+/** A system receives explicit world and dt arguments. */
 export interface System {
     init?(world: World): void;
 
@@ -12,7 +12,27 @@ export interface System {
 }
 
 /** A short system can be declared as a function without lifecycle wrappers. */
-export type SystemInput = System | ((dt: number, world: World) => void);
+export type SystemFunction = (dt: number, world: World) => void;
+
+/** A system descriptor owns no mutable per-world state. */
+export interface SystemDefinition<Context extends object> {
+    readonly createContext: (ecs: World) => Context;
+
+    readonly init?: (context: Context, ecs: World) => void;
+
+    readonly update: (context: Context, dt: number, ecs: World) => void;
+
+    readonly destroy?: (context: Context, ecs: World) => void;
+}
+
+const systemRunnerFactory: unique symbol = Symbol('system.runnerFactory');
+
+/** Opaque descriptor returned by createSystem for isolated registration contexts. */
+export interface SystemFactory {
+    readonly [systemRunnerFactory]: () => System;
+}
+
+export type SystemInput = System | SystemFunction | SystemFactory;
 
 /** One-time work runs during Init and is released during Dispose. */
 export interface CallOnceSystem {
@@ -32,17 +52,63 @@ export interface EventSystem<T> {
 
 export type EventHandler<T> = (value: T, world: World) => void;
 
-/** Prevents a typo in a lifecycle method from becoming an unused field. */
 type ExactSystem<S, Contract> = S & Record<Exclude<keyof S, keyof Contract>, never>;
 
-/** Types a standalone function or lifecycle object at declaration while preserving the original reference. */
+/** Creates a stateful descriptor whose context is isolated for every registration. */
+export function createSystem<Context extends object, S extends SystemDefinition<Context>>(
+    definition: ExactSystem<S, SystemDefinition<Context>>,
+): SystemFactory;
+
+/** Checks a stateless lifecycle object while preserving its inferred methods. */
 export function createSystem<S extends System>(system: ExactSystem<S, System>): S;
 
-export function createSystem(
-    system: (dt: number, world: World) => void,
-): (dt: number, world: World) => void;
+/** Checks a stateless update function while preserving inferred arguments. */
+export function createSystem(system: SystemFunction): SystemFunction;
 
-export function createSystem(system: SystemInput): SystemInput {
+export function createSystem(
+    system: System | SystemFunction | SystemDefinition<object>,
+): System | SystemFunction | SystemFactory {
+    if (typeof system === 'function') {
+        return system;
+    }
+
+    if ('createContext' in system) {
+        const definition = system;
+
+        return Object.freeze({
+            [systemRunnerFactory]: (): System => {
+                let context: object | undefined;
+                let contextCreated = false;
+
+                return {
+                    init: (ecs) => {
+                        context = definition.createContext(ecs);
+                        contextCreated = true;
+                        definition.init?.(context, ecs);
+                    },
+                    update: (dt, ecs) => {
+                        if (!contextCreated || context === undefined) {
+                            throw new Error('System context is not initialized');
+                        }
+
+                        definition.update(context, dt, ecs);
+                    },
+                    destroy: (ecs) => {
+                        if (!contextCreated || context === undefined) {
+                            return;
+                        }
+
+                        const activeContext = context;
+
+                        context = undefined;
+                        contextCreated = false;
+                        definition.destroy?.(activeContext, ecs);
+                    },
+                };
+            },
+        });
+    }
+
     return system;
 }
 
@@ -81,7 +147,6 @@ export function createEventSystem<T>(
 
 type Phase = 'update' | 'fixed' | 'late' | 'render' | 'once';
 
-/** Internal record stores the unified lifecycle wrapper and stable order. */
 interface SystemEntry {
     readonly phase: Phase;
 
@@ -116,32 +181,26 @@ export class SystemRegistry {
         // No additional action is required.
     }
 
-    /** Allows World to reject reset/load/dispose inside Init, Update, or Destroy callbacks. */
     get isExecuting(): boolean {
         return this.running.size > 0 || this.lifecycleDepth > 0;
     }
 
-    /** Adds a regular frame system before Initialize. */
     addUpdate(system: SystemInput, order = 0): this {
         return this.add('update', system, order);
     }
 
-    /** Adds a system for the host's explicit physics step. */
     addFixed(system: SystemInput, order = 0): this {
         return this.add('fixed', system, order);
     }
 
-    /** Adds a system for the late frame step. */
     addLate(system: SystemInput, order = 0): this {
         return this.add('late', system, order);
     }
 
-    /** Adds a render stage without depending on a graphics library. */
     addRender(system: SystemInput, order = 0): this {
         return this.add('render', system, order);
     }
 
-    /** Runs one-time work only when systems are initialized. */
     addCallOnce(system: CallOnceSystem | ((world: World) => void), order = 0): this {
         const lifecycle = typeof system === 'function' ? { init: system } : system;
 
@@ -162,10 +221,9 @@ export class SystemRegistry {
         );
     }
 
-    /** Accumulates elapsed time and passes it in one call, without a catch-up loop. */
     addRateLimitedUpdate(hz: number, system: SystemInput, order = 0): this {
         if (!Number.isFinite(hz)) {
-            throw new Error('Частота системы должна быть конечной');
+            throw new Error('System frequency must be finite');
         }
 
         const inner = this.normalize(system);
@@ -202,7 +260,6 @@ export class SystemRegistry {
         );
     }
 
-    /** Creates a receiver during Init and guarantees its closure even if Destroy fails. */
     addEventReceiver<T>(
         def: EventDef<T>,
         handler: EventHandler<NoInfer<T>> | EventSystem<NoInfer<T>>,
@@ -237,7 +294,6 @@ export class SystemRegistry {
         );
     }
 
-    /** Initializes in common stable order and closes started systems on failure. */
     initialize(): void {
         this.assertOpen();
 
@@ -281,27 +337,22 @@ export class SystemRegistry {
         }
     }
 
-    /** Runs the Update group; the state barrier is managed by World. */
     update(dt: number): void {
         this.run('update', dt);
     }
 
-    /** Runs a fixed step without trying to synchronize with the host clock. */
     fixed(dt: number): void {
         this.run('fixed', dt);
     }
 
-    /** Runs the late group; the state barrier is managed by World. */
     late(dt: number): void {
         this.run('late', dt);
     }
 
-    /** Runs the render group. */
     render(dt: number): void {
         this.run('render', dt);
     }
 
-    /** Closes all started systems in reverse order, collecting cleanup errors. */
     dispose(): void {
         if (this.disposed) {
             return;
@@ -309,7 +360,6 @@ export class SystemRegistry {
 
         this.disposed = true;
         this.initialized = false;
-
         const errors: unknown[] = [];
 
         for (let i = this.entries.length - 1; i >= 0; i--) {
@@ -338,7 +388,6 @@ export class SystemRegistry {
         }
     }
 
-    /** Prohibits registration after startup and non-numeric order values. */
     private add(phase: Phase, system: SystemInput, order: number): this {
         this.assertOpen();
 
@@ -362,12 +411,18 @@ export class SystemRegistry {
         return this;
     }
 
-    /** Adapts a short function to the unified internal contract without any or casts. */
     private normalize(system: SystemInput): System {
-        return typeof system === 'function' ? { update: system } : system;
+        if (typeof system === 'function') {
+            return { update: system };
+        }
+
+        if (systemRunnerFactory in system) {
+            return system[systemRunnerFactory]();
+        }
+
+        return system;
     }
 
-    /** A pass has a fixed composition; nested execution of the same stage is prohibited. */
     private run(phase: Phase, dt: number): void {
         this.assertOpen();
 
@@ -400,7 +455,6 @@ export class SystemRegistry {
         }
     }
 
-    /** All operations after Dispose fail explicitly. */
     private assertOpen(): void {
         if (this.disposed) {
             throw new Error('Реестр систем закрыт');
@@ -408,36 +462,42 @@ export class SystemRegistry {
     }
 }
 
-/** Base feature: the class type is the default ID; string links are unnecessary. */
-export abstract class FeatureBase {
-    readonly id: object = this.constructor;
+/** Hooks register globally ordered world setup passes. */
+export interface FeatureDefinition {
+    readonly registerTypes?: (ecs: World) => void;
 
-    /** Registers descriptors before creating state/services. */
-    registerTypes(_world: World): void {
-        // No additional action is required.
-    }
+    readonly registerState?: (ecs: World) => void;
 
-    /** Creates state and automatically linked event descriptors. */
-    registerState(_world: World): void {
-        // No additional action is required.
-    }
+    readonly registerServices?: (ecs: World) => void;
 
-    /** Creates services after registering state for all features. */
-    registerServices(_world: World): void {
-        // No additional action is required.
-    }
-
-    /** Adds systems after all services are prepared. */
-    registerSystems(_world: World): void {
-        // No additional action is required.
-    }
+    readonly registerSystems?: (ecs: World) => void;
 }
 
-/** Runs bootstrap passes for all features before system Init. */
-export class FeatureRegistry {
-    private readonly features: FeatureBase[] = [];
+const featureIdentity: unique symbol = Symbol('feature.identity');
 
-    private readonly ids = new Set<object>();
+/** Opaque feature descriptor with identity local to each World registry. */
+export interface FeatureDef extends FeatureDefinition {
+    readonly [featureIdentity]: true;
+}
+
+export function createFeature<S extends FeatureDefinition>(
+    definition: ExactSystem<S, FeatureDefinition>,
+): FeatureDef {
+    const feature: FeatureDefinition = { ...definition };
+
+    Object.defineProperty(feature, featureIdentity, {
+        value: true,
+        enumerable: false,
+    });
+
+    return Object.freeze(feature) as FeatureDef;
+}
+
+/** Runs all feature passes before system initialization. */
+export class FeatureRegistry {
+    private readonly features: FeatureDef[] = [];
+
+    private readonly identities = new Set<FeatureDef>();
 
     private started = false;
 
@@ -447,23 +507,21 @@ export class FeatureRegistry {
         // No additional action is required.
     }
 
-    /** A feature class is registered once; its ID can be overridden with a token if needed. */
-    add(feature: FeatureBase): this {
+    add(feature: FeatureDef): this {
         if (this.disposed || this.started) {
             throw new Error('Features регистрируются до Initialize');
         }
 
-        if (this.ids.has(feature.id)) {
-            throw new Error('Feature уже зарегистрирована');
+        if (this.identities.has(feature)) {
+            throw new Error('Feature descriptor is already registered');
         }
 
-        this.ids.add(feature.id);
+        this.identities.add(feature);
         this.features.push(feature);
 
         return this;
     }
 
-    /** Types for all features are registered first, followed by state, services, systems, and system Init. */
     initialize(): void {
         if (this.disposed || this.started) {
             throw new Error('Features уже инициализировались или закрыты');
@@ -472,25 +530,24 @@ export class FeatureRegistry {
         this.started = true;
 
         for (const feature of this.features) {
-            feature.registerTypes(this.world);
+            feature.registerTypes?.(this.world);
         }
 
         for (const feature of this.features) {
-            feature.registerState(this.world);
+            feature.registerState?.(this.world);
         }
 
         for (const feature of this.features) {
-            feature.registerServices(this.world);
+            feature.registerServices?.(this.world);
         }
 
         for (const feature of this.features) {
-            feature.registerSystems(this.world);
+            feature.registerSystems?.(this.world);
         }
 
         this.world.systems.initialize();
     }
 
-    /** Releases the registry; state/service/system lifecycle is closed by World.Dispose. */
     dispose(): void {
         if (this.disposed) {
             return;
@@ -498,6 +555,6 @@ export class FeatureRegistry {
 
         this.disposed = true;
         this.features.length = 0;
-        this.ids.clear();
+        this.identities.clear();
     }
 }

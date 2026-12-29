@@ -1,6 +1,6 @@
 # Быстрые запросы и числовые компоненты
 
-API версии **0.4.0**. Актуальные результаты, методика и рекомендации: [бенчмарки и выбор API](24-benchmarks.md).
+API версии **0.5.0**. Актуальные результаты, методика и рекомендации: [бенчмарки и выбор API](24-benchmarks.md).
 
 Новые режимы дополняют обычный `Query.forEach`. Типы выводятся из descriptors; строковый lookup, `any` и обязательные приведения типов в игровом коде не нужны.
 
@@ -76,7 +76,7 @@ Raw column writes используют обычные TypedArray-семанти�
 
 ## Что сохраняется
 
-В 0.4.0 фильтры all/none/any и and/or/not можно свободно вкладывать; or не дублирует entity. where(predicate) проверяет актуальные поля на каждом проходе, не входит в membership cache и запрещает structural calls на время предиката. count/any/first/one/contains и toArray/entities используют тот же контракт; where с columns дополнительно строит matching IDs каждый проход.
+В 0.5.0 фильтры all/none/any и and/or/not можно свободно вкладывать; or не дублирует entity. where(predicate) проверяет актуальные поля на каждом проходе, не входит в membership cache и запрещает structural calls на время предиката. count/any/first/one/contains и toArray/entities используют тот же контракт; where с columns дополнительно строит matching IDs каждый проход.
 
 relatedTo/From выбирают прямых соседей фиксированного gid; reachableTo/From — транзитивную достижимость. withTarget/withSource проверяют filters соседей. Смена цели уже существующей relation инвалидирует cache. Endpoint filters не перепривязываются к новому lifetime после load/destroy: создайте их заново с актуальным gid.
 

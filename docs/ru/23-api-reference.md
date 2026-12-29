@@ -1,6 +1,6 @@
 # Справочник экспортов
 
-[Полное руководство](index.md) · API **0.4.0**
+[Полное руководство](index.md) · API **0.5.0**
 
 Используйте эту страницу как справочник, когда уже знаете нужный descriptor, фильтр, систему или объект мира и хотите найти его публичный export. За поведением и примерами применения переходите в связанные главы, а не воспринимайте список экспортов как tutorial.
 
@@ -12,24 +12,24 @@
 | numeric       | numericComponent, NumericSlots, F32, F64, I32, U32; NumericKind, NumericField, NumericSchema, NumericRecord, NumericArray, NumericColumns, NumericDef, ColumnIndex, QueryNumericArray, QueryNumericColumns                                                                                                                       |
 | multi         | MultiValue                                                                                                                                                                                                                                                                                                                       |
 | events        | EventBus, EventReceiver, EventRecord                                                                                                                                                                                                                                                                                             |
-| features      | createSystem, createCallOnceSystem, createEventSystem, FeatureBase, FeatureRegistry, SystemRegistry; System, SystemInput, CallOnceSystem, EventSystem, EventHandler                                                                                                                                                              |
-| state         | StateBase, state, CoreState; StateNode, StateDef, StateOptions, StateChanged, StateHost, DetailedChangeBatch                                                                                                                                                                                                                     |
+| features      | createSystem, createFeature, createCallOnceSystem, createEventSystem, FeatureDef, FeatureDefinition, FeatureRegistry, SystemRegistry; System, SystemInput, SystemFunction, SystemDefinition, SystemFactory, CallOnceSystem, EventSystem, EventHandler                                                                            |
+| state         | state; DetailedChangeBatch, StateAccess, StateChanged, StateContext, StateDef, StateHandle, StateHost, StateOptions, DefaultStateSections                                                                                                                                                                                        |
 
 Registry-конструкторы экспортируются, но штатные instances уже доступны как `ecs.types`, `ecs.systems`, `ecs.features`, `ecs.state`, `ecs.events`. Не создавайте вторые registry для того же World без собственного интеграционного сценария.
 
 ## Объекты, с которыми работает приложение
 
-| Объект                   | Как получить                             | Куда перейти за контрактом                                  |
-| ------------------------ | ---------------------------------------- | ----------------------------------------------------------- |
-| World                    | createWorld                              | [Мир и entities](05-world-and-entities.md)                  |
-| Entity                   | ecs.newEntity / ecs.resolve / query      | [Мир и entities](05-world-and-entities.md)                  |
-| Query                    | ecs.query                                | [Фильтры и обходы](08-queries.md)                           |
-| TypeRegistry             | ecs.types                                | [Descriptors](04-descriptors-and-types.md)                  |
-| SystemRegistry           | ecs.systems                              | [Системы](14-systems.md)                                    |
-| FeatureRegistry          | ecs.features                             | [Features](15-features.md)                                  |
-| EventBus / EventReceiver | ecs.events / ecs.registerEventReceiver   | [События](13-events.md)                                     |
-| CoreState / StateBase    | ecs.state / пользовательский state class | [State](16-state.md)                                        |
-| MultiValue               | entity.multi                             | [Компоненты с несколькими записями](10-multi-components.md) |
+| Объект                   | Как получить                                | Куда перейти за контрактом                                  |
+| ------------------------ | ------------------------------------------- | ----------------------------------------------------------- |
+| World                    | createWorld                                 | [Мир и entities](05-world-and-entities.md)                  |
+| Entity                   | ecs.newEntity / ecs.resolve / query         | [Мир и entities](05-world-and-entities.md)                  |
+| Query                    | ecs.query                                   | [Фильтры и обходы](08-queries.md)                           |
+| TypeRegistry             | ecs.types                                   | [Descriptors](04-descriptors-and-types.md)                  |
+| SystemRegistry           | ecs.systems                                 | [Системы](14-systems.md)                                    |
+| FeatureRegistry          | ecs.features                                | [Features](15-features.md)                                  |
+| EventBus / EventReceiver | ecs.events / ecs.registerEventReceiver      | [События](13-events.md)                                     |
+| StateHandle              | ecs.state / типизированный state descriptor | [State](16-state.md)                                        |
+| MultiValue               | entity.multi                                | [Компоненты с несколькими записями](10-multi-components.md) |
 
 Основная точка импорта — `forge-ecs`. Импорт внутренних файлов из src связывает приложение с расположением реализации и не заменяет публичный entry point пакета.
 

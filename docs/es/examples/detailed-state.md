@@ -1,91 +1,101 @@
-# Cambios detallados de colecciones
+# Cambios detallados de una colección
 
-[← Volver a ejemplos](../examples.md)
+[← Volver a los ejemplos](../examples.md)
 
-## Objetivo
+## Propósito
 
-Implementa la captura detallada con `StateBase` y `DetailedChangeBatch`, y después envía un evento tipado para un lote separado de cambios de colección.
+Muestra eventos tipados para un batch de colección separado, usando un buffer runtime independiente por world mediante `createContext()`.
 
-## Cómo funciona
+## Funcionamiento
 
-1. Hereda de `StateBase` para recopilar índices modificados y actualizar la revisión.
-2. Registra el estado y un receptor de evento tipado.
-3. Marca índices, captura un batch separado, envía sus entradas y vuelve a capturar para comprobar que ya se consumieron.
+1. La revisión del store forma parte del snapshot; los índices de slots pendientes viven en el contexto runtime aparte.
+2. `captureDetailedChanges` sustituye el conjunto pendiente antes de crear operaciones `send`, `clear` y `restore`.
+3. Dispatch envía un evento por índice capturado y limpia solo ese conjunto separado.
 
 ## Resultado esperado
 
-Las comprobaciones verifican las entradas capturadas y que una captura posterior no repite cambios ya consumidos.
+El receiver obtiene los índices 2 y 7, la revisión queda en 2 y no quedan cambios pendientes en la barrera.
 
-## Ejecutar este ejemplo
+## Ejecutar el ejemplo
 
 `pnpm dlx @forge-ecs/examples detailed-state`
 
-## Código fuente
+## Fuente
 
-[https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts)
+[examples/detailed-state.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts)
 
 ::: details Código completo
 
-```typescript
-import { createWorld, event, state, StateBase } from '@forge-ecs/core';
+```typescriptimport { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const SlotChanged = event<{ index: number }>();
 
-class StoreState extends StateBase<1, { revision: number }> {
-    private pending = new Set<number>();
-
-    constructor() {
-        super({ revision: 0 }, 1);
-    }
-
-    touch(index: number): void {
-        this.pending.add(index);
-        this.mutable().revision++;
-        this.markChanged(1);
-    }
-
-    protected override captureDetailedChanges(): DetailedChangeBatch | undefined {
-        if (this.pending.size === 0) {
+const Store = state({
+    stableId: 'example.detailed-store',
+    sections: {
+        Revision: 1,
+    } as const,
+    createData() {
+        return {
+            revision: 0,
+        };
+    },
+    createContext() {
+        return {
+            pending: new Set<number>(),
+        };
+    },
+    actions(context) {
+        return {
+            touch(index: number) {
+                context.runtime.pending.add(index);
+                context.set('revision', context.read().revision + 1, ['Revision']);
+            },
+        };
+    },
+    captureDetailedChanges(context): DetailedChangeBatch | undefined {
+        if (context.runtime.pending.size === 0) {
             return undefined;
         }
 
-        const captured = this.pending;
-
-        this.pending = new Set<number>();
+        const captured = context.runtime.pending;
+        context.runtime.pending = new Set<number>();
 
         return {
-            send: (host) => {
+            send(host) {
                 for (const index of captured) {
                     host.sendEvent(SlotChanged, { index });
                 }
             },
-            clear: () => {
+            clear() {
                 captured.clear();
             },
-            restore: () => {
+            restore() {
                 for (const index of captured) {
-                    this.pending.add(index);
+                    context.runtime.pending.add(index);
                 }
-
-                captured.clear();
             },
         };
-    }
-}
-const Store = state(StoreState, { stableId: 'example.detailed-store' });
+    },
+    onRestored(context) {
+        context.runtime.pending.clear();
+        context.runtime.pending.add(-1);
+    },
+});
+
 const ecs = createWorld();
 const store = ecs.state.register(Store);
 const changes = ecs.registerEventReceiver(SlotChanged);
 
 ecs.initialize();
-store.touch(2);
-store.touch(7);
+store.actions.touch(2);
+store.actions.touch(7);
 ecs.update(1 / 60);
 const indexes: number[] = [];
 
 changes.forEach(({ value }) => {
-    return indexes.push(value.index);
+    indexes.push(value.index);
 });
 
 if (
@@ -98,7 +108,8 @@ if (
 
 changes.dispose();
 ecs.dispose();
-console.log('detailed-state: detached collection changes and typed event dispatch');
+console.log('detailed-state: per-world runtime buffer and typed event dispatch');
+
 ```
 
 :::

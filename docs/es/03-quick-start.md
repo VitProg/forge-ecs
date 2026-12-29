@@ -1,6 +1,6 @@
 # Primer ejemplo funcional
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 En este ejemplo creamos un mundo con entidades que tienen posición y velocidad, y las actualizamos mediante un sistema.
 

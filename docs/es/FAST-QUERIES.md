@@ -1,6 +1,6 @@
 # Consultas rápidas y componentes numéricos
 
-API **0.4.0**. Resultados, metodología y recomendaciones actuales: [benchmarks y elección de API](24-benchmarks.md).
+API **0.5.0**. Resultados, metodología y recomendaciones actuales: [benchmarks y elección de API](24-benchmarks.md).
 
 Los nuevos modos amplían el `Query.forEach` normal. Los tipos se infieren desde los descriptors; el código del juego no necesita búsquedas por cadenas, `any` ni conversiones de tipos obligatorias.
 
@@ -76,7 +76,7 @@ Las escrituras raw en columnas siguen la semántica TypedArray normal: I32/U32 p
 
 ## Qué se conserva
 
-En 0.4.0, los filtros `all`/`none`/`any` y `and`/`or`/`not` se pueden anidar libremente; `or` no duplica entities. `where(predicate)` evalúa campos vigentes en cada recorrido, no forma parte de membership cache y prohíbe llamadas estructurales durante el predicado. `count`/`any`/`first`/`one`/`contains` y `toArray`/`entities` siguen el mismo contrato; `where` con columns también construye IDs coincidentes en cada recorrido.
+En 0.5.0, los filtros `all`/`none`/`any` y `and`/`or`/`not` se pueden anidar libremente; `or` no duplica entities. `where(predicate)` evalúa campos vigentes en cada recorrido, no forma parte de membership cache y prohíbe llamadas estructurales durante el predicado. `count`/`any`/`first`/`one`/`contains` y `toArray`/`entities` siguen el mismo contrato; `where` con columns también construye IDs coincidentes en cada recorrido.
 
 `relatedTo`/`relatedFrom` seleccionan vecinos directos de un gid fijo; `reachableTo`/`reachableFrom` seleccionan alcance transitivo. `withTarget`/`withSource` comprueban filtros de vecinos. Cambiar el destino de una relation existente invalida la caché. Los filtros con endpoint no se vuelven a vincular a un ciclo de vida nuevo después de `load`/`destroy`: créalos de nuevo con el gid vigente.
 

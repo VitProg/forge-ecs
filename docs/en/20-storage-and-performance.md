@@ -1,6 +1,6 @@
 # Storage and memory
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 This chapter explains how the current storage model affects memory and iteration choices. Read it when deciding between object and numeric components, working with sparse entity IDs, or investigating a workload that may benefit from a different query traversal. For measurements, use the benchmark results and methodology in chapter 24.
 

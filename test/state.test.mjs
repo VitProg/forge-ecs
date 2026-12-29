@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CoreState, state as defineState, StateBase } from '../dist/src/state.js';
+import { CoreState, state as defineState } from '../dist/src/state.js';
 import { event } from '../dist/src/descriptors.js';
 import { EventBus } from '../dist/src/events.js';
 
@@ -32,158 +32,212 @@ function host() {
     };
 }
 
-class PlayerState extends StateBase {
-    disposed = 0;
-
-    constructor() {
-        super({ health: 100, active: true }, 3);
-    }
-
-    setHealth(value) {
-        return this.setFieldApprox('health', value, 1);
-    }
-
-    setActive(value) {
-        return this.setField('active', value, 2);
-    }
-
-    invalidMutation(value) {
-        return this.setField('health', value, 4);
-    }
-
-    dispose() {
-        this.disposed++;
-    }
+function createPlayerState(options = {}) {
+    return defineState({
+        stableId: 'test.player',
+        sections: {
+            Health: 1,
+            Status: 2,
+        },
+        createData() {
+            return {
+                health: 100,
+                active: true,
+            };
+        },
+        actions(context) {
+            return {
+                damage(amount) {
+                    return context.patch(
+                        { health: Math.max(0, context.read().health - amount) },
+                        ['Health'],
+                    );
+                },
+                setActive(active) {
+                    return context.set('active', active, ['Status']);
+                },
+            };
+        },
+        ...options,
+    });
 }
 
-test('state setters compare values, validate masks and expose shallow readonly view', () => {
-    const state = new PlayerState();
-
-    assert.equal(state.setHealth(100.00001), false);
-    assert.equal(state.setActive(true), false);
-    assert.equal(state.debugVersion, 0);
-    assert.equal(state.setHealth(95), true);
-    assert.equal(state.debugDirtyMask, 1);
-    assert.equal(state.setActive(false), true);
-    assert.equal(state.debugDirtyMask, 3);
-    assert.equal(state.debugVersion, 2);
-    assert.throws(() => {
-        return state.invalidMutation(20);
-    }, /outside All/);
-    assert.equal(state.read().health, 95);
-    state.clearDirty();
-    state.mutable().health = 15;
-    assert.equal(state.hasChanges(), false);
-    state.markChanged(1);
-    assert.equal(state.hasChanges(), true);
-    assert.throws(() => {
-        return state.markChanged(2 ** 32);
-    }, /32 bits/);
-    assert.throws(() => {
-        return state.markChanged(1.5);
-    }, /32 bits/);
-});
-
-test('state accepts class constructors and keeps factory overloads distinct', () => {
-    const descriptor = defineState(PlayerState, { stableId: 'state.constructor.player' });
-    const core = new CoreState(host());
-    const first = core.register(descriptor);
-    const second = new CoreState(host())
+test('object state actions infer data and patch only changed values', () => {
+    const descriptor = createPlayerState();
+    const state = new CoreState(host())
         .register(descriptor);
 
-    assert.ok(first instanceof PlayerState);
-    assert.ok(second instanceof PlayerState);
-    assert.notEqual(first, second);
+    assert.equal(state.actions.damage(0), false);
+    assert.equal(state.actions.setActive(true), false);
+    assert.equal(state.debugVersion, 0);
+    assert.equal(state.actions.damage(5), true);
+    assert.equal(state.debugDirtyMask, 1);
+    assert.equal(state.actions.setActive(false), true);
+    assert.equal(state.debugDirtyMask, 3);
+    assert.equal(state.debugVersion, 2);
+    assert.equal(state.read().health, 95);
+    assert.equal(state.read().active, false);
+});
 
-    function makePlayerState() {
-        return new PlayerState();
-    }
+test('typed section names support explicit patch masks and reject invalid masks', () => {
+    const descriptor = createPlayerState();
+    const state = new CoreState(host())
+        .register(descriptor);
 
-    const functionFactory = defineState(makePlayerState, {
-        stableId: 'state.constructor.function-factory',
+    state.patch({ health: 80 });
+    assert.equal(state.debugDirtyMask, 3);
+    state.clearDirty();
+    state.patch({ health: 70 }, ['Health']);
+    assert.equal(state.debugDirtyMask, 1);
+    assert.throws(() => {
+        return state.markChanged('unknown');
+    }, /Unknown dirty section/);
+    assert.throws(() => {
+        return state.patch({ active: true }, []);
+    }, /At least one/);
+    assert.throws(() => {
+        return state.markChanged();
+    }, /At least one/);
+    const invalid = defineState({
+        stableId: 'test.invalid-section',
+        sections: { None: 0 },
+        createData() {
+            return { value: 1 };
+        },
     });
 
-    assert.ok(
-        new CoreState(host())
-            .register(functionFactory) instanceof PlayerState,
-    );
-
-    let factoryCalls = 0;
-
     assert.throws(() => {
-        return defineState(() => {
-            factoryCalls++;
-
-            return new PlayerState();
-        }, undefined);
-    }, /State requires a non-empty stableId/);
-    assert.equal(factoryCalls, 0);
+        return (
+            new CoreState(host())
+                .register(invalid)
+        );
+    }, /one-bit/);
 });
 
-test('state resource alias preserves identity and disposal is exactly once', () => {
-    const env = host();
-    const core = new CoreState(env);
-    const player = defineState(
-        () => {
-            return new PlayerState();
-        },
-        { stableId: 'state.resource.player' },
-    );
-    const value = core.register(player);
+test('setApprox and patch use Object.is and epsilon no-op semantics', () => {
+    const descriptor = createPlayerState();
+    const state = new CoreState(host())
+        .register(descriptor);
 
-    assert.equal(core.get(player), value);
-    assert.equal(env.resources.get(player.resource.key).value, value);
-    assert.equal(env.resources.get(player.resource.key).owned, false);
+    assert.equal(state.setApprox('health', 100.00001), false);
+    assert.equal(state.setApprox('health', 99.8, 0.1, ['Health']), true);
+    assert.equal(state.read().health, 99.8);
+    state.clearDirty();
+    assert.equal(state.set('active', true), false);
+    assert.equal(state.patch({ active: true }), false);
+    assert.equal(state.hasChanges(), false);
     assert.throws(() => {
-        return core.register(player);
-    }, /already registered/);
-    assert.equal(
-        core.tryGet(
-            defineState(
-                () => {
-                    return new PlayerState();
+        return state.setApprox('health', Number.NaN);
+    }, /finite numbers/);
+    assert.throws(() => {
+        return state.setApprox('health', 2, -1);
+    }, /epsilon/);
+});
+
+test('runtime context and actions are isolated per world and survive data replacement', () => {
+    const runtimes = [];
+    const descriptor = defineState({
+        stableId: 'test.runtime-isolation',
+        createData() {
+            return { count: 0 };
+        },
+        createContext() {
+            const runtime = { calls: 0 };
+
+            runtimes.push(runtime);
+
+            return runtime;
+        },
+        actions(context) {
+            return {
+                increment() {
+                    context.runtime.calls++;
+                    context.patch({ count: context.read().count + 1 });
                 },
-                { stableId: 'state.resource.missing' },
-            ),
-        ),
-        undefined,
-    );
-    core.dispose();
-    core.dispose();
-    assert.equal(value.disposed, 1);
-    assert.equal(env.resources.size, 0);
-    assert.throws(() => {
-        return core.get(player);
-    }, /disposed/);
+            };
+        },
+    });
+    const first = new CoreState(host());
+    const second = new CoreState(host());
+    const firstHandle = first.register(descriptor);
+    const secondHandle = second.register(descriptor);
+    const saved = first.save(context);
+
+    firstHandle.actions.increment();
+    firstHandle.actions.increment();
+    secondHandle.actions.increment();
+    assert.notEqual(runtimes[0], runtimes[1]);
+    assert.equal(firstHandle.read().count, 2);
+    assert.equal(secondHandle.read().count, 1);
+
+    const originalData = firstHandle.read();
+
+    first.prepareLoad(saved, context)();
+    assert.equal(first.get(descriptor), firstHandle);
+    assert.notEqual(firstHandle.read(), originalData);
+    assert.equal(firstHandle.read().count, 0);
+    firstHandle.actions.increment();
+    assert.equal(firstHandle.read().count, 1);
+    assert.equal(runtimes[0].calls, 3);
+    assert.equal(runtimes[1].calls, 1);
 });
 
-test('state dispatch coalesces changes and both receivers observe the same batch', () => {
+test('resource aliases preserve handle identity and disposal runs exactly once', () => {
+    const env = host();
+    const disposed = [];
+    const descriptor = defineState({
+        stableId: 'test.resource',
+        createData() {
+            return { count: 0 };
+        },
+        createContext() {
+            const runtime = { disposeCalls: 0 };
+
+            disposed.push(runtime);
+
+            return runtime;
+        },
+        dispose(context) {
+            context.runtime.disposeCalls++;
+        },
+    });
+    const core = new CoreState(env);
+    const value = core.register(descriptor);
+
+    assert.equal(core.get(descriptor), value);
+    assert.equal(env.resources.get(descriptor.resource.key).value, value);
+    assert.equal(env.resources.get(descriptor.resource.key).owned, false);
+    assert.throws(() => {
+        return core.register(descriptor);
+    }, /already registered/);
+    core.dispose();
+    core.dispose();
+    assert.equal(disposed[0].disposeCalls, 1);
+    assert.equal(env.resources.size, 0);
+});
+
+test('dispatch coalesces changes and receivers observe the same handle batch', () => {
     const env = host();
     const core = new CoreState(env);
-    const player = defineState(
-        () => {
-            return new PlayerState();
-        },
-        { stableId: 'state.dispatch.player' },
-    );
-    const value = core.register(player);
-    const first = env.events.registerEventReceiver(player.changedEvent);
-    const second = env.events.registerEventReceiver(player.changedEvent);
+    const descriptor = createPlayerState({ stableId: 'test.dispatch' });
+    const value = core.register(descriptor);
+    const first = env.events.registerEventReceiver(descriptor.changedEvent);
+    const second = env.events.registerEventReceiver(descriptor.changedEvent);
 
-    value.setHealth(90);
-    value.setHealth(80);
-    value.setActive(false);
+    value.actions.damage(10);
+    value.actions.damage(10);
+    value.actions.setActive(false);
     core.dispatch();
     assert.equal(core.hasChanges(), false);
 
     const a = [];
     const b = [];
 
-    first.forEach((event) => {
-        return a.push(event.value);
+    first.forEach((entry) => {
+        a.push(entry.value);
     });
-    second.forEach((event) => {
-        return b.push(event.value);
+    second.forEach((entry) => {
+        b.push(entry.value);
     });
     assert.equal(a.length, 1);
     assert.deepEqual(a, b);
@@ -191,25 +245,15 @@ test('state dispatch coalesces changes and both receivers observe the same batch
     assert.equal(a[0].dirty, 3);
     core.dispatch();
     first.forEach(() => {
-        return assert.fail('No event without a dirty change');
+        assert.fail('No event without a dirty change');
     });
 });
 
-test('all state batches detach before sends; changes during dispatch survive for the next barrier', () => {
+test('all batches detach before send and changes during dispatch survive', () => {
     const env = host();
     const core = new CoreState(env);
-    const one = defineState(
-        () => {
-            return new PlayerState();
-        },
-        { stableId: 'state.batch.one' },
-    );
-    const two = defineState(
-        () => {
-            return new PlayerState();
-        },
-        { stableId: 'state.batch.two' },
-    );
+    const one = createPlayerState({ stableId: 'test.batch.one' });
+    const two = createPlayerState({ stableId: 'test.batch.two' });
     const first = core.register(one);
     const second = core.register(two);
     const observations = [];
@@ -219,16 +263,16 @@ test('all state batches detach before sends; changes during dispatch survive for
         observations.push([descriptor.key, value.dirty]);
 
         if (descriptor === one.changedEvent) {
-            second.setActive(false);
+            second.actions.setActive(false);
             assert.throws(() => {
-                return core.dispatch();
+                core.dispatch();
             }, /Recursive/);
         }
 
         send(descriptor, value);
     };
-    first.setHealth(70);
-    second.setHealth(60);
+    first.actions.damage(30);
+    second.actions.damage(40);
     core.dispatch();
     assert.deepEqual(
         observations.map((value) => {
@@ -248,309 +292,388 @@ test('all state batches detach before sends; changes during dispatch survive for
     assert.equal(core.hasChanges(), false);
 });
 
-test('detailed batches replace general events and clear only detached data', () => {
+test('detailed changes detach, replace general events, and restore on failure', () => {
     const detailEvent = event();
+    const env = host();
+    const core = new CoreState(env);
+    const descriptor = defineState({
+        stableId: 'test.detailed',
+        sections: { Revision: 1 },
+        createData() {
+            return { revision: 0 };
+        },
+        createContext() {
+            return { pending: new Set(), addedDuringSend: false };
+        },
+        actions(context) {
+            return {
+                touch(index) {
+                    context.runtime.pending.add(index);
+                    context.set('revision', context.read().revision + 1, ['Revision']);
+                },
+            };
+        },
+        captureDetailedChanges(context) {
+            if (context.runtime.pending.size === 0) {
+                return undefined;
+            }
 
-    class Storage extends StateBase {
-        pending = new Map();
+            const captured = context.runtime.pending;
 
-        addedDuringSend = false;
-
-        constructor() {
-            super({ revision: 0 }, 1);
-        }
-
-        put(key, value) {
-            this.pending.set(key, value);
-            this.markChanged(1);
-        }
-
-        captureDetailedChanges() {
-            const current = this.pending;
-
-            this.pending = new Map();
+            context.runtime.pending = new Set();
 
             return {
-                send: (env) => {
-                    env.sendEvent(detailEvent, [...current]);
+                send(currentHost) {
+                    for (const index of captured) {
+                        currentHost.sendEvent(detailEvent, { index });
+                    }
 
-                    if (!this.addedDuringSend) {
-                        this.addedDuringSend = true;
-                        this.put('during', 2);
+                    if (!context.runtime.addedDuringSend) {
+                        context.runtime.addedDuringSend = true;
+                        context.runtime.pending.add(9);
+                        context.set('revision', context.read().revision + 1, [
+                            'Revision',
+                        ]);
                     }
                 },
-                clear: () => {
-                    return current.clear();
+                clear() {
+                    captured.clear();
                 },
-                restore: () => {
-                    for (const [key, value] of current) {
-                        if (!this.pending.has(key)) {
-                            this.pending.set(key, value);
-                        }
+                restore() {
+                    for (const index of captured) {
+                        context.runtime.pending.add(index);
                     }
                 },
             };
-        }
-    }
-
-    const env = host();
-    const core = new CoreState(env);
-    const descriptor = defineState(
-        () => {
-            return new Storage();
         },
-        { stableId: 'state.detailed.storage' },
-    );
-    const storage = core.register(descriptor);
+    });
+    const store = core.register(descriptor);
     const detailed = env.events.registerEventReceiver(detailEvent);
     const general = env.events.registerEventReceiver(descriptor.changedEvent);
 
-    storage.put('before', 1);
+    store.actions.touch(2);
+    store.actions.touch(7);
     core.dispatch();
-    assert.equal(storage.hasChanges(), true);
-    assert.deepEqual([...storage.pending], [['during', 2]]);
+    assert.equal(store.hasChanges(), true);
+    assert.equal(store.read().revision, 3);
     core.dispatch();
 
     const received = [];
 
-    detailed.forEach((event) => {
-        return received.push(event.value);
+    detailed.forEach((entry) => {
+        received.push(entry.value.index);
     });
-    assert.deepEqual(received, [[['before', 1]], [['during', 2]]]);
+    assert.deepEqual(received, [2, 7, 9]);
     general.forEach(() => {
-        return assert.fail('Detailed dispatch must not duplicate the general event');
+        assert.fail('Detailed dispatch must not duplicate the general event');
     });
-    assert.equal(storage.hasChanges(), false);
+    assert.equal(store.hasChanges(), false);
 });
 
-test('failed dispatch restores uncompleted masks without dropping new changes', () => {
+test('failed detailed event send restores the detached buffer and dirty mask', () => {
+    const detailEvent = event();
     const env = host();
     const core = new CoreState(env);
-    const descriptor = defineState(
-        () => {
-            return new PlayerState();
+    const descriptor = defineState({
+        stableId: 'test.failed-detailed',
+        sections: { Items: 1 },
+        createData() {
+            return { revision: 0 };
         },
-        { stableId: 'state.failed.player' },
-    );
-    const state = core.register(descriptor);
+        createContext() {
+            return { pending: new Set() };
+        },
+        actions(context) {
+            return {
+                add(index) {
+                    context.runtime.pending.add(index);
+                    context.set('revision', context.read().revision + 1, ['Items']);
+                },
+            };
+        },
+        captureDetailedChanges(context) {
+            const captured = context.runtime.pending;
 
-    state.setHealth(80);
+            context.runtime.pending = new Set();
 
+            return {
+                send(currentHost) {
+                    for (const index of captured) {
+                        currentHost.sendEvent(detailEvent, { index });
+                    }
+                },
+                clear() {
+                    captured.clear();
+                },
+                restore() {
+                    for (const index of captured) {
+                        context.runtime.pending.add(index);
+                    }
+                },
+            };
+        },
+    });
+    const value = core.register(descriptor);
     const send = env.sendEvent;
 
+    value.actions.add(3);
     env.sendEvent = () => {
-        state.setActive(false);
-
-        throw new Error('send failed');
+        throw new Error('detailed send failed');
     };
     assert.throws(() => {
-        return core.dispatch();
-    }, /send failed/);
-    assert.equal(state.debugDirtyMask, 3);
+        core.dispatch();
+    }, /detailed send failed/);
+    assert.equal(value.debugDirtyMask, 1);
     env.sendEvent = send;
     core.dispatch();
-    assert.equal(state.hasChanges(), false);
+    assert.equal(value.hasChanges(), false);
 });
 
-test('flat state snapshot validates before apply and preserves state/resource identity', () => {
+test('snapshot validation preserves handle and runtime while replacing data', () => {
+    const runtimes = [];
+    let restored = 0;
+    const descriptor = defineState({
+        stableId: 'test.snapshot',
+        createData() {
+            return { health: 100, active: true };
+        },
+        createContext() {
+            const runtime = { calls: 0 };
+
+            runtimes.push(runtime);
+
+            return runtime;
+        },
+        actions(context) {
+            return {
+                damage(amount) {
+                    context.runtime.calls++;
+                    context.patch({ health: context.read().health - amount });
+                },
+            };
+        },
+        onRestored(context) {
+            restored++;
+            context.runtime.calls += 1;
+        },
+    });
     const env = host();
     const core = new CoreState(env);
-    const descriptor = defineState(
-        () => {
-            return new PlayerState();
-        },
-        { stableId: 'player' },
-    );
-    const state = core.register(descriptor);
+    const value = core.register(descriptor);
+    const snapshot = core.save(context);
 
-    state.setHealth(80);
-
-    const snapshot = JSON.parse(JSON.stringify(core.save(context)));
-
-    assert.deepEqual(snapshot, [{ id: 'player', data: { health: 80, active: true } }]);
-    state.setHealth(20);
-
+    value.actions.damage(20);
+    const beforeLoad = value.read();
     const apply = core.prepareLoad(snapshot, context);
 
-    assert.equal(state.read().health, 20);
+    assert.equal(value.read().health, 80);
     apply();
-    assert.equal(core.get(descriptor), state);
-    assert.equal(env.resources.get(descriptor.resource.key).value, state);
-    assert.equal(state.read().health, 80);
-    assert.equal(state.debugDirtyMask, 3);
+    assert.equal(core.get(descriptor), value);
+    assert.equal(env.resources.get(descriptor.resource.key).value, value);
+    assert.notEqual(value.read(), beforeLoad);
+    assert.equal(value.read().health, 100);
+    assert.equal(value.debugDirtyMask, 1);
+    assert.equal(restored, 1);
+    assert.equal(runtimes[0].calls, 2);
     assert.throws(apply, /no longer applicable/);
     assert.throws(() => {
         return core.prepareLoad(
-            [{ id: 'player', data: { health: '80', active: true } }],
+            [{ id: 'test.snapshot', data: { health: '100', active: true } }],
             context,
         );
     }, /type mismatch/);
     assert.throws(() => {
         return core.prepareLoad([], context);
     }, /schemas mismatch/);
-    assert.throws(() => {
-        return core.prepareLoad([...snapshot, ...snapshot], context);
-    }, /duplicate/);
-    assert.equal(state.read().health, 80);
 });
 
-test('complex state requires codec and explicit codec preserves collection semantics', () => {
-    class Inventory extends StateBase {
-        constructor() {
-            super({ slots: new Map([['a', 2]]) }, 1);
-        }
-    }
-
-    const core = new CoreState(host());
-    const invalid = defineState(
-        () => {
-            return new Inventory();
+test('complex state requires codec and codec validation preserves collections', () => {
+    const invalid = defineState({
+        stableId: 'test.invalid-map',
+        createData() {
+            return { slots: new Map([['a', 2]]) };
         },
-        { stableId: 'invalid' },
-    );
+    });
+    const invalidCore = new CoreState(host());
 
-    core.register(invalid);
+    invalidCore.register(invalid);
     assert.throws(() => {
-        return core.save(context);
+        return invalidCore.save(context);
     }, /explicit codec/);
 
-    const other = new CoreState(host());
-    const descriptor = defineState(
-        () => {
-            return new Inventory();
+    const descriptor = defineState({
+        stableId: 'test.inventory',
+        createData() {
+            return { slots: new Map([['a', 2]]) };
         },
-        {
-            stableId: 'inventory',
-            codec: {
-                write: (value) => {
-                    return [...value.slots];
-                },
-                read: (raw) => {
-                    if (
-                        !Array.isArray(raw) ||
-                        !raw.every((value) => {
-                            return (
-                                Array.isArray(value) &&
-                                value.length === 2 &&
-                                typeof value[0] === 'string' &&
-                                typeof value[1] === 'number'
-                            );
-                        })
-                    ) {
-                        throw new TypeError('Invalid slots');
-                    }
+        codec: {
+            write(data) {
+                return [...data.slots];
+            },
+            read(raw) {
+                if (
+                    !Array.isArray(raw) ||
+                    !raw.every((entry) => {
+                        return (
+                            Array.isArray(entry) &&
+                            entry.length === 2 &&
+                            typeof entry[0] === 'string' &&
+                            typeof entry[1] === 'number'
+                        );
+                    })
+                ) {
+                    throw new TypeError('Invalid slots');
+                }
 
-                    return { slots: new Map(raw) };
-                },
+                return { slots: new Map(raw) };
             },
         },
-    );
-    const state = other.register(descriptor);
-    const snapshot = other.save(context);
+    });
+    const core = new CoreState(host());
+    const value = core.register(descriptor);
+    const snapshot = core.save(context);
 
-    state.mutable().slots.set('b', 3);
-    other.prepareLoad(snapshot, context)();
-    assert.deepEqual([...state.read().slots], [['a', 2]]);
-    assert.equal(other.get(descriptor), state);
+    value.mutable().slots.set('b', 3);
+    core.prepareLoad(snapshot, context)();
+    assert.deepEqual([...value.read().slots], [['a', 2]]);
+    assert.equal(core.get(descriptor), value);
 });
 
-test('dispose continues after failing state cleanup and stable IDs cannot collide', () => {
+test('dispose callbacks run once even when one state cleanup fails', () => {
     const env = host();
     const core = new CoreState(env);
     let disposed = 0;
-    const bad = defineState(
-        () => {
-            return new PlayerState();
+    const bad = defineState({
+        stableId: 'test.dispose.bad',
+        createData() {
+            return { value: 1 };
         },
-        {
-            stableId: 'one',
-            onDelete: () => {
-                throw new Error('bad cleanup');
-            },
+        dispose() {
+            throw new Error('bad cleanup');
         },
-    );
+    });
+    const good = defineState({
+        stableId: 'test.dispose.good',
+        createData() {
+            return { value: 2 };
+        },
+        dispose() {
+            disposed++;
+        },
+    });
 
     core.register(bad);
+    core.register(good);
     assert.throws(() => {
-        return core.register(
-            defineState(
-                () => {
-                    return new PlayerState();
-                },
-                { stableId: 'one' },
-            ),
-        );
-    }, /Duplicate/);
-    core.register(
-        defineState(
-            () => {
-                return new PlayerState();
-            },
-            {
-                stableId: 'two',
-                onDelete: () => {
-                    return disposed++;
-                },
-            },
-        ),
-    );
-    assert.throws(() => {
-        return core.dispose();
+        core.dispose();
     }, /dispose failed/);
+    core.dispose();
     assert.equal(disposed, 1);
     assert.equal(env.resources.size, 0);
-    core.dispose();
 });
 
-test('load discards old detailed changes, preserves instance and invokes a full-refresh hook', () => {
-    class Detailed extends StateBase {
-        pending = [];
-
-        restored = 0;
-
-        constructor() {
-            super({ count: 0 }, 1);
-        }
-
-        captureDetailedChanges() {
-            const captured = this.pending;
-
-            this.pending = [];
-
-            return {
-                send: () => {
-                    // No additional action is required.
-                },
-                clear: () => {
-                    captured.length = 0;
-                },
-                restore: () => {
-                    this.pending.unshift(...captured);
-                },
-            };
-        }
-
-        onRestored() {
-            this.restored++;
-            this.pending.push('full-refresh');
-        }
-    }
-
-    const core = new CoreState(host());
-    const descriptor = defineState(
-        () => {
-            return new Detailed();
+test('actions factory failure disposes its runtime exactly once', () => {
+    const runtime = { released: false };
+    const actionError = new Error('actions factory failed');
+    let disposeCount = 0;
+    const descriptor = defineState({
+        stableId: 'test.actions-factory-failure',
+        createData() {
+            return { value: 0 };
         },
-        { stableId: 'detailed' },
-    );
-    const state = core.register(descriptor);
-    const snapshot = core.save(context);
+        createContext() {
+            return runtime;
+        },
+        actions() {
+            throw actionError;
+        },
+        dispose(context) {
+            assert.equal(context.runtime, runtime);
+            disposeCount++;
+            runtime.released = true;
+        },
+    });
+    const core = new CoreState(host());
 
-    state.pending.push('stale-world-change');
-    state.markChanged(1);
-    core.prepareLoad(snapshot, context)();
-    assert.equal(core.get(descriptor), state);
-    assert.equal(state.restored, 1);
-    assert.deepEqual(state.pending, ['full-refresh']);
-    assert.equal(state.debugDirtyMask, 1);
+    assert.throws(
+        () => {
+            core.register(descriptor);
+        },
+        (error) => {
+            return error === actionError;
+        },
+    );
+    assert.equal(disposeCount, 1);
+    assert.equal(runtime.released, true);
+});
+
+test('actions factory and runtime cleanup failures are both preserved', () => {
+    const actionError = new Error('actions factory failed');
+    const disposeError = new Error('runtime cleanup failed');
+    const descriptor = defineState({
+        stableId: 'test.actions-and-dispose-failure',
+        createData() {
+            return { value: 0 };
+        },
+        createContext() {
+            return { released: false };
+        },
+        actions() {
+            throw actionError;
+        },
+        dispose(context) {
+            context.runtime.released = true;
+
+            throw disposeError;
+        },
+    });
+    const core = new CoreState(host());
+
+    assert.throws(
+        () => {
+            core.register(descriptor);
+        },
+        (error) => {
+            assert.ok(error instanceof AggregateError);
+            assert.deepEqual(error.errors, [actionError, disposeError]);
+
+            return true;
+        },
+    );
+});
+
+test('mutable access requires a manual mark and the high 32-bit section is supported', () => {
+    const descriptor = defineState({
+        stableId: 'test.mutable-high-bit',
+        sections: {
+            Highest: 0x80000000,
+        },
+        createData() {
+            return { value: 1 };
+        },
+    });
+    const value = new CoreState(host())
+        .register(descriptor);
+
+    value.mutable().value = 2;
+    assert.equal(value.hasChanges(), false);
+    value.markChanged('Highest');
+    assert.equal(value.debugDirtyMask, 0x80000000);
+
+    const invalid = defineState({
+        stableId: 'test.invalid-wide-section',
+        sections: {
+            Invalid: 0x100000000,
+        },
+        createData() {
+            return { value: 1 };
+        },
+    });
+
+    assert.throws(() => {
+        return (
+            new CoreState(host())
+                .register(invalid)
+        );
+    }, /32 bits/);
 });

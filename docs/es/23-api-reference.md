@@ -1,6 +1,6 @@
 # Referencia de exports
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Usa esta página como referencia cuando ya sabes qué descriptor, filtro, sistema u objeto del mundo necesitas y quieres localizar su export público. Para conocer el comportamiento y los patrones de uso, consulta los capítulos enlazados en lugar de tratar la lista como un tutorial.
 
@@ -12,8 +12,8 @@ Usa esta página como referencia cuando ya sabes qué descriptor, filtro, sistem
 | `numeric`       | `numericComponent`, `NumericSlots`, `F32`, `F64`, `I32`, `U32`; `NumericKind`, `NumericField`, `NumericSchema`, `NumericRecord`, `NumericArray`, `NumericColumns`, `NumericDef`, `ColumnIndex`, `QueryNumericArray`, `QueryNumericColumns`                                                                                                                                           |
 | `multi`         | `MultiValue`                                                                                                                                                                                                                                                                                                                                                                         |
 | `events`        | `EventBus`, `EventReceiver`, `EventRecord`                                                                                                                                                                                                                                                                                                                                           |
-| `features`      | `createSystem`, `createCallOnceSystem`, `createEventSystem`, `FeatureBase`, `FeatureRegistry`, `SystemRegistry`; `System`, `SystemInput`, `CallOnceSystem`, `EventSystem`, `EventHandler`                                                                                                                                                                                            |
-| `state`         | `StateBase`, `state`, `CoreState`; `StateNode`, `StateDef`, `StateOptions`, `StateChanged`, `StateHost`, `DetailedChangeBatch`                                                                                                                                                                                                                                                       |
+| features        | createSystem, createFeature, createCallOnceSystem, createEventSystem, FeatureDef, FeatureDefinition, FeatureRegistry, SystemRegistry; System, SystemInput, SystemFunction, SystemDefinition, SystemFactory, CallOnceSystem, EventSystem, EventHandler                                                                                                                                |
+| state           | state; DetailedChangeBatch, StateAccess, StateChanged, StateContext, StateDef, StateHandle, StateHost, StateOptions, DefaultStateSections                                                                                                                                                                                                                                            |
 
 Los constructores de registry se exportan, pero las instancias habituales ya están disponibles como `ecs.types`, `ecs.systems`, `ecs.features`, `ecs.state` y `ecs.events`. No crees un segundo registry para el mismo World sin una necesidad propia de integración.
 
@@ -28,7 +28,7 @@ Los constructores de registry se exportan, pero las instancias habituales ya est
 | SystemRegistry           | `ecs.systems`                              | [Sistemas](14-systems.md)                                    |
 | FeatureRegistry          | `ecs.features`                             | [Features](15-features.md)                                   |
 | EventBus / EventReceiver | `ecs.events` / `ecs.registerEventReceiver` | [Eventos](13-events.md)                                      |
-| CoreState / StateBase    | `ecs.state` / clase state propia           | [Estado](16-state.md)                                        |
+| StateHandle              | `ecs.state` / descriptor de estado tipado  | [Estado](16-state.md)                                        |
 | MultiValue               | `entity.multi`                             | [Componentes de registros múltiples](10-multi-components.md) |
 
 El punto de importación principal es `forge-ecs`. Importar archivos internos de `src` vincula la aplicación a la ubicación de la implementación y no sustituye al entry point público del paquete.

@@ -1,6 +1,6 @@
 # Arquitectura, límites y extensiones de ForgeECS
 
-Vigente para la API **0.4.0**, 2026-12-29. Las ideas de StaticECS influyeron en la arquitectura.
+Vigente para la API **0.5.0**, 2026-12-29. Las ideas de StaticECS influyeron en la arquitectura.
 
 ## Contratos principales
 
@@ -60,9 +60,9 @@ Un `component` ordinario guarda un record de JavaScript. `numericComponent({ x: 
 
 ### Sistemas, features y state
 
-Las factories `createSystem`, `createCallOnceSystem` y `createEventSystem` comprueban al declararse la forma del callback u objeto y devuelven la referencia original. El registro de sistemas se realiza por separado mediante `ecs.systems`.
+`createSystem` valida un callback sin estado, un objeto lifecycle o una definición de contexto por registro. El registry crea un runner privado para cada registro. `createCallOnceSystem` y `createEventSystem` describen trabajo de una sola ejecución y handlers de evento. Los sistemas se registran aparte mediante `ecs.systems`.
 
-`FeatureBase` proporciona las etapas `registerTypes`, `registerState`, `registerServices` y `registerSystems`. Se llaman en grupos para todas las features en ese orden y después se inicializan los sistemas. `StateBase` usa los setters tipados `setField` y `setFieldApprox`, además de `captureDetailedChanges` y `onRestored`. El descriptor de state proporciona `changedEvent` y `resource`. El wrapper de un evento contiene el payload en `.value`; el evento de cambios de state contiene `.state` y `.dirty`.
+`createFeature` devuelve un descriptor de setup identificado por objeto, con hooks opcionales `registerTypes`, `registerState`, `registerServices` y `registerSystems`. Cada fase se ejecuta para todas las features antes de crear los contextos de sistema. `state({...})` crea un descriptor tipado con datos, acciones y contexto runtime opcional por mundo. Su handle ofrece `read`, setters tipados, `actions`, `changedEvent` y `resource`. El sobre del evento guarda el payload en `.value`; el evento de cambio de state contiene `.state` y `.dirty`.
 
 Los objetos de ciclo de vida usan los métodos `init`, `update`, `destroy` y `handle`. El mundo es síncrono y no es seguro frente a cambios estructurales concurrentes.
 

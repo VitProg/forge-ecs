@@ -6,7 +6,6 @@ import {
     multiComponent,
     relation,
     state,
-    StateBase,
     tag,
 } from '../dist/src/index.js';
 
@@ -273,22 +272,19 @@ export function runWorkload({ entities = 10000, iterations = 100, warmup = 20 } 
                 stateBatches: iterations,
             },
             () => {
-                class Counter extends StateBase {
-                    constructor() {
-                        super({ count: 0 }, 1);
-                    }
-
-                    increment(value) {
-                        this.setField('count', this.read().count + value, 1);
-                    }
-                }
-
-                const counterState = state(
-                    () => {
-                        return new Counter();
+                const counterState = state({
+                    stableId: 'bench.workload.counter-state',
+                    createData() {
+                        return { count: 0 };
                     },
-                    { stableId: 'bench.workload.counter-state' },
-                );
+                    actions(context) {
+                        return {
+                            increment(value) {
+                                context.set('count', context.read().count + value);
+                            },
+                        };
+                    },
+                });
                 const increment = event();
                 const world = createWorld();
                 const counterStateInstance = world.state.register(counterState);
@@ -301,7 +297,7 @@ export function runWorkload({ entities = 10000, iterations = 100, warmup = 20 } 
                 let observed = 0;
                 let batches = 0;
                 const applyValue = (event) => {
-                    return counterStateInstance.increment(event.value.amount);
+                    return counterStateInstance.actions.increment(event.value.amount);
                 };
                 const observeValue = (event) => {
                     observed += event.value.amount;
@@ -387,22 +383,19 @@ export function runWorkload({ entities = 10000, iterations = 100, warmup = 20 } 
                 );
                 const link = relation({ many: true, stableId: 'bench.link' });
 
-                class PersistentState extends StateBase {
-                    constructor() {
-                        super({ ticks: 42 }, 1);
-                    }
-
-                    setTicks(value) {
-                        this.setField('ticks', value, 1);
-                    }
-                }
-
-                const stateDescriptor = state(
-                    () => {
-                        return new PersistentState();
+                const stateDescriptor = state({
+                    stableId: 'bench.state',
+                    createData() {
+                        return { ticks: 42 };
                     },
-                    { stableId: 'bench.state' },
-                );
+                    actions(context) {
+                        return {
+                            setTicks(value) {
+                                context.set('ticks', value);
+                            },
+                        };
+                    },
+                });
                 const world = createWorld();
 
                 world.types.component(body)
@@ -433,7 +426,7 @@ export function runWorkload({ entities = 10000, iterations = 100, warmup = 20 } 
 
                 return {
                     step: () => {
-                        stateInstance.setTicks(cycles + 100);
+                        stateInstance.actions.setTicks(cycles + 100);
                         query.forEach((entity) => {
                             return entity.destroy();
                         });

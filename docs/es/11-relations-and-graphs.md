@@ -1,6 +1,6 @@
 # Relaciones
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Las relaciones representan enlaces dirigidos entre entidades, por ejemplo una unidad que apunta a otra o un objeto asociado a un padre. Úsalas cuando la aplicación deba consultar los enlaces desde ambos extremos o recorrer un grafo, con una política explícita para borrar el destino.
 

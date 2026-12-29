@@ -1,6 +1,6 @@
-# ForgeECS 0.4.0 — tests, API, and performance
+# ForgeECS 0.5.0 — tests, API, and performance
 
-The [ForgeECS package](https://github.com/VitProg/forge-ecs/blob/main/package.json) is version **0.4.0**. The functional suite passed **141/141** tests with 0 errors. Example checks: **87/87**. This is the single current results section. Raw data remains in [benchmark JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/).
+The [ForgeECS package](https://github.com/VitProg/forge-ecs/blob/main/package.json) is version **0.5.0**. The functional suite passed **141/141** tests with 0 errors. Example checks: **87/87**. This is the single current results section. Raw data remains in [benchmark JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/).
 
 ## Summary
 
@@ -245,7 +245,7 @@ The `entity` profile uses 100,000 entities and 500 iterations. `columns` uses 10
 - Node v24.24.0, V8 13.6.233.17-node.66, AMD Ryzen 7 6800H with Radeon Graphics, 16 logical CPUs. The Chromium suite includes runtime metadata in each raw JSON file.
 - 100,000 matching entities. Padding 10 means 1,100,000 total entities. Each mode has ten cases, five independent samples, ten warmup passes, and twenty measured iterations. Creation uses two warmup batches and separate fresh-world samples.
 - Setup, validation, warmup, and cleanup are outside system-pass timing. Medians are normalized to one pass. Cross-mode comparisons validate the case set, entity totals, iterations, and checksum.
-- Each Node and Chromium JSON must match the package.json version (0.4.0). C# is identified by its own library/runtime versions and generatedAtUtc.
+- Each Node and Chromium JSON must match the package.json version (0.5.0). C# is identified by its own library/runtime versions and generatedAtUtc.
 - C# uses a custom Stopwatch harness, while ForgeECS uses Node/Chromium timers. Measurements run sequentially and are not a statistical significance test.
 - All suites share a refreshRunId and commit metadata. A single source hash is retained for Node/Chromium core modes.
 

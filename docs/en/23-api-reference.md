@@ -1,6 +1,6 @@
 # Export reference
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 Use this page as a lookup when you know which kind of descriptor, query filter, system, or world object you need and want to find its public export. For behavior and usage guidance, follow the linked chapters rather than treating the export list as a tutorial.
 
@@ -12,8 +12,8 @@ Use this page as a lookup when you know which kind of descriptor, query filter, 
 | numeric       | numericComponent, NumericSlots, F32, F64, I32, U32; NumericKind, NumericField, NumericSchema, NumericRecord, NumericArray, NumericColumns, NumericDef, ColumnIndex, QueryNumericArray, QueryNumericColumns                                                                                                                       |
 | multi         | MultiValue                                                                                                                                                                                                                                                                                                                       |
 | events        | EventBus, EventReceiver, EventRecord                                                                                                                                                                                                                                                                                             |
-| features      | createSystem, createCallOnceSystem, createEventSystem, FeatureBase, FeatureRegistry, SystemRegistry; System, SystemInput, CallOnceSystem, EventSystem, EventHandler                                                                                                                                                              |
-| state         | StateBase, state, CoreState; StateNode, StateDef, StateOptions, StateChanged, StateHost, DetailedChangeBatch                                                                                                                                                                                                                     |
+| features      | createSystem, createFeature, createCallOnceSystem, createEventSystem, FeatureDef, FeatureDefinition, FeatureRegistry, SystemRegistry; System, SystemInput, SystemFunction, SystemDefinition, SystemFactory, CallOnceSystem, EventSystem, EventHandler                                                                            |
+| state         | state; DetailedChangeBatch, StateAccess, StateChanged, StateContext, StateDef, StateHandle, StateHost, StateOptions, DefaultStateSections                                                                                                                                                                                        |
 
 Registry constructors are exported, but standard instances are already available as `ecs.types`, `ecs.systems`, `ecs.features`, `ecs.state`, and `ecs.events`. Do not create a second registry for the same World without a specific integration scenario.
 
@@ -28,7 +28,7 @@ Registry constructors are exported, but standard instances are already available
 | SystemRegistry           | ecs.systems                            | [Systems](14-systems.md)                       |
 | FeatureRegistry          | ecs.features                           | [Features](15-features.md)                     |
 | EventBus / EventReceiver | ecs.events / ecs.registerEventReceiver | [Events](13-events.md)                         |
-| CoreState / StateBase    | ecs.state / user-defined state class   | [State](16-state.md)                           |
+| StateHandle              | ecs.state / typed state descriptor     | [State](16-state.md)                           |
 | MultiValue               | entity.multi                           | [Multi components](10-multi-components.md)     |
 
 The main import entry point is `forge-ecs`. Importing internal files from `src` couples an application to the implementation layout and does not replace the package's public entry point.

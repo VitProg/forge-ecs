@@ -1,6 +1,6 @@
 # Recursos y dependencias
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Un recurso pertenece al mundo entero, no a una entity:
 

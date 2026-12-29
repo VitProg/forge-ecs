@@ -1,6 +1,6 @@
 # Events
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 Events carry occurrences from one part of an application to its consumers, such as damage, a completed action, or a request for UI feedback. Use them when several independent receivers need to react without coupling the sender to each receiver. State is better for values that remain current.
 

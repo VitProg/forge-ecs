@@ -1,6 +1,6 @@
-# ForgeECS 0.4.0 — тесты, API и производительность
+# ForgeECS 0.5.0 — тесты, API и производительность
 
-Пакет [ForgeECS](https://github.com/VitProg/forge-ecs/blob/main/package.json) версии **0.4.0**. Functional suite: **141/141** событий тестов прошли, ошибок 0. Проверки примеров: **87/87**. Это единый актуальный раздел результатов. Исходные данные остаются в [raw benchmark JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/).
+Пакет [ForgeECS](https://github.com/VitProg/forge-ecs/blob/main/package.json) версии **0.5.0**. Functional suite: **141/141** событий тестов прошли, ошибок 0. Проверки примеров: **87/87**. Это единый актуальный раздел результатов. Исходные данные остаются в [raw benchmark JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/).
 
 ## Краткий вывод
 
@@ -251,7 +251,7 @@ Functional suite запускается без `test/doraku.test.mjs`, поск�
 - Node v24.24.0, V8 13.6.233.17-node.66, AMD Ryzen 7 6800H with Radeon Graphics, 16 logical CPUs. Chromium suite содержит runtime metadata в каждом raw JSON.
 - 100 000 matching entities. Padding 10 означает 1 100 000 total entities. В каждом mode десять cases, пять независимых samples, десять warmup passes и двадцать измеренных iterations. Creation использует два warmup batch и отдельные fresh-world samples.
 - Setup, validation, warmup и cleanup вне system-pass timing. Median нормализована на один pass. Cross-mode comparisons проверяют case set, entity totals, iterations и checksum.
-- Каждый Node и Chromium JSON обязан совпасть с версией package.json (0.4.0). C# идентифицируется собственными library/runtime versions и generatedAtUtc.
+- Каждый Node и Chromium JSON обязан совпасть с версией package.json (0.5.0). C# идентифицируется собственными library/runtime versions и generatedAtUtc.
 - C# использует custom Stopwatch harness, ForgeECS — Node/Chromium timers. Измерения последовательные, не статистический тест значимости.
 - Все suites связаны одним refreshRunId и commit metadata; для Node/Chromium core modes также проверяется единый source hash. Supplemental harness проверяет те же публичные результаты, но имеет собственный source hash после двух пред-timing исправлений: churn verifier перешёл на numeric descriptors для columns, а локальная переменная state переименована против TDZ; timed loops не менялись. После замеров оба supplemental harness-файла отформатированы Prettier без изменения поведения; raw сохраняют hash измеренных исходников.
 

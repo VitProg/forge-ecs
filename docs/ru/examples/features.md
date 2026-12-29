@@ -4,11 +4,11 @@
 
 ## Назначение
 
-Определяет реализацию `FeatureBase`, которая регистрирует компонент и одноразовую систему во время bootstrap.
+Определяет feature descriptor, который регистрирует компонент и одноразовую систему во время bootstrap.
 
 ## Как работает пример
 
-1. Реализовать `FeatureBase`, регистрирующую компонент в `registerTypes`.
+1. Создать descriptor через `createFeature` и зарегистрировать компонент в `registerTypes`.
 2. Зарегистрировать call-once систему, которая создаёт сущность с этим компонентом.
 3. Добавить feature в мир и проверить порядок bootstrap и создание ровно одной сущности.
 
@@ -27,28 +27,25 @@
 ::: details Полный код
 
 ```typescript
-import { FeatureBase, component, createWorld } from '@forge-ecs/core';
-import type { World } from '@forge-ecs/core';
+import { createFeature, component, createWorld } from '@forge-ecs/core';
 
 const Started = component(() => {
     return { value: false };
 });
-
-class StartupFeature extends FeatureBase {
-    override registerTypes(world: World): void {
-        world.types.component(Started);
-    }
-
-    override registerSystems(world: World): void {
-        world.systems.addCallOnce((current) => {
+const StartupFeature = createFeature({
+    registerTypes(ecs) {
+        ecs.types.component(Started);
+    },
+    registerSystems(ecs) {
+        ecs.systems.addCallOnce((current) => {
             current.newEntity()
                 .set(Started, { value: true });
         });
-    }
-}
+    },
+});
 const ecs = createWorld();
 
-ecs.features.add(new StartupFeature());
+ecs.features.add(StartupFeature);
 ecs.initialize();
 
 if (

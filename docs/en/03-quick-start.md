@@ -1,6 +1,6 @@
 # First Working Example
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 This example creates a world with entities that have position and velocity, then updates them in a system.
 

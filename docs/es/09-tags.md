@@ -1,6 +1,6 @@
 # Etiquetas
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Las etiquetas son marcas de sí/no sin datos propios por entidad. Úsalas para estados como dead o selected, de modo que consultas y sistemas puedan incluir o excluir entidades sin guardar otro record.
 

@@ -2,7 +2,19 @@ export * from './descriptors.js';
 
 export * from './events.js';
 
-export * from './state.js';
+export { state } from './state.js';
+
+export type {
+    DetailedChangeBatch,
+    StateAccess,
+    StateChanged,
+    StateContext,
+    StateDef,
+    StateHandle,
+    StateHost,
+    StateOptions,
+    DefaultStateSections,
+} from './state.js';
 
 export * from './features.js';
 

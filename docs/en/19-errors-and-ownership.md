@@ -1,6 +1,6 @@
 # Errors, ownership, and cleanup
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 The core model is synchronous. Exceptions propagate to the calling host. Query and stage guards are removed in `finally`. Changed gameplay values are not rolled back automatically.
 

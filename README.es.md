@@ -4,7 +4,7 @@ Una biblioteca ECS tipada para TypeScript. ECS ayuda a organizar juegos y simula
 
 ForgeECS ofrece mundos, entidades, componentes, consultas, sistemas, features, eventos, estado y relaciones. Se ocupa de la lógica de la aplicación, mientras que la aplicación anfitriona controla el renderizado y el bucle principal. Por ejemplo, un juego hecho con PixiJS puede guardar la posición y la velocidad en ForgeECS, actualizarlas en un sistema y copiar las posiciones resultantes a los sprites de PixiJS desde su propio bucle de fotogramas. ForgeECS no incluye un adaptador para PixiJS.
 
-**API 0.4.0** · ESM · declaraciones de TypeScript
+**API 0.5.0** · ESM · declaraciones de TypeScript
 
 [English](README.md) · [Русский](README.ru.md) · **Español**
 
@@ -28,9 +28,9 @@ ForgeECS ofrece mundos, entidades, componentes, consultas, sistemas, features, e
 - Receptores de eventos independientes, estado tipado y notificaciones dirty
 - Batch, clone, copy y snapshots JSON con schema IDs y codecs explícitos
 
-## Descriptores de estado
+## Descriptores y contexto runtime
 
-Para una clase de estado sin argumentos, usa `state(PlayerState, { stableId: 'game.player' })`. La forma con factory sigue disponible si la creación necesita valores capturados o lógica adicional. Cada descriptor de estado requiere un `stableId` no vacío para asociar de forma segura los datos guardados entre versiones.
+`createFeature({...})` agrupa los hooks de configuración del mundo sin clases de feature. `createSystem({...})` puede crear un contexto tipado por registro para consultas en caché y datos runtime. `state({...})` describe datos simples y acciones tipadas, con un contexto runtime separado cuando hace falta. Los descriptores de estado requieren un `stableId` no vacío para asociar los datos guardados entre versiones.
 
 ## Paquetes
 
@@ -39,6 +39,7 @@ Para una clase de estado sin argumentos, usa `state(PlayerState, { stableId: 'ga
 - `@forge-ecs/examples` ejecuta los programas de ejemplo.
 - [`@forge-ecs/utility-ai`](packages/utility-ai/README.es.md) añade selección tipada de acciones basada en utilidad.
 - [`@forge-ecs/spatial`](packages/spatial/README.es.md) ofrece búsquedas 2D de entidades puntuales cercanas.
+- [`@forge-ecs/ik`](packages/ik/README.es.md) ofrece un solver FABRIK 2D independiente con límites articulares.
 
 ## Instalación
 

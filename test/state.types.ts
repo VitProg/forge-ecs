@@ -1,110 +1,127 @@
-import { CoreState, state, StateBase } from '../src/state.js';
+import { CoreState, state } from '../src/state.js';
 import type { StateHost } from '../src/state.js';
 
-enum Dirty {
-    None = 0,
-    Health = 1,
-    Name = 2,
-    All = 3,
-}
-
-class Player extends StateBase<Dirty, { health: number; name: string }> {
-    constructor() {
-        super({ health: 100, name: 'Player' }, Dirty.All);
-    }
-
-    setHealth(value: number): void {
-        this.setFieldApprox('health', value, Dirty.Health);
-    }
-
-    setName(value: string): void {
-        this.setField('name', value, Dirty.Name);
-    }
-
-    checkSetters(): void {
-        // @ts-expect-error The name must be a key of data.
-        this.setField('heath', 10, Dirty.Health);
-        // @ts-expect-error The value type is determined by the selected field.
-        this.setField('health', '10', Dirty.Health);
-        // @ts-expect-error approx is available only for numeric fields.
-        this.setFieldApprox('name', 'test', Dirty.Name);
-        // @ts-expect-error The dirty section preserves the enum type.
-        this.setField('health', 10, 4);
-    }
-}
-
-class PlayerWithSeed extends StateBase<Dirty, { health: number }> {
-    constructor(seed: number) {
-        super({ health: seed }, Dirty.Health);
-    }
-}
-
 declare const host: StateHost;
-const core = new CoreState(host);
-const descriptor = state(Player, { stableId: 'types.player.constructor' });
-const registered: Player = core.register(descriptor);
-const fromGet: Player = core.get(descriptor);
-const fromTry: Player | undefined = core.tryGet(descriptor);
-const factoryDescriptor = state(
-    () => {
-        return new Player();
-    },
-    { stableId: 'types.player.factory' },
-);
-const factoryRegistered: Player = core.register(factoryDescriptor);
 
-registered.setHealth(20);
-fromGet.setName('Pilot');
-fromTry?.setHealth(10);
-factoryRegistered.setName('Factory');
-// @ts-expect-error State absence cannot be ignored.
-core.tryGet(descriptor)
-    .setHealth(50);
-core.get(descriptor)
-    // @ts-expect-error The getter preserves concrete state methods.
-    .SetUnknown(1);
-core
-    .get(descriptor)
-    // @ts-expect-error A readonly view does not allow writing the top-level field.
-    .read().health = 10;
-host.sendEvent(descriptor.changedEvent, { state: registered, dirty: Dirty.Health });
-// @ts-expect-error ChangedEvent preserves the section enum of the original state.
-host.sendEvent(descriptor.changedEvent, { state: registered, dirty: 4 });
-// @ts-expect-error ChangedEvent requires a concrete state instance.
-host.sendEvent(descriptor.changedEvent, { state: { health: 10 }, dirty: 1 });
-// @ts-expect-error Resource alias preserves the state type.
-host.setResource(descriptor.resource, { name: 'Player' });
-// @ts-expect-error stableId is required for every state descriptor.
-state(() => {
-    return new Player();
+const Player = state({
+    stableId: 'types.player.object',
+    sections: {
+        Health: 1,
+        Coins: 2,
+    } as const,
+    createData() {
+        return {
+            health: 100,
+            coins: 0,
+            title: 'Pilot',
+        };
+    },
+    createContext() {
+        return {
+            calls: 0,
+        };
+    },
+    actions(context) {
+        return {
+            damage(amount: number) {
+                context.runtime.calls++;
+                context.patch({ health: Math.max(0, context.read().health - amount) }, [
+                    'Health',
+                ]);
+            },
+            earn(amount: number) {
+                context.patch({ coins: context.read().coins + amount }, ['Coins']);
+            },
+            checkTypes() {
+                // @ts-expect-error Data field names are exact.
+                context.patch({ healt: 10 });
+                // @ts-expect-error Patch values follow the inferred data shape.
+                context.patch({ health: 'ten' });
+                // @ts-expect-error Field values retain the selected property's type.
+                context.set('coins', 'one');
+                // @ts-expect-error Approximate setters accept only numeric fields.
+                context.setApprox('title', 'Captain');
+                // @ts-expect-error Dirty section names are inferred from the definition.
+                context.markChanged('Heath');
+                // @ts-expect-error Section-specific patch names are inferred.
+                context.patch({ health: 10 }, ['Coin']);
+            },
+        };
+    },
 });
-// @ts-expect-error State constructors must be callable without arguments.
-state(PlayerWithSeed, { stableId: 'types.player.seeded' });
 
-state(
-    () => {
-        return new Player();
-    },
-    {
-        stableId: 'player',
-        codec: {
-            write: (data) => {
-                return { health: data.health, name: data.name };
-            },
-            read: (value) => {
-                if (
-                    typeof value !== 'object' ||
-                    value === null ||
-                    !('health' in value) ||
-                    !('name' in value) ||
-                    typeof value.health !== 'number' ||
-                    typeof value.name !== 'string'
-                ) {
-                    throw new Error('Invalid player');
-                }
+const runtime = new CoreState(host);
+const player = runtime.register(Player);
+const data: Readonly<{ health: number; coins: number; title: string }> = player.read();
+const actionResult: void = player.actions.damage(10);
+const calls: void = runtime.get(Player).actions.damage(1);
 
-                return { health: value.health, name: value.name };
-            },
-        },
+player.patch({ health: 75 }, ['Health']);
+player.set('coins', 4, ['Coins']);
+player.setApprox('health', 74.95, 0.1, ['Health']);
+player.markChanged('Health');
+
+// @ts-expect-error Read views do not allow top-level writes.
+player.read().health = 5;
+// @ts-expect-error Patch cannot add unknown keys.
+player.patch({ score: 1 });
+// @ts-expect-error Approximate updates cannot target text fields.
+player.setApprox('title', 'Pilot');
+// @ts-expect-error State factories require stable IDs.
+state({
+    createData() {
+        return { value: 1 };
     },
-);
+});
+// @ts-expect-error Unregistered section labels fail type checking.
+player.markChanged('CoinsCount');
+
+const Store = state({
+    stableId: 'types.store.runtime',
+    sections: {
+        Revision: 1,
+    } as const,
+    createData() {
+        return {
+            revision: 0,
+        };
+    },
+    createContext() {
+        return {
+            pending: new Set<number>(),
+        };
+    },
+    actions(context) {
+        return {
+            touch(index: number) {
+                context.runtime.pending.add(index);
+                context.set('revision', context.read().revision + 1, ['Revision']);
+            },
+        };
+    },
+    captureDetailedChanges(context) {
+        const captured: Set<number> = context.runtime.pending;
+
+        return {
+            send() {
+                captured.clear();
+            },
+            clear() {
+                captured.clear();
+            },
+            restore() {
+                context.runtime.pending = new Set(captured);
+            },
+        };
+    },
+});
+
+const store = runtime.register(Store);
+
+store.actions.touch(2);
+const pendingCount: number = store.read().revision;
+
+void data;
+void actionResult;
+void calls;
+void pendingCount;

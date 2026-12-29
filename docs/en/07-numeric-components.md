@@ -1,6 +1,6 @@
 # Numeric Components
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 Use numeric components for fixed-shape numeric data when a TypedArray column layout fits your workload. They are still ordinary ECS components queried and accessed through the same entity APIs. `numericComponent` stores fields in TypedArray columns indexed by **`Entity.id`**. This is a storage choice, not a different kind of entity:
 

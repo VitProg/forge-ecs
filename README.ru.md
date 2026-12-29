@@ -4,7 +4,7 @@
 
 ForgeECS предоставляет миры, сущности, компоненты, запросы, системы, features, events, state и relations. Библиотека отвечает за логику приложения, а внешний host — за отрисовку и основной цикл. Например, в игре на PixiJS можно хранить позицию и скорость в ForgeECS, обновлять их системой, а затем передавать новые позиции PixiJS-спрайтам из собственного цикла приложения. Готового PixiJS-адаптера в ForgeECS нет.
 
-**API 0.4.0** · ESM · TypeScript declarations
+**API 0.5.0** · ESM · TypeScript declarations
 
 [English](README.md) · **Русский** · [Español](README.es.md)
 
@@ -28,9 +28,9 @@ ForgeECS предоставляет миры, сущности, компонен
 - Независимые event receivers, typed state и dirty notifications
 - Batch, clone, copy и JSON snapshots с явными schema ID и codecs
 
-## State descriptors
+## Descriptors и runtime-контекст
 
-Для класса состояния без аргументов используйте `state(PlayerState, { stableId: 'game.player' })`. Форма с factory остаётся доступной, если при создании нужны захваченные значения или дополнительная логика. Каждому state descriptor нужен непустой `stableId`, чтобы безопасно сопоставлять сохранённые данные между версиями.
+`createFeature({...})` группирует hooks настройки мира без feature-классов. `createSystem({...})` может создавать типизированный per-registration контекст для кешей query и runtime-данных. `state({...})` описывает plain data и типизированные actions, при необходимости с отдельным runtime-контекстом. State descriptor требует непустой `stableId` для сопоставления сохранённых данных между версиями.
 
 ## Пакеты
 
@@ -39,6 +39,7 @@ ForgeECS предоставляет миры, сущности, компонен
 - `@forge-ecs/examples` запускает исполняемые примеры.
 - [`@forge-ecs/utility-ai`](packages/utility-ai/README.ru.md) добавляет типизированный выбор действий на основе Utility AI.
 - [`@forge-ecs/spatial`](packages/spatial/README.ru.md) предоставляет 2D-поиск ближайших точечных сущностей.
+- [`@forge-ecs/ik`](packages/ik/README.ru.md) предоставляет независимый 2D FABRIK solver с ограничениями суставов.
 
 ## Установка
 

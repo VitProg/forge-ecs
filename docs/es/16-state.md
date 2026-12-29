@@ -1,115 +1,105 @@
-# Estado
+# State
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
-state sirve para datos a nivel de feature, como el perfil del jugador, el inventario, el progreso o la configuración. No necesita una entity ni depende de React.
+State guarda datos de nivel de feature, como perfil, inventario, progreso y ajustes. Se define con un descriptor de objeto, sin una clase de estado ni herencia.
 
 ```ts
 // doc-check: state
-import { createWorld, state, StateBase } from '@forge-ecs/core';
+import { createWorld, state } from '@forge-ecs/core';
 
-enum PlayerDirty {
-    none = 0,
-    health = 1,
-    fuel = 2,
-    all = health | fuel,
-}
+const Player = state({
+    stableId: 'game.player.v1',
+    sections: {
+        Health: 1,
+        Fuel: 2,
+    } as const,
+    createData() {
+        return {
+            health: 100,
+            fuel: 50,
+        };
+    },
+    actions(context) {
+        return {
+            damage(amount: number) {
+                context.patch({ health: Math.max(0, context.read().health - amount) }, [
+                    'Health',
+                ]);
+            },
+            refuel(amount: number) {
+                context.set('fuel', context.read().fuel + amount, ['Fuel']);
+            },
+        };
+    },
+});
 
-class PlayerState extends StateBase<PlayerDirty, { health: number; fuel: number }> {
-    constructor() {
-        super({ health: 100, fuel: 50 }, PlayerDirty.all);
-    }
-
-    setHealth(value: number): void {
-        this.setField('health', value, PlayerDirty.health);
-    }
-
-    setFuel(value: number): void {
-        this.setFieldApprox('fuel', value, PlayerDirty.fuel, 0.001);
-    }
-}
-
-const playerState = state(PlayerState, { stableId: 'game.player.v1' });
 const ecs = createWorld();
-
-ecs.state.register(playerState);
-
-const receiver = ecs.registerEventReceiver(playerState.changedEvent);
+const player = ecs.state.register(Player);
+const receiver = ecs.registerEventReceiver(Player.changedEvent);
 
 ecs.initialize();
-
-const player = ecs.state.get(playerState);
-
-player.setHealth(90);
-player.setHealth(80);
-player.setFuel(40);
+player.actions.damage(10);
+player.actions.damage(10);
+player.setApprox('fuel', 40, 0.001, ['Fuel']);
 ecs.state.dispatch();
 
 let notifications = 0;
 
-receiver.forEach((event) => {
+receiver.forEach((entry) => {
     notifications++;
 
-    if (event.value.dirty !== PlayerDirty.all) {
-        throw Error('Unión de cambios');
-    }
-
-    if (event.value.state.read().health !== 80) {
-        throw Error('datos de state');
+    if (entry.value.dirty !== 3 || entry.value.state.read().health !== 80) {
+        throw new Error('State data or dirty mask');
     }
 });
 
-if (notifications !== 1 || ecs.getResource(playerState.resource) !== player) {
-    throw Error('alias de state');
+if (notifications !== 1 || ecs.getResource(Player.resource) !== player) {
+    throw new Error('State alias or event barrier');
 }
 
 ecs.dispose();
 ```
 
-El descriptor de state crea automáticamente `changedEvent` y un alias `resource` de la misma instancia. `get`/`tryGet` conservan la clase concreta y todos sus métodos. `register` crea state y devuelve la instancia; registrar de nuevo el mismo descriptor produce un error. CoreState permite registrar por separado antes de `dispatch`, mientras el registry siga abierto, pero en un proyecto conviene registrar state durante el bootstrap.
+El descriptor expone un `changedEvent` tipado y un alias de `resource` no propietario. `register` devuelve un handle con tipos de `actions` y datos inferidos a partir de la definición. Cada world crea sus propios datos, contexto runtime y objeto de acciones. Registrar el mismo descriptor dos veces en una world produce un error.
 
-## Seguimiento de cambios con StateBase
+## Datos y seguimiento de cambios
 
-| Método                                           | Comportamiento                                                                           |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `read()`                                         | `Readonly<Data>` superficial, referencia viva                                            |
-| `mutable()`                                      | Acceso mutable explícito; después de escribir manualmente hay que llamar a `markChanged` |
-| `setField(key, value, sections)`                 | Setter tipado `protected`; compara con `Object.is` y devuelve si hubo cambio             |
-| `setFieldApprox(key, value, sections, epsilon?)` | Setter numérico `protected`; valores finitos, epsilon ≥ 0, por defecto 0.0001            |
-| `markChanged(sections)`                          | Combina los bits de cambio                                                               |
-| `markAllDirty()`                                 | Marca el valor `all` declarado                                                           |
-| `hasChanges()`                                   | Indica si hay cambios pendientes                                                         |
-| `clearDirty()`                                   | Limpia la máscara; tu batch controla por separado la acumulación detallada               |
-| `debugVersion`                                   | Número de marcas de cambio; no es un número de snapshot/frame                            |
-| `debugDirtyMask`                                 | Máscara unsigned de 32 bits actual                                                       |
-| `dispose()`                                      | Hook sobrescribible para liberar datos propios                                           |
+| Método del handle                            | Comportamiento                                                    |
+| -------------------------------------------- | ----------------------------------------------------------------- |
+| `read()`                                     | Vista `Readonly<Data>` superficial del objeto de datos actual     |
+| `patch(partial)`                             | Aplica campos superiores modificados y marca todas las secciones  |
+| `patch(partial, sections)`                   | Marca solamente los nombres de sección tipados elegidos           |
+| `set(key, value, sections?)`                 | Relaciona el tipo de valor con el campo y compara con `Object.is` |
+| `setApprox(key, value, epsilon?, sections?)` | Setter numérico finito; epsilon predeterminado `0.0001`           |
+| `mutable()`                                  | Acceso mutable explícito; llama `markChanged` después de escribir |
+| `markChanged(...sections)`                   | Combina los dirty bits nombrados                                  |
+| `markAllDirty()`                             | Marca todas las secciones declaradas                              |
+| `hasChanges()`                               | Indica si quedan cambios pendientes                               |
+| `clearDirty()`                               | Limpia los bits; los buffers detallados usan sus propios hooks    |
 
-La máscara se limita a 32 bits y al valor `all` que se pasa a `super`. Los bits que queden fuera de `all` se rechazan antes de modificar el campo. Para el bit superior y máscaras combinadas, ten en cuenta la representación unsigned de JavaScript (`>>> 0`); no uses el enum como un conjunto ilimitado de secciones.
+`sections` es un objeto con máscaras únicas de un bit dentro de 32 bits. TypeScript comprueba los nombres. Si se omite, se usa una sección implícita `all`. `patch` sin lista marca todas las secciones cuando cambia al menos un campo. `set` y el setter aproximado no marcan un no-op. `mutable()` no observa escrituras; no hay Proxy ni diff profundo.
 
-`ecs.state.hasChanges`, `markAllDirty` y `dispatch` trabajan sobre todos los nodos registrados. `dispatch` primero separa los batches pendientes de todos los state y después los envía. Los cambios producidos durante el envío quedan para el barrier siguiente. Se prohíbe llamar a `dispatch` de forma recursiva.
+`debugVersion` cuenta marcas de cambio, no frames. `debugDirtyMask` expone la máscara unsigned actual de 32 bits. `hasChanges`, `markAllDirty` y `dispatch` a nivel de world recorren los estados registrados. Dispatch separa todos los batches antes de enviarlos. Los cambios durante la entrega quedan pendientes para el siguiente barrier. El dispatch recursivo no está permitido.
 
-## Notificaciones de cambios
+## Actions y contexto runtime
 
-`changedEvent` contiene `{ state, dirty }`. `state` es una **referencia viva**, no un snapshot histórico de los campos. Dos receivers pueden leerla después de más cambios y observar datos posteriores. Para registrar un historial o enviar datos por red, emite un evento aparte con un payload inmutable.
+`actions(context)` se ejecuta una vez por cada registro del descriptor en cada world. Los métodos devueltos se usan mediante `handle.actions`. El contexto lee los datos actuales con `read()`, así que las acciones siguen válidas después de que una carga de snapshot sustituya el objeto Data. `createContext()` es opcional y sirve para caches, colecciones y buffers detallados. Cada world obtiene su propio valor runtime, que no se guarda en snapshots.
 
-Conservar la identidad de la instancia de state no significa conservar la identidad del resultado de `read` después de `load`: se sustituye el objeto Data. No guardes un `const data = state.read()` entre cargas; vuelve a llamar a `read` en la instancia de state conservada.
+`captureDetailedChanges`, `onRestored` y `dispose` reciben el mismo contexto tipado y el mismo valor runtime. `onRestored` puede reconstruir caches tras una carga. `dispose` se ejecuta una vez al liberar el registro de estados. Callbacks y handles runtime no se serializan.
 
-El CoreState de bajo nivel puede integrarse con un StateHost propio; el host proporciona `sendEvent`/`setResource`/`deleteResource`. `CoreState.save(context)` y `prepareLoad(raw, context)` sirven para integrar un formato: `prepareLoad` comprueba todos los esquemas y devuelve una función de aplicación de un solo uso. En un juego normal, usa World.save/load para restaurar a la vez entities, resources y gid. Si se configura `StateDef.options.onDelete`, sustituye la llamada estándar a `state.dispose` al cerrar; el callback del usuario debe realizar toda la liberación.
+Un `StateHandle` conservado sigue siendo utilizable después de `World.dispose()`. Sus métodos operan sobre datos desvinculados, mientras que las operaciones del registro quedan cerradas y ya no pueden obtener ni registrar estados.
 
-## Registro y mutación segura
+## Eventos, snapshots y cambios seguros
 
-`state(StateClass, { stableId })` crea un descriptor directamente a partir de una clase de estado sin argumentos. La forma con factory `state(() => new StateClass(), { stableId })` sigue disponible para crear instancias con lógica o valores capturados. Cada descriptor de estado requiere un `stableId` no vacío para asociar los datos al cargar un snapshot. `world.state.register(def)` ejecuta la factory una vez para ese world, conecta state al host del mundo y devuelve la instancia concreta. Volver a registrar el mismo descriptor en el registry produce un error. `world.state.get(def)` exige un nodo existente, mientras que `tryGet(def)` devuelve `undefined` si el descriptor aún no está registrado. Usa `get` cuando el bootstrap garantice su existencia y `tryGet` para una integración opcional.
+El payload de `changedEvent` contiene `{ state, dirty }`. `state` es una referencia live al handle, no una copia histórica. Dos receivers pueden leer de ella un valor más reciente. Crea otro payload de evento para datos históricos o transporte.
 
-`read()` devuelve una vista shallow-readonly y el objeto de datos vivo. Protege con TypeScript frente a escrituras en el nivel superior, pero no congela el objeto en runtime ni vuelve inmutable el valor anidado. Modifica campos mediante setters de StateBase o a través de `mutable()`, llamando después obligatoriamente a `markChanged(mask)` si escribes manualmente. Un setter que usa `Object.is` no marca como cambiado el mismo valor; el setter aproximado también comprueba que los números sean finitos y que epsilon sea válido.
+`read()` devuelve una vista readonly superficial. TypeScript impide escribir campos superiores a través de ella, pero no congela el objeto en runtime. No conserves `const data = handle.read()` al cargar. El handle registrado y el alias resource mantienen su identidad, mientras que el objeto `Data` se sustituye. Vuelve a llamar a `read()` después de la carga.
 
-La máscara de cambio es un espacio unsigned de 32 bits. `all` se define en el segundo argumento del constructor de `StateBase` y limita las secciones permitidas. `setField` y `setFieldApprox` son métodos `protected` de conveniencia para las subclases. Usa `markChanged(mask)` después de una mutación manual por lotes y `markAllDirty()` cuando se necesite una actualización completa. No uses `clearDirty()` para gestionar la interfaz normalmente: la limpieza pertenece al mecanismo de dispatch y el state detallado debe gestionar por separado su batch detached.
+El codec predeterminado admite registros planos de campos primitivos. Los campos complejos requieren un `codec` explícito con `write` y `read` validados. `world.save/load` restaura state junto con entities, resources y referencias de entity. `CoreState.save` y `prepareLoad` son herramientas de integración de formato. `prepareLoad` valida todos los schemas antes de devolver una función de aplicación de un solo uso.
 
-`world.state.dispatch()` ejecuta manualmente un barrier si la aplicación usa su propio bucle de scheduling. En el ciclo normal, `world.update(dt)` y `world.late(dt)` ya lo ejecutan al final de la etapa correspondiente. Antes del dispatch, CoreState separa un batch por cada nodo modificado, así que los cambios que ocurren dentro del callback pasan al barrier siguiente. Se prohíbe un dispatch anidado. Si el envío falla, los batches que no llegaron a enviarse se restauran junto con su máscara de cambios; los eventos enviados correctamente antes del fallo podrían repetirse en el siguiente intento.
-
-El payload de `changedEvent` contiene una referencia a la instancia state y la máscara `dirty`. Comunica que hubo un cambio y sus secciones, pero no conserva un snapshot de Data. Si el handler necesita el valor histórico o un registro para transporte, crea un evento propio con copias solo de los campos necesarios. El alias Resource `state.resource` apunta a la misma instancia. No registres el alias como un segundo recurso owned, porque se duplicaría la responsabilidad de ciclo de vida.
-
-Durante la carga de un snapshot se conserva la identidad de la instancia state y se sustituye Data. Puedes reconstruir una caché derivada en `onRestored()`; las referencias anteriores obtenidas con `read()` quedan apuntando al objeto viejo. Vuelve a leer los datos. `StateDef.options.onDelete` sustituye la llamada estándar a `state.dispose()` cuando se elimina el nodo, así que el callback del usuario debe realizar la limpieza necesaria.
+Registra los estados durante el bootstrap antes de `world.initialize()`. Las acciones pueden modificar sus datos mediante el contexto tipado. Evita conservar referencias mutables directas durante trabajo asíncrono. Si usas `mutable()`, marca la sección correspondiente para que actúe el barrier normal.
 
 ---
 
-[← Features y bootstrap](15-features.md) · [Índice](index.md) · [Cambios detallados de estado →](17-detailed-state.md)
+[← Features and bootstrap](15-features.md) · [Contents](index.md) · [Detailed state changes →](17-detailed-state.md)

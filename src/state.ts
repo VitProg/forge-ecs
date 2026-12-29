@@ -10,6 +10,12 @@ import type {
 const takeBatch = Symbol('state.takeBatch');
 const restoreData = Symbol('state.restoreData');
 
+type SectionRecord = object;
+type SectionName<Sections extends SectionRecord> = Extract<keyof Sections, string>;
+type NumericKey<Data extends object> = {
+    [Key in keyof Data]-?: Data[Key] extends number ? Key : never;
+}[keyof Data];
+
 /** Minimal host state-layer; World implements this contract without a DI container. */
 export interface StateHost {
     sendEvent<T>(descriptor: EventDef<T>, value: NoInfer<T>): void;
@@ -23,8 +29,10 @@ export interface StateHost {
 export interface DetailedChangeBatch {
     /** Sends specialized events instead of a general ChangedEvent. */
     send(host: StateHost): void;
+
     /** Clears only this detached batch, not new node changes. */
     clear(): void;
+
     /** Returns detached changes when dispatch fails. */
     restore(): void;
 }
@@ -37,13 +45,171 @@ interface PendingBatch {
     rollback(): void;
 }
 
-/** Shared node interface; internal symbol methods are not a mutable consumer API. */
-export interface StateNode {
+/** Read/write operations shared by action callbacks and runtime hooks. */
+export interface StateAccess<Data extends object, Sections extends SectionRecord> {
+    /** Returns the current data object. Snapshot restore may replace its identity. */
+    read(): Readonly<Data>;
+
+    /** Explicit mutable escape hatch; mark a dirty section after changing data. */
+    mutable(): Data;
+
+    /** Applies changed top-level fields and marks all sections unless selected explicitly. */
+    patch(value: Partial<Data>, sections?: readonly SectionName<Sections>[]): boolean;
+
+    /** Sets one field with Object.is no-op detection. */
+    set<Key extends keyof Data>(
+        key: Key,
+        value: NoInfer<Data[Key]>,
+        sections?: readonly SectionName<Sections>[],
+    ): boolean;
+
+    /** Sets a numeric field only when its difference exceeds epsilon. */
+    setApprox<Key extends NumericKey<Data>>(
+        key: Key,
+        value: NoInfer<Data[Key]>,
+        epsilon?: number,
+        sections?: readonly SectionName<Sections>[],
+    ): boolean;
+
+    /** Marks named dirty sections. */
+    markChanged(
+        section: SectionName<Sections>,
+        ...sections: readonly SectionName<Sections>[]
+    ): void;
+
+    /** Marks every declared dirty section. */
+    markAllDirty(): void;
+
+    /** Clears pending change marks. Detailed buffers are controlled by their own hooks. */
+    clearDirty(): void;
+}
+
+/** Typed callback context with one per-world runtime object. */
+export interface StateContext<
+    Data extends object,
+    Sections extends SectionRecord,
+    Runtime,
+> extends StateAccess<Data, Sections> {
+    readonly runtime: Runtime;
+}
+
+/** Data factory and behavior definition for one state schema. */
+export interface StateOptions<
+    Data extends object,
+    Sections extends SectionRecord,
+    Runtime,
+    Actions extends object,
+> extends Omit<DescriptorOptions, 'stableId'> {
+    readonly stableId: string;
+
+    readonly createData: () => Data;
+
+    readonly sections?: Sections & {
+        readonly [Key in keyof Sections]: number;
+    };
+
+    readonly createContext?: (access: StateAccess<Data, Sections>) => Runtime;
+
+    readonly actions?: (context: StateContext<Data, Sections, Runtime>) => Actions;
+
+    readonly codec?: Codec<Data>;
+
+    readonly captureDetailedChanges?: (
+        context: StateContext<Data, Sections, Runtime>,
+    ) => DetailedChangeBatch | undefined;
+
+    readonly onRestored?: (context: StateContext<Data, Sections, Runtime>) => void;
+
+    readonly dispose?: (context: StateContext<Data, Sections, Runtime>) => void;
+}
+
+/** Runtime state object returned by register and get. */
+export interface StateHandle<
+    Data extends object,
+    Actions extends object,
+    Sections extends SectionRecord,
+> extends StateAccess<Data, Sections> {
+    readonly actions: Actions;
+
+    readonly debugVersion: number;
+
+    readonly debugDirtyMask: number;
+
+    hasChanges(): boolean;
+}
+
+/** State descriptor is the identity token for access, events, resources, and snapshots. */
+export interface StateDef<
+    Data extends object,
+    Actions extends object,
+    Sections extends SectionRecord,
+    Runtime,
+> extends Omit<DescriptorOptions, 'stableId'> {
+    readonly stableId: string;
+
+    readonly key: symbol;
+
+    readonly type: (
+        value: StateHandle<Data, Actions, Sections>,
+    ) => StateHandle<Data, Actions, Sections>;
+
+    readonly changedEvent: EventDef<StateChanged<Data, Actions, Sections>>;
+
+    readonly resource: ResourceDef<StateHandle<Data, Actions, Sections>>;
+
+    readonly options: StateOptions<Data, Sections, Runtime, Actions>;
+}
+
+/** Changed event payload retains the concrete handle and its section record type. */
+export interface StateChanged<
+    Data extends object,
+    Actions extends object,
+    Sections extends SectionRecord,
+> {
+    readonly state: StateHandle<Data, Actions, Sections>;
+
+    readonly dirty: number;
+}
+
+/** Default states use one implicit dirty section. */
+export interface DefaultStateSections {
+    readonly all: 1;
+}
+
+/** Creates a typed, class-free state descriptor. */
+export function state<
+    Data extends object,
+    const Sections extends SectionRecord = DefaultStateSections,
+    Runtime = undefined,
+    Actions extends object = Record<never, never>,
+>(
+    options: StateOptions<Data, Sections, Runtime, Actions>,
+): StateDef<Data, Actions, Sections, Runtime> {
+    if (typeof options.stableId !== 'string' || options.stableId.length === 0) {
+        throw new Error('State requires a non-empty stableId');
+    }
+
+    const debug = options.name === undefined ? {} : { name: options.name };
+    const handleType = (
+        value: StateHandle<Data, Actions, Sections>,
+    ): StateHandle<Data, Actions, Sections> => {
+        return value;
+    };
+
+    return Object.freeze({
+        stableId: options.stableId,
+        key: Symbol(options.name),
+        changedEvent: event<StateChanged<Data, Actions, Sections>>(debug),
+        resource: resource<StateHandle<Data, Actions, Sections>>(debug),
+        type: handleType,
+        options,
+    }) as StateDef<Data, Actions, Sections, Runtime>;
+}
+
+interface StateNode {
     read(): object;
 
     hasChanges(): boolean;
-
-    markChanged(sections: number): void;
 
     markAllDirty(): void;
 
@@ -60,306 +226,10 @@ export interface StateNode {
     [restoreData](value: object): void;
 }
 
-type NumericKey<T> = { [K in keyof T]-?: T[K] extends number ? K : never }[keyof T];
-
-/** Checks a 32-bit mask while allowing the signed representation of the high bit from C#. */
-function mask32(value: number): number {
-    if (!Number.isInteger(value) || value < -0x80000000 || value > 0xffffffff) {
-        throw new RangeError('Dirty mask must fit 32 bits');
-    }
-
-    return value >>> 0;
-}
-
-/** Typed data, explicit setters, and accumulated dirty sections without Proxy or codegen. */
-export abstract class StateBase<
-    Dirty extends number,
-    Data extends object,
-> implements StateNode {
-    private data: Data;
-
-    private dirty = 0;
-
-    private version = 0;
-
-    private readonly all: number;
-
-    /** Each descriptor factory must create a separate state instance. */
-    protected constructor(data: Data, all: Dirty) {
-        this.data = data;
-        this.all = mask32(all);
-    }
-
-    /** Shallow readonly view; nested collections are not frozen. */
-    read(): Readonly<Data> {
-        return this.data;
-    }
-
-    /** Explicit mutable escape hatch; MarkChanged is required after changes. */
-    mutable(): Data {
-        return this.data;
-    }
-
-    /** Number of change marks, not reset together with dirty state. */
-    get debugVersion(): number {
-        return this.version;
-    }
-
-    /** Current dirty sections in unsigned representation. */
-    get debugDirtyMask(): number {
-        return this.dirty;
-    }
-
-    /** Whether there are changes for the next library barrier. */
-    hasChanges(): boolean {
-        return this.dirty !== 0;
-    }
-
-    /** Resets pending dirty state; detailed data is managed by its own batch hook. */
-    clearDirty(): void {
-        this.dirty = 0;
-    }
-
-    /** Marks all declared sections. */
-    markAllDirty(): void {
-        this.mark(this.all);
-    }
-
-    /** Marks sections and rejects bits outside All. */
-    markChanged(sections: Dirty): void {
-        this.mark(this.check(sections));
-    }
-
-    /** Releases user runtime data; called once by CoreState. */
-    dispose(): void {
-        // No additional action is required.
-    }
-
-    /** Changes a field only when it differs; name and value are linked by the Data type. */
-    protected setField<K extends keyof Data>(
-        key: K,
-        value: NoInfer<Data[K]>,
-        sections: Dirty,
-    ): boolean {
-        const mask = this.check(sections);
-
-        if (Object.is(this.data[key], value)) {
-            return false;
-        }
-
-        this.data[key] = value;
-        this.mark(mask);
-
-        return true;
-    }
-
-    /** Numeric setter with epsilon; does not accept string/boolean fields. */
-    protected setFieldApprox<K extends NumericKey<Data>>(
-        key: K,
-        value: NoInfer<Data[K]>,
-        sections: Dirty,
-        epsilon = 0.0001,
-    ): boolean {
-        if (!Number.isFinite(epsilon) || epsilon < 0) {
-            throw new RangeError('Invalid epsilon');
-        }
-
-        const previous = this.data[key];
-
-        if (
-            typeof previous !== 'number' ||
-            typeof value !== 'number' ||
-            !Number.isFinite(value)
-        ) {
-            throw new TypeError('Approx setter requires finite numbers');
-        }
-
-        const mask = this.check(sections);
-
-        if (Math.abs(previous - value) <= epsilon) {
-            return false;
-        }
-
-        this.data[key] = value;
-        this.mark(mask);
-
-        return true;
-    }
-
-    /**
-     * An override must DETACH current detailed data from new accumulations. Clear clears only
-     * the detached batch; Restore merges it back on error. Having a batch replaces the general
-     * ChangedEvent instead of duplicating it.
-     */
-    protected captureDetailedChanges(): DetailedChangeBatch | undefined {
-        return undefined;
-    }
-
-    /** After load, derived caches can be restored and a detailed full refresh prepared. */
-    protected onRestored(): void {
-        // No additional action is required.
-    }
-
-    /** Takes the current mask before callbacks; new MarkChanged calls remain for the next batch. */
-    [takeBatch](
-        send: (dirty: number) => void,
-        host: StateHost,
-    ): PendingBatch | undefined {
-        if (this.dirty === 0) {
-            return undefined;
-        }
-
-        const dirty = this.dirty;
-
-        this.dirty = 0;
-
-        let detailed: DetailedChangeBatch | undefined;
-
-        try {
-            detailed = this.captureDetailedChanges();
-        } catch (error) {
-            this.dirty = (this.dirty | dirty) >>> 0;
-
-            throw error;
-        }
-
-        return {
-            send: () => {
-                if (detailed) {
-                    detailed.send(host);
-                } else {
-                    send(dirty);
-                }
-            },
-            commit: () => {
-                detailed?.clear();
-            },
-            rollback: () => {
-                this.dirty = (this.dirty | dirty) >>> 0;
-                detailed?.restore();
-            },
-        };
-    }
-
-    /** Codec has already validated the object; restores data while preserving state-node identity. */
-    [restoreData](value: object): void {
-        // Old address changes must not survive loading a different world state.
-        const detailed = this.captureDetailedChanges();
-
-        detailed?.clear();
-        this.data = value as Data;
-        this.dirty = 0;
-        this.onRestored();
-        this.markAllDirty();
-    }
-
-    /** Checks sections against the All mask before mutating data. */
-    private check(sections: number): number {
-        const mask = mask32(sections);
-
-        if ((mask & ~this.all) >>> 0 !== 0) {
-            throw new RangeError('Dirty section is outside All');
-        }
-
-        return mask;
-    }
-
-    /** Shared mask record and monotonic debug counter. */
-    private mark(mask: number): void {
-        if (mask === 0) {
-            return;
-        }
-
-        this.dirty = (this.dirty | mask) >>> 0;
-        this.version++;
-    }
-}
-
-/** Payload of the automatically created changed event preserves the concrete node type. */
-export interface StateChanged<S extends StateNode> {
-    readonly state: S;
-
-    readonly dirty: Parameters<S['markChanged']>[0];
-}
-/** Save codec reads typed data; complex fields require explicit validation and restoration. */
-export interface StateOptions<S extends StateNode> extends Omit<
-    DescriptorOptions,
-    'stableId'
-> {
-    readonly stableId: string;
-
-    readonly codec?: Codec<ReturnType<S['read']>>;
-
-    readonly onDelete?: (state: S) => void;
-}
-/** State descriptor is the only key for access, changed events, and resource alias. */
-export interface StateDef<S extends StateNode> extends Omit<
-    DescriptorOptions,
-    'stableId'
-> {
-    readonly stableId: string;
-
-    readonly key: symbol;
-
-    readonly create: () => S;
-
-    readonly type: (value: S) => S;
-
-    readonly changedEvent: EventDef<StateChanged<S>>;
-
-    readonly resource: ResourceDef<S>;
-
-    readonly options: StateOptions<S>;
-}
-
-/** Constructor form avoids a wrapper; factories remain available for closure-based state. */
-export function state<S extends StateNode>(
-    create: () => S,
-    options: StateOptions<S>,
-): StateDef<S>;
-export function state<S extends StateBase<any, any>>(
-    create: new () => S,
-    options: StateOptions<S>,
-): StateDef<S>;
-export function state<S extends StateNode>(
-    createOrConstructor: (() => S) | (new () => S),
-    options: StateOptions<S>,
-): StateDef<S> {
-    if (
-        !options ||
-        typeof options.stableId !== 'string' ||
-        options.stableId.length === 0
-    ) {
-        throw new Error('State requires a non-empty stableId');
-    }
-
-    const candidate = createOrConstructor as (() => S) & { prototype?: object };
-    const prototype = candidate.prototype;
-    const create =
-        prototype && prototype instanceof StateBase
-            ? () => {
-                  return new (createOrConstructor as new () => S)();
-              }
-            : (createOrConstructor as () => S);
-    const debug = options.name === undefined ? {} : { name: options.name };
-
-    return Object.freeze({
-        ...options,
-        key: Symbol(options.name),
-        create,
-        type: (state: S) => {
-            return state;
-        },
-        changedEvent: event<StateChanged<S>>(debug),
-        resource: resource<S>(debug),
-        options,
-    });
-}
-
 interface StateEntry {
     readonly value: StateNode;
 
-    readonly stableId: string | undefined;
+    readonly stableId: string;
 
     capture(): PendingBatch | undefined;
 
@@ -368,6 +238,289 @@ interface StateEntry {
     prepare(value: unknown, context: CodecContext): () => void;
 
     dispose(): void;
+}
+
+/** Checks a 32-bit mask while allowing its unsigned representation. */
+function mask32(value: number): number {
+    if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) {
+        throw new RangeError('Dirty mask must fit 32 bits');
+    }
+
+    return value >>> 0;
+}
+
+/** Validates named one-bit sections and computes the aggregate mask. */
+function createSectionMasks(sections: SectionRecord): {
+    readonly masks: ReadonlyMap<string, number>;
+    readonly all: number;
+} {
+    const masks = new Map<string, number>();
+    let all = 0;
+
+    for (const [name, rawMask] of Object.entries(sections)) {
+        const mask = mask32(rawMask);
+
+        if (
+            name.length === 0 ||
+            mask === 0 ||
+            (mask & (mask - 1)) !== 0 ||
+            (all & mask) !== 0
+        ) {
+            throw new RangeError('Dirty sections must be unique one-bit masks');
+        }
+
+        masks.set(name, mask);
+        all = (all | mask) >>> 0;
+    }
+
+    if (all === 0) {
+        throw new RangeError('State requires at least one dirty section');
+    }
+
+    return { masks, all };
+}
+
+/** Converts typed section names to a validated mask. */
+function sectionMask<Sections extends SectionRecord>(
+    names: readonly SectionName<Sections>[] | undefined,
+    masks: ReadonlyMap<string, number>,
+    all: number,
+): number {
+    if (names === undefined) {
+        return all;
+    }
+
+    if (names.length === 0) {
+        throw new RangeError('At least one dirty section is required');
+    }
+
+    let result = 0;
+
+    for (const name of names) {
+        const mask = masks.get(name);
+
+        if (mask === undefined) {
+            throw new RangeError('Unknown dirty section');
+        }
+
+        result = (result | mask) >>> 0;
+    }
+
+    return result;
+}
+
+/** Creates a closure-backed runtime handle; snapshot data is independent from runtime context. */
+function createHandle<
+    Data extends object,
+    Actions extends object,
+    Sections extends SectionRecord,
+    Runtime,
+>(
+    descriptor: StateDef<Data, Actions, Sections, Runtime>,
+): StateHandle<Data, Actions, Sections> & StateNode {
+    const sections = descriptor.options.sections ?? ({ all: 1 } as unknown as Sections);
+    const sectionInfo = createSectionMasks(sections);
+    let data = descriptor.options.createData();
+    let dirty = 0;
+    let version = 0;
+    let disposed = false;
+
+    const mark = (mask: number): void => {
+        if (mask === 0) {
+            return;
+        }
+
+        dirty = (dirty | mask) >>> 0;
+        version++;
+    };
+
+    const access: StateAccess<Data, Sections> = {
+        read: () => {
+            return data;
+        },
+        mutable: () => {
+            return data;
+        },
+        patch: (value, names) => {
+            const mask = sectionMask(names, sectionInfo.masks, sectionInfo.all);
+
+            const entries = Object.entries(value);
+            let changed = false;
+
+            for (const [key, next] of entries) {
+                if (!Object.hasOwn(data, key)) {
+                    throw new TypeError('Unknown state data field');
+                }
+
+                const current = (data as Record<string, unknown>)[key];
+
+                if (!Object.is(current, next)) {
+                    changed = true;
+                }
+            }
+
+            if (!changed) {
+                return false;
+            }
+
+            Object.assign(data, value);
+            mark(mask);
+
+            return true;
+        },
+        set: (key, value, names) => {
+            const mask = sectionMask(names, sectionInfo.masks, sectionInfo.all);
+
+            if (Object.is(data[key], value)) {
+                return false;
+            }
+
+            Object.assign(data, { [key]: value });
+            mark(mask);
+
+            return true;
+        },
+        setApprox: (key, value, epsilon = 0.0001, names) => {
+            if (!Number.isFinite(epsilon) || epsilon < 0) {
+                throw new RangeError('Invalid epsilon');
+            }
+
+            const previous = data[key];
+
+            if (
+                typeof previous !== 'number' ||
+                typeof value !== 'number' ||
+                !Number.isFinite(previous) ||
+                !Number.isFinite(value)
+            ) {
+                throw new TypeError('Approx setter requires finite numbers');
+            }
+
+            const mask = sectionMask(names, sectionInfo.masks, sectionInfo.all);
+
+            if (Math.abs(previous - value) <= epsilon) {
+                return false;
+            }
+
+            Object.assign(data, { [key]: value });
+            mark(mask);
+
+            return true;
+        },
+        markChanged: (...names) => {
+            mark(sectionMask(names, sectionInfo.masks, sectionInfo.all));
+        },
+        markAllDirty: () => {
+            mark(sectionInfo.all);
+        },
+        clearDirty: () => {
+            dirty = 0;
+        },
+    };
+
+    const runtime = descriptor.options.createContext
+        ? descriptor.options.createContext(access)
+        : (undefined as Runtime);
+    const context: StateContext<Data, Sections, Runtime> = {
+        ...access,
+        runtime,
+    };
+    let actions: Actions;
+
+    try {
+        actions = descriptor.options.actions
+            ? descriptor.options.actions(context)
+            : ({} as Actions);
+    } catch (error) {
+        try {
+            descriptor.options.dispose?.(context);
+        } catch (disposeError) {
+            throw new AggregateError(
+                [error, disposeError],
+                'State registration cleanup failed',
+            );
+        }
+
+        throw error;
+    }
+
+    const handle = {
+        actions,
+        read: access.read,
+        mutable: access.mutable,
+        patch: access.patch,
+        set: access.set,
+        setApprox: access.setApprox,
+        markChanged: access.markChanged,
+        markAllDirty: access.markAllDirty,
+        clearDirty: access.clearDirty,
+        get debugVersion() {
+            return version;
+        },
+        get debugDirtyMask() {
+            return dirty;
+        },
+        hasChanges: () => {
+            return dirty !== 0;
+        },
+        dispose: () => {
+            if (disposed) {
+                return;
+            }
+
+            disposed = true;
+            descriptor.options.dispose?.(context);
+        },
+        [takeBatch]: (
+            send: (mask: number) => void,
+            host: StateHost,
+        ): PendingBatch | undefined => {
+            if (dirty === 0) {
+                return undefined;
+            }
+
+            const capturedMask = dirty;
+
+            dirty = 0;
+            let detailed: DetailedChangeBatch | undefined;
+
+            try {
+                detailed = descriptor.options.captureDetailedChanges?.(context);
+            } catch (error) {
+                dirty = (dirty | capturedMask) >>> 0;
+
+                throw error;
+            }
+
+            return {
+                send: () => {
+                    if (detailed) {
+                        detailed.send(host);
+                    } else {
+                        send(capturedMask);
+                    }
+                },
+                commit: () => {
+                    detailed?.clear();
+                },
+                rollback: () => {
+                    dirty = (dirty | capturedMask) >>> 0;
+                    detailed?.restore();
+                },
+            };
+        },
+        [restoreData]: (next: object) => {
+            const detailed = descriptor.options.captureDetailedChanges?.(context);
+
+            detailed?.clear();
+            data = next as Data;
+            dirty = 0;
+            descriptor.options.onRestored?.(context);
+            mark(sectionInfo.all);
+        },
+    };
+
+    return handle;
 }
 
 /** Default JSON supports only flat records of known primitive fields. */
@@ -441,8 +594,15 @@ export class CoreState {
         // No additional action is required.
     }
 
-    /** Registers state and a non-owning alias of the same instance in resources. */
-    register<S extends StateNode>(descriptor: StateDef<S>): S {
+    /** Registers state and a non-owning alias of the same handle in resources. */
+    register<
+        Data extends object,
+        Actions extends object,
+        Sections extends SectionRecord,
+        Runtime,
+    >(
+        descriptor: StateDef<Data, Actions, Sections, Runtime>,
+    ): StateHandle<Data, Actions, Sections> {
         this.assertOpen();
 
         if (this.dispatching) {
@@ -454,33 +614,29 @@ export class CoreState {
         }
 
         if (
-            descriptor.stableId !== undefined &&
-            (!descriptor.stableId ||
-                [...this.nodes.values()].some((entry) => {
-                    return entry.stableId === descriptor.stableId;
-                }))
+            [...this.nodes.values()].some((entry) => {
+                return entry.stableId === descriptor.stableId;
+            })
         ) {
-            throw new Error('Duplicate or empty state stableId');
+            throw new Error('Duplicate state stableId');
         }
 
-        const value = descriptor.create();
+        const value = createHandle(descriptor);
+        const node = value as StateHandle<Data, Actions, Sections> & StateNode;
         const entry: StateEntry = {
-            value,
+            value: node,
             stableId: descriptor.stableId,
             capture: () => {
-                return value[takeBatch]((dirty) => {
-                    return this.host.sendEvent(descriptor.changedEvent, {
+                return node[takeBatch]((dirty) => {
+                    this.host.sendEvent(descriptor.changedEvent, {
                         state: value,
-                        dirty: dirty as Parameters<S['markChanged']>[0],
+                        dirty,
                     });
                 }, this.host);
             },
             save: (context) => {
                 return descriptor.options.codec
-                    ? descriptor.options.codec.write(
-                          value.read() as ReturnType<S['read']>,
-                          context,
-                      )
+                    ? descriptor.options.codec.write(value.mutable(), context)
                     : flatRecord(value.read(), value.read());
             },
             prepare: (raw, context) => {
@@ -493,7 +649,7 @@ export class CoreState {
                 }
 
                 return () => {
-                    return value[restoreData](data);
+                    node[restoreData](data);
                 };
             },
             dispose: () => {
@@ -506,16 +662,12 @@ export class CoreState {
                 }
 
                 try {
-                    if (descriptor.options.onDelete) {
-                        descriptor.options.onDelete(value);
-                    } else {
-                        value.dispose();
-                    }
+                    node.dispose();
                 } catch (error) {
                     errors.push(error);
                 }
 
-                if (errors.length) {
+                if (errors.length > 0) {
                     throw new AggregateError(errors, 'State dispose failed');
                 }
             },
@@ -524,7 +676,7 @@ export class CoreState {
         try {
             this.host.setResource(descriptor.resource, value, false);
         } catch (error) {
-            value.dispose();
+            node.dispose();
 
             throw error;
         }
@@ -534,8 +686,15 @@ export class CoreState {
         return value;
     }
 
-    /** Returns the node for a specific descriptor without a user cast. */
-    get<S extends StateNode>(descriptor: StateDef<S>): S {
+    /** Returns the handle for a specific descriptor without a user cast. */
+    get<
+        Data extends object,
+        Actions extends object,
+        Sections extends SectionRecord,
+        Runtime,
+    >(
+        descriptor: StateDef<Data, Actions, Sections, Runtime>,
+    ): StateHandle<Data, Actions, Sections> {
         const value = this.tryGet(descriptor);
 
         if (value === undefined) {
@@ -546,10 +705,18 @@ export class CoreState {
     }
 
     /** State absence is explicit in the result type. */
-    tryGet<S extends StateNode>(descriptor: StateDef<S>): S | undefined {
+    tryGet<
+        Data extends object,
+        Actions extends object,
+        Sections extends SectionRecord,
+        Runtime,
+    >(
+        descriptor: StateDef<Data, Actions, Sections, Runtime>,
+    ): StateHandle<Data, Actions, Sections> | undefined {
         this.assertOpen();
 
-        return this.nodes.get(descriptor.key)?.value as S | undefined;
+        return this.nodes.get(descriptor.key)?.value as
+            StateHandle<Data, Actions, Sections> | undefined;
     }
 
     /** Marks all states for the next dispatch. */
@@ -586,7 +753,6 @@ export class CoreState {
         }
 
         this.dispatching = true;
-
         const batches: PendingBatch[] = [];
         let completed = 0;
 
@@ -607,9 +773,9 @@ export class CoreState {
         } catch (error) {
             const errors: unknown[] = [error];
 
-            for (let i = completed; i < batches.length; i++) {
+            for (let index = completed; index < batches.length; index++) {
                 try {
-                    batches[i]?.rollback();
+                    batches[index]?.rollback();
                 } catch (rollbackError) {
                     errors.push(rollbackError);
                 }
@@ -623,7 +789,7 @@ export class CoreState {
         }
     }
 
-    /** Saves only nodes with an explicit stableId; dirty state, events, and runtime handles are not written. */
+    /** Saves registered states; runtime context, events, and dirty state are not written. */
     save(context: CodecContext): unknown {
         this.assertOpen();
 
@@ -634,15 +800,13 @@ export class CoreState {
         const records: { id: string; data: unknown }[] = [];
 
         for (const entry of this.nodes.values()) {
-            if (entry.stableId !== undefined) {
-                records.push({ id: entry.stableId, data: entry.save(context) });
-            }
+            records.push({ id: entry.stableId, data: entry.save(context) });
         }
 
         return records;
     }
 
-    /** Validates the entire state snapshot before mutation; returns a one-shot application for the same registry. */
+    /** Validates the full snapshot before applying it to the existing handles. */
     prepareLoad(raw: unknown, context: CodecContext): () => void {
         this.assertOpen();
 
@@ -657,9 +821,7 @@ export class CoreState {
         const entries = new Map<string, StateEntry>();
 
         for (const entry of this.nodes.values()) {
-            if (entry.stableId !== undefined) {
-                entries.set(entry.stableId, entry);
-            }
+            entries.set(entry.stableId, entry);
         }
 
         const apply: (() => void)[] = [];
@@ -707,7 +869,7 @@ export class CoreState {
         };
     }
 
-    /** Releases every state once; an error in one node does not interrupt cleanup of the others. */
+    /** Releases every state once; one cleanup error does not interrupt later cleanup. */
     dispose(): void {
         if (this.disposed) {
             return;
@@ -718,11 +880,9 @@ export class CoreState {
         }
 
         this.disposed = true;
-
         const entries = [...this.nodes.values()];
 
         this.nodes.clear();
-
         const errors: unknown[] = [];
 
         for (const entry of entries) {
@@ -733,7 +893,7 @@ export class CoreState {
             }
         }
 
-        if (errors.length) {
+        if (errors.length > 0) {
             throw new AggregateError(errors, 'State registry dispose failed');
         }
     }

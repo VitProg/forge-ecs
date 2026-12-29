@@ -3,6 +3,8 @@ import {
     createCallOnceSystem,
     createEventSystem,
     createWorld,
+    component,
+    all,
     event,
 } from '../src/index.js';
 import type { World } from '../src/index.js';
@@ -179,5 +181,54 @@ createEventSystem(damage, {
     },
     destory() {
         // No additional action is required.
+    },
+});
+
+const Position = component(() => {
+    return { x: 0 };
+});
+const contextual = createSystem({
+    createContext(ecs) {
+        return {
+            query: ecs.query(all(Position)),
+            elapsed: 0,
+        };
+    },
+    init(context, ecs) {
+        const elapsed: number = context.elapsed;
+        const world: World = ecs;
+
+        void elapsed;
+        void world;
+        // @ts-expect-error Context fields are inferred from createContext.
+        context.missing;
+    },
+    update(context, dt, ecs) {
+        context.elapsed += dt;
+        const queryCount: number = context.query.count();
+        const world: World = ecs;
+
+        void queryCount;
+        void world;
+    },
+    destroy(context, ecs) {
+        const elapsed: number = context.elapsed;
+        const world: World = ecs;
+
+        void elapsed;
+        void world;
+    },
+});
+
+w.systems.addUpdate(contextual)
+    .addFixed(contextual)
+    .addLate(contextual)
+    .addRender(contextual)
+    .addRateLimitedUpdate(2, contextual);
+createSystem({
+    // @ts-expect-error Context system definitions require createContext.
+    update(context: { value: number }, dt: number, ecs: World) {
+        context.value += dt;
+        void ecs;
     },
 });

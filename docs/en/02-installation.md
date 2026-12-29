@@ -1,6 +1,6 @@
 # Installation and Setup
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 ForgeECS is an ESM package named `@forge-ecs/core` with TypeScript declarations. It works in Node.js and in browser applications that use a bundler. The package does not create a window, renderer, or game loop.
 

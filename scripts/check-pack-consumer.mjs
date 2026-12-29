@@ -16,6 +16,7 @@ try {
     const pluginTarball = packWithNpm(join(root, 'packages', 'eslint-plugin'));
     const utilityAiTarball = packWithNpm(join(root, 'packages', 'utility-ai'));
     const spatialTarball = await packWithPnpm(join(root, 'packages', 'spatial'));
+    const ikTarball = await packWithPnpm(join(root, 'packages', 'ik'));
     const examplesTarball = await packWithPnpm(examplesDirectory);
 
     await writeFile(
@@ -25,6 +26,7 @@ try {
     await writeFile(
         join(consumerDirectory, 'consumer.mjs'),
         `import { component, createWorld, tag } from '@forge-ecs/core';
+import { createChain2D } from '@forge-ecs/ik';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 import plugin from '@forge-ecs/eslint-plugin';
 import {
@@ -41,6 +43,14 @@ const Position = component(() => {
     };
 });
 const Hostile = tag({ name: 'Hostile' });
+const chain = createChain2D({
+    base: { x: 0, y: 0 },
+    baseDirection: { x: 1, y: 0 },
+    segments: [
+        { length: 1, minAngle: -Math.PI, maxAngle: Math.PI },
+        { length: 1, minAngle: -Math.PI, maxAngle: Math.PI },
+    ],
+});
 const world = createWorld();
 world.types
     .component(Position)
@@ -85,6 +95,10 @@ spatial.update(entity);
 if (spatial.queryRadius({ x: 4, y: 0 }, 0, { allTags: [Hostile] })[0] !== entity) {
     throw new Error('Spatial package check failed');
 }
+const ikResult = chain.solve({ x: 1, y: 1 });
+if (!ikResult.reached) {
+    throw new Error('IK package check failed');
+}
 if (!plugin.configs.recommended.rules['forge-ecs/descriptor-name']) {
     throw new Error('ESLint plugin package check failed');
 }
@@ -97,6 +111,7 @@ world.dispose();
     await writeFile(
         join(consumerDirectory, 'consumer.ts'),
         `import { component, createWorld, tag } from '@forge-ecs/core';
+import { createChain2D } from '@forge-ecs/ik';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 import {
     createUtilityAI,
@@ -112,6 +127,14 @@ const Position = component(() => {
     };
 });
 const Hostile = tag({ name: 'Hostile' });
+const chain = createChain2D({
+    base: { x: 0, y: 0 },
+    baseDirection: { x: 1, y: 0 },
+    segments: [
+        { length: 1, minAngle: -Math.PI, maxAngle: Math.PI },
+        { length: 1, minAngle: -Math.PI, maxAngle: Math.PI },
+    ],
+});
 const world = createWorld();
 world.types
     .component(Position)
@@ -150,6 +173,9 @@ const entity = world
 utilityAi.add(entity);
 world.update(1 / 60);
 
+const ikResult = chain.solve({ x: 1, y: 1 });
+const ikReached: boolean = ikResult.reached;
+void ikReached;
 const x: number = entity.read(Position).x;
 spatial.update(entity);
 const nearby = spatial.queryRadius({ x: x, y: 0 }, 0, { allTags: [Hostile] });
@@ -192,6 +218,7 @@ void x;
             pluginTarball,
             utilityAiTarball,
             spatialTarball,
+            ikTarball,
             examplesTarball,
         ],
         consumerDirectory,
@@ -225,7 +252,7 @@ void x;
 
     run(process.execPath, [cliPath, 'queries'], consumerDirectory);
     console.log(
-        'Packed core, ESLint plugin, Utility AI, Spatial, examples CLI, and TypeScript consumer checks passed.',
+        'Packed core, ESLint plugin, Utility AI, Spatial, IK, examples CLI, and TypeScript consumer checks passed.',
     );
 } finally {
     await rm(packageDirectory, { recursive: true, force: true });

@@ -4,17 +4,17 @@
 
 ## Purpose
 
-Implements detailed change capture with `StateBase` and `DetailedChangeBatch`, then dispatches a typed event for a detached batch of collection changes.
+Shows typed events for a detached collection batch using a per-world runtime buffer from `createContext()`.
 
 ## How it works
 
-1. Subclass `StateBase` to collect changed indexes while updating a revision.
-2. Register the state and a typed event receiver.
-3. Mark indexes, capture a detached batch, dispatch its entries, and capture again to check they were consumed.
+1. Store revision is ordinary snapshot data, while pending slot indexes live in the separate runtime context.
+2. `captureDetailedChanges` swaps the pending set before producing `send`, `clear`, and `restore` operations.
+3. Dispatch sends one event per captured index and clears only that detached set.
 
 ## Expected result
 
-Checks verify the captured entries and that a subsequent capture does not repeat changes already consumed.
+The receiver gets indexes 2 and 7, revision becomes 2, and the state barrier has no remaining changes.
 
 ## Run this example
 
@@ -22,70 +22,80 @@ Checks verify the captured entries and that a subsequent capture does not repeat
 
 ## Source
 
-[https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts)
+[examples/detailed-state.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts)
 
 ::: details Full source
 
-```typescript
-import { createWorld, event, state, StateBase } from '@forge-ecs/core';
+```typescriptimport { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const SlotChanged = event<{ index: number }>();
 
-class StoreState extends StateBase<1, { revision: number }> {
-    private pending = new Set<number>();
-
-    constructor() {
-        super({ revision: 0 }, 1);
-    }
-
-    touch(index: number): void {
-        this.pending.add(index);
-        this.mutable().revision++;
-        this.markChanged(1);
-    }
-
-    protected override captureDetailedChanges(): DetailedChangeBatch | undefined {
-        if (this.pending.size === 0) {
+const Store = state({
+    stableId: 'example.detailed-store',
+    sections: {
+        Revision: 1,
+    } as const,
+    createData() {
+        return {
+            revision: 0,
+        };
+    },
+    createContext() {
+        return {
+            pending: new Set<number>(),
+        };
+    },
+    actions(context) {
+        return {
+            touch(index: number) {
+                context.runtime.pending.add(index);
+                context.set('revision', context.read().revision + 1, ['Revision']);
+            },
+        };
+    },
+    captureDetailedChanges(context): DetailedChangeBatch | undefined {
+        if (context.runtime.pending.size === 0) {
             return undefined;
         }
 
-        const captured = this.pending;
-
-        this.pending = new Set<number>();
+        const captured = context.runtime.pending;
+        context.runtime.pending = new Set<number>();
 
         return {
-            send: (host) => {
+            send(host) {
                 for (const index of captured) {
                     host.sendEvent(SlotChanged, { index });
                 }
             },
-            clear: () => {
+            clear() {
                 captured.clear();
             },
-            restore: () => {
+            restore() {
                 for (const index of captured) {
-                    this.pending.add(index);
+                    context.runtime.pending.add(index);
                 }
-
-                captured.clear();
             },
         };
-    }
-}
-const Store = state(StoreState, { stableId: 'example.detailed-store' });
+    },
+    onRestored(context) {
+        context.runtime.pending.clear();
+        context.runtime.pending.add(-1);
+    },
+});
+
 const ecs = createWorld();
 const store = ecs.state.register(Store);
 const changes = ecs.registerEventReceiver(SlotChanged);
 
 ecs.initialize();
-store.touch(2);
-store.touch(7);
+store.actions.touch(2);
+store.actions.touch(7);
 ecs.update(1 / 60);
 const indexes: number[] = [];
 
 changes.forEach(({ value }) => {
-    return indexes.push(value.index);
+    indexes.push(value.index);
 });
 
 if (
@@ -98,7 +108,8 @@ if (
 
 changes.dispose();
 ecs.dispose();
-console.log('detailed-state: detached collection changes and typed event dispatch');
+console.log('detailed-state: per-world runtime buffer and typed event dispatch');
+
 ```
 
 :::

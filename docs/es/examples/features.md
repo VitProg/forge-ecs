@@ -4,11 +4,11 @@
 
 ## Objetivo
 
-Define una implementación de `FeatureBase` que registra un componente y un sistema de una sola ejecución durante el bootstrap.
+Define un descriptor de feature que registra un componente y un sistema de una sola ejecución durante el bootstrap.
 
 ## Cómo funciona
 
-1. Implementa una `FeatureBase` que registra un componente en `registerTypes`.
+1. Define un descriptor con `createFeature` y registra el componente en `registerTypes`.
 2. Registra un sistema call-once que crea una entidad usando ese componente.
 3. Añade la feature al mundo y verifica el orden de bootstrap y que se crea una sola entidad.
 
@@ -27,28 +27,25 @@ Comprueba que concluyen las fases compartidas de registro y que el sistema crea 
 ::: details Código completo
 
 ```typescript
-import { FeatureBase, component, createWorld } from '@forge-ecs/core';
-import type { World } from '@forge-ecs/core';
+import { createFeature, component, createWorld } from '@forge-ecs/core';
 
 const Started = component(() => {
     return { value: false };
 });
-
-class StartupFeature extends FeatureBase {
-    override registerTypes(world: World): void {
-        world.types.component(Started);
-    }
-
-    override registerSystems(world: World): void {
-        world.systems.addCallOnce((current) => {
+const StartupFeature = createFeature({
+    registerTypes(ecs) {
+        ecs.types.component(Started);
+    },
+    registerSystems(ecs) {
+        ecs.systems.addCallOnce((current) => {
             current.newEntity()
                 .set(Started, { value: true });
         });
-    }
-}
+    },
+});
 const ecs = createWorld();
 
-ecs.features.add(new StartupFeature());
+ecs.features.add(StartupFeature);
 ecs.initialize();
 
 if (

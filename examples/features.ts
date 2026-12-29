@@ -1,25 +1,24 @@
-import { FeatureBase, component, createWorld } from '@forge-ecs/core';
-import type { World } from '@forge-ecs/core';
+import { createFeature, component, createWorld } from '@forge-ecs/core';
 
 const Started = component(() => {
     return { value: false };
 });
 
-class StartupFeature extends FeatureBase {
-    override registerTypes(world: World): void {
-        world.types.component(Started);
-    }
-
-    override registerSystems(world: World): void {
-        world.systems.addCallOnce((current) => {
+const StartupFeature = createFeature({
+    registerTypes(ecs) {
+        ecs.types.component(Started);
+    },
+    registerSystems(ecs) {
+        ecs.systems.addCallOnce((current) => {
             current.newEntity()
                 .set(Started, { value: true });
         });
-    }
-}
+    },
+});
+
 const ecs = createWorld();
 
-ecs.features.add(new StartupFeature());
+ecs.features.add(StartupFeature);
 ecs.initialize();
 
 if (

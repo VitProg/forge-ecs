@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Forge ECS IK · Canvas arm</title>
+        <style>
+            :root {
+                color-scheme: dark;
+                font:
+                    16px system-ui,
+                    sans-serif;
+            }
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                background: #101725;
+                color: #e7eefb;
+            }
+            main {
+                width: min(94vw, 780px);
+            }
+            h1 {
+                font-size: 1.2rem;
+                margin: 0 0 0.65rem;
+            }
+            p {
+                color: #b7c3d8;
+                margin: 0 0 1rem;
+            }
+            canvas {
+                display: block;
+                width: 100%;
+                aspect-ratio: 4 / 3;
+                border: 1px solid #40506a;
+                border-radius: 12px;
+                background: #172235;
+                touch-action: none;
+            }
+            output {
+                display: block;
+                min-height: 1.5em;
+                margin-top: 0.7rem;
+                color: #a9d8ff;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Constraint-aware 2D inverse kinematics</h1>
+            <p>
+                Drag the target with a mouse or touch. The arm is solved with bounded
+                FABRIK iterations.
+            </p>
+            <canvas id="arm" aria-label="Interactive two-link arm"></canvas>
+            <output id="status" aria-live="polite"></output>
+        </main>
+        <script type="module" src="../../dist/examples/browser/arm-canvas.js"></script>
+    </body>
+</html>

@@ -1,6 +1,6 @@
 # Системы и порядок выполнения
 
-[Полное руководство](index.md) · API **0.4.0**
+[Полное руководство](index.md) · API **0.5.0**
 
 Системы применяют правила приложения к данным сущностей. Используйте их, чтобы отделить поведение от хранения и задать порядок, обработку событий, подготовку и очистку. Стадии `update`, `fixed`, `late` и `render` вызывает host-код, когда это нужно. Мир не запускает игровой цикл автоматически. `init` и `destroy` — lifecycle-callback, а не стадии кадров.
 
@@ -27,28 +27,37 @@ ecs.types.component(Position);
 let disposed = false;
 let received = 0;
 const movement = createSystem({
-    init(world) {
-        /* world: World; подготовка после регистрации сервисов. */
+    createContext(current) {
+        return {
+            query: current.query(all(Position)),
+        };
     },
-    update(dt, world) {
-        // dt: number, world: World
-        world.query(all(Position))
-            .forEachStableComponents((p) => {
-                p.x += dt;
+    init(context, current) {
+        void context;
+        void current;
+    },
+    update(context, dt, current) {
+        context.query
+            .forEachStableComponents((position) => {
+                position.x += dt;
             });
+        void current;
     },
-    destroy(world) {
+    destroy(context, current) {
         disposed = true;
+        void context;
+        void current;
     },
 });
-const once = createCallOnceSystem((world) => {
-    world.newEntity()
+const once = createCallOnceSystem((current) => {
+    current.newEntity()
         .ensure(Position);
 });
 const onDamage = createEventSystem(damage, {
-    handle(payload, world) {
+    handle(payload, current) {
         received += payload.amount;
-    }, // payload: { amount: number }
+        void current;
+    },
 });
 
 ecs.systems.addUpdate(movement, 100);
@@ -64,7 +73,7 @@ if (
         ?.read(Position).x !== 0.5 ||
     received !== 5
 ) {
-    throw Error('Системы');
+    throw Error('Systems');
 }
 
 ecs.dispose();
@@ -74,9 +83,9 @@ if (!disposed) {
 }
 ```
 
-`createSystem` также принимает функцию с параметрами dt и world. `createCallOnceSystem` принимает функцию `(world) => void` либо `{ init, destroy? }`. `createEventSystem(damage, handler)` принимает функцию `(payload, world) => void` либо `{ handle, init?, destroy? }`; тип payload берётся из descriptor. Все аргументы lifecycle выводятся без ручных аннотаций. Фабрики возвращают ту же ссылку без runtime-обёртки и регистрации: систему ещё нужно передать в `addUpdate`, `addCallOnce` или `addEventReceiver`. event descriptor в фабрике задаёт тип, не подписку.
+`createSystem` принимает stateless callback `(dt, ecs) => void`, простой lifecycle-объект или описание с контекстом через `createContext(ecs)`, `init(context, ecs)`, `update(context, dt, ecs)` и `destroy(context, ecs)`. Тип полей контекста выводится из результата фабрики. Контекст создаётся один раз для каждой регистрации во время initialize после всех проходов features. Повторное использование descriptor в другом мире создаёт независимый контекст. `createCallOnceSystem` принимает одноразовую работу. `createEventSystem(damage, handler)` выводит payload из event descriptor и не подписывается, пока его не добавили через `addEventReceiver`.
 
-init/destroy необязательны, update обязателен. Объектная фабрика сохраняет конкретные заданные методы: у movement.init и movement.destroy нет optional-типа. Пропущенный update, неверные аргументы и неизвестные имена вроде destory отклоняются при объявлении. Дополнительные поля состояния не входят в контракт фабрик; храните состояние в замыкании или используйте класс `implements System`. Для класса TypeScript требует явные типы параметров методов: implements не выводит их из интерфейса.
+В описании с контекстом `update` обязателен, а `init` и `destroy` необязательны. Неизвестные имена hooks, отсутствие обязательного hook-а и несовместимые аргументы отклоняются при объявлении descriptor. Изменяемые кеши храните в возвращаемом контексте, а не в общем descriptor. `createSystem` возвращает непрозрачный descriptor, для каждой регистрации registry создаёт собственный runner.
 
 Обычные функции и объекты также принимаются напрямую. Альтернатива фабрике — объект `satisfies System`: он контекстно типизирует параметры и проверяет контракт.
 
@@ -138,7 +147,7 @@ changedEvent от state, отправленный автоматическим b
 
 `ecs.update(dt)` запускает update-системы и затем один `state.dispatch()`, если проход завершился нормально. `ecs.late(dt)` имеет такой же barrier после late-систем. `fixed` и `render` выполняют только свою группу. Прямой вызов `ecs.systems.update(dt)` пропускает world barrier, поэтому host-код обычно должен вызывать фасад мира. ECS не задаёт частоту fixed/render, clock или catch-up policy.
 
-`init(world)` всех систем выполняется во время bootstrap после регистрации types, state и services всех features. При Dispose `destroy(world)` вызывается в обратном порядке для всех систем, чей init уже был начат, даже если этот init бросил ошибку. Ошибки destroy собираются в `AggregateError`. Ошибка update прекращает текущую группу, снимает guard стадии и не запускает её следующий state barrier.
+Контекст каждой системы создаётся во время bootstrap после регистрации types, state, services и systems всех features. Затем вызывается `init(context, ecs)`. При Dispose `destroy(context, ecs)` вызывается в обратном порядке для каждой системы с созданным контекстом, даже если её hook `init` завершился ошибкой. Ошибки destroy собираются в `AggregateError`. Ошибка update прекращает текущую группу, снимает guard стадии и не запускает её следующий state barrier.
 
 Стадия не допускает повторного запуска самой себя из своего callback. Другие операции, для которых мир требует safe point, также нельзя выполнять из callbacks. Передавайте между стадиями намерение через event или state, а не вызывайте `ecs.load`, `ecs.reset` или `ecs.dispose` из системы.
 
@@ -148,7 +157,7 @@ changedEvent от state, отправленный автоматическим b
 
 ## Выбор формы системы
 
-Функция удобна для stateless update. Объектная форма полезна, когда нужно связанное состояние и явное освобождение. Храните mutable состояние в полях экземпляра системы или в закрытом замыкании, но регистрируйте отдельный экземпляр для каждого мира. `createSystem`, `createCallOnceSystem` и `createEventSystem` проверяют контракт при объявлении и возвращают исходную ссылку, они не добавляют систему в мир.
+Функция удобна для stateless update. Используйте описание с контекстом, если системе нужен кешированный query или изменяемые runtime-данные с cleanup. Descriptor можно повторно использовать в разных мирах, поскольку каждая регистрация получает независимый контекст. Все формы системы нужно добавить в группу стадии или receiver до `ecs.initialize()`.
 
 У event-системы `handle` получает payload напрямую, без `EventRecord`; lifecycle `init` может настроить обработчик, а `destroy` должен освобождать принадлежащие ему ресурсы. Фабрика `createEventSystem(def, system)` использует descriptor для compile-time типа payload, но подписка появится только после `addEventReceiver`. Не заменяйте устойчивый event descriptor новым descriptor-ом с тем же payload type, так как runtime channels индексируются token-ом descriptor.
 

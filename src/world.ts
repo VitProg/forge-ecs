@@ -14,7 +14,7 @@ import { EventBus } from './events.js';
 import type { EventReceiver } from './events.js';
 import { CoreState } from './state.js';
 import { FeatureRegistry, SystemRegistry } from './features.js';
-import type { FeatureBase } from './features.js';
+import type { FeatureDef } from './features.js';
 import { MultiValue } from './multi.js';
 import { NumericSlots } from './numeric.js';
 import type {
@@ -925,7 +925,7 @@ export class World {
         }
     }
 
-    addFeature(feature: FeatureBase): this {
+    addFeature(feature: FeatureDef): this {
         this.assertMutable();
         this.features.add(feature);
 

@@ -1,6 +1,6 @@
 # Recipes
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 These recipes show how to combine ForgeECS APIs in complete application tasks. Use them when you need a starting pattern for separating detection from structural changes, connecting host loops, or integrating state with events. Each recipe keeps the host in control of when world stages run.
 

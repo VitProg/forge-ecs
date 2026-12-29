@@ -1,103 +1,111 @@
-# Cambios detallados de estado
+# Cambios detallados de state
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
-Para inventarios y colecciones grandes, una marca de cambio general no es suficiente. Sobrescribe `captureDetailedChanges(): DetailedChangeBatch | undefined`. El batch ofrece:
+Usa un detailed change batch cuando una colección necesite notificaciones direccionables en lugar de un único dirty event general. Guarda claves e índices pendientes en `createContext()` para que los buffers runtime queden fuera de los datos del snapshot.
 
-- `send(host)`: emite eventos de dominio direccionados.
-- `clear()`: limpia solo los cambios pendientes ya separados.
-- `restore()`: vuelve a combinar los cambios separados si se produce un error.
+El contrato del batch incluye:
 
-Si se devuelve un batch, **sustituye** al `changedEvent` general para ese envío. Si se devuelve `undefined`, se emite el `changedEvent` normal. Para invocar `capture`, state debe tener bits dirty.
+- `send(host)` envía eventos de dominio tipados para los cambios separados.
+- `clear()` borra solo el batch detached después de una entrega correcta.
+- `restore()` vuelve a combinar los cambios detached si dispatch falla.
+
+Si el hook devuelve un batch, sustituye al `changedEvent` general de ese dispatch. Devuelve `undefined` para enviar la dirty mask normal. Capture se ejecuta solo si hay dirty bits.
 
 ```ts
 // doc-check: detailed-state
-import { createWorld, event, state, StateBase } from '@forge-ecs/core';
+import { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const slotChanged = event<{ index: number }>();
 
-class StorageState extends StateBase<1, { revision: number }> {
-    private pending = new Set<number>();
-
-    constructor() {
-        super({ revision: 0 }, 1);
-    }
-
-    touch(index: number): void {
-        this.pending.add(index);
-        this.mutable().revision++;
-        this.markChanged(1);
-    }
-
-    protected override captureDetailedChanges(): DetailedChangeBatch | undefined {
-        if (this.pending.size === 0) {
+const Store = state({
+    stableId: 'game.storage.v1',
+    sections: {
+        Revision: 1,
+    } as const,
+    createData() {
+        return {
+            revision: 0,
+        };
+    },
+    createContext() {
+        return {
+            pending: new Set<number>(),
+        };
+    },
+    actions(context) {
+        return {
+            touch(index: number) {
+                context.runtime.pending.add(index);
+                context.set('revision', context.read().revision + 1, ['Revision']);
+            },
+        };
+    },
+    captureDetailedChanges(context): DetailedChangeBatch | undefined {
+        if (context.runtime.pending.size === 0) {
             return undefined;
         }
 
-        const batch = this.pending;
+        const captured = context.runtime.pending;
 
-        this.pending = new Set<number>();
+        context.runtime.pending = new Set<number>();
 
-        // Las entradas nuevas ya se acumulan en otro conjunto.
         return {
-            send: (host) => {
-                for (const index of batch) {
+            send(host) {
+                for (const index of captured) {
                     host.sendEvent(slotChanged, { index });
                 }
             },
-            clear: () => {
-                batch.clear();
+            clear() {
+                captured.clear();
             },
-            restore: () => {
-                for (const index of batch) {
-                    this.pending.add(index);
+            restore() {
+                for (const index of captured) {
+                    context.runtime.pending.add(index);
                 }
-
-                batch.clear();
             },
         };
-    }
-}
+    },
+    onRestored(context) {
+        context.runtime.pending.clear();
+    },
+});
 
-const storageState = state(StorageState, { stableId: 'game.storage.v1' });
 const ecs = createWorld();
-const storage = ecs.state.register(storageState);
+const store = ecs.state.register(Store);
 const receiver = ecs.registerEventReceiver(slotChanged);
 
 ecs.initialize();
-storage.touch(3);
-storage.touch(3);
-storage.touch(8);
+store.actions.touch(3);
+store.actions.touch(8);
 ecs.state.dispatch();
 
 const seen: number[] = [];
 
-receiver.forEach((event) => {
-    seen.push(event.value.index);
+receiver.forEach((entry) => {
+    seen.push(entry.value.index);
 });
 
-if (seen.join(',') !== '3,8') {
-    throw Error('Batch detallado');
+if (seen.join(',') !== '3,8' || store.read().revision !== 2) {
+    throw new Error('Detailed batch');
 }
 
 ecs.dispose();
 ```
 
-No hagas que `send`/`clear` se refieran al `this.pending` actual: en ese caso `clear` destruiría los cambios acumulados desde que se separó el batch. Si falla `dispatch`, se restauran las máscaras y los batches incompletos; una parte de los eventos ya enviada podría entregarse otra vez. No se garantiza entrega exactly-once.
+No cierres `send`, `clear` o `restore` sobre una propiedad que se sustituye al separar un batch. El ejemplo captura una Set y dirige las escrituras nuevas a otra. Si falla el envío, se restauran las máscaras y batches pendientes. Algunos eventos ya pueden haber llegado a receivers, por lo que un reintento puede duplicar entregas.
 
-Después de `load`, `onRestored()` permite reconstruir cachés derivadas y generar un batch detallado de actualización completa. Se limpian los cambios detallados pendientes anteriores, pero se conserva la instancia de state. Si sustituyes el `changedEvent` general por un flujo detallado, planifica una notificación completa de la interfaz tras restaurar, no solo eventos de slots modificados.
+Después de cargar un snapshot, el handle y el contexto runtime conservan su identidad. El objeto Data se sustituye y `onRestored` puede reconstruir el estado derivado y limpiar detalles pendientes obsoletos. Si las notificaciones detalladas sustituyen el evento general, prepara una actualización completa explícita tras la carga.
 
-## Ciclo de vida del batch separado
+## Ciclo de vida del batch detached
 
-`captureDetailedChanges()` solo se llama cuando la máscara dirty no está vacía. La implementación debe separar sincrónicamente los cambios direccionados del contenedor donde se acumularán los siguientes cambios. Después de separarlo, CoreState conserva el batch hasta que terminen el envío y el commit. `send(host)` puede emitir cualquier cantidad de eventos tipados mediante StateHost, pero si lanza un error, los receivers podrían ver algunos mensajes que ya se enviaron.
+`captureDetailedChanges()` se ejecuta cuando los dirty bits ya se han separado del frame actual. La implementación debe separar sincrónicamente los cambios direccionables de las escrituras que aparezcan durante la entrega. `CoreState` conserva cada batch hasta terminar send y commit.
 
-`clear()` solo se llama después de enviar correctamente y debe destruir los datos de ese batch separado. `restore()` se usa cuando falla dispatch para volver a combinar los datos separados con el estado aún vigente. Ambos pueden formar parte de un rollback que ya contiene cambios nuevos, por lo que no se debe limpiar ni sustituir el conjunto actual completo. Si varios cambios al mismo índice dentro de un batch deben agruparse, implementa deduplicación por clave.
+`clear()` solo se llama después de enviar correctamente y debe limpiar únicamente el batch capturado. `restore()` se usa tras un error y debe combinar los cambios capturados con el buffer runtime actual sin perder las escrituras posteriores a la separación. Añade deduplicación por clave si varias escrituras a una dirección deben agruparse.
 
-El batch detallado devuelto reemplaza por completo al evento `changedEvent` normal para ese dispatch. Si `captureDetailedChanges()` devuelve `undefined`, CoreState emite la máscara dirty estándar. Así se puede elegir entre una invalidación general y un flujo direccionado, pero el consumidor debe conocer el protocolo elegido. Para una interfaz que necesite volver a leer todo el estado, añade un evento de actualización completa o una sección dirty y admite explícitamente el refresh tras `load`.
-
-Al restaurar un snapshot, se eliminan los cambios detached anteriores y después se llama a `onRestored()`. Si el hook marca state dirty y crea un batch de actualización completa, se enviará en el siguiente barrier de dispatch. No envíes el refresh de interfaz antes de reconstruir todas las cachés derivadas del juego.
+El batch reemplaza por completo al `changedEvent` normal en ese dispatch. Mantén un protocolo consistente para los consumers o añade otro evento de actualización completa. Los buffers runtime no se serializan.
 
 ---
 
-[← Estado](16-state.md) · [Índice](index.md) · [Guardar y cargar →](18-snapshots.md)
+[← State](16-state.md) · [Contents](index.md) · [Snapshots and loading →](18-snapshots.md)

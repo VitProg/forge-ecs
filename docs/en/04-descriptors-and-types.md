@@ -1,6 +1,6 @@
 # Descriptors and Types
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 Descriptors are the stable keys the ECS uses to register each data type while retaining its TypeScript shape. Define one at module scope so every system refers to the same runtime identity. A descriptor is a unique object that carries both runtime identity and a TypeScript data type:
 

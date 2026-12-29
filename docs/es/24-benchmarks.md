@@ -1,6 +1,6 @@
-# ForgeECS 0.4.0 — API y rendimiento
+# ForgeECS 0.5.0 — API y rendimiento
 
-[ForgeECS](https://github.com/VitProg/forge-ecs/blob/main/package.json), versión **0.4.0**. Functional suite: **141/141** eventos de prueba superados, 0 errores. Comprobaciones de ejemplos: **87/87**. Este es el resumen actual de resultados. Los datos originales están en [JSON raw de benchmark](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/).
+[ForgeECS](https://github.com/VitProg/forge-ecs/blob/main/package.json), versión **0.5.0**. Functional suite: **141/141** eventos de prueba superados, 0 errores. Comprobaciones de ejemplos: **87/87**. Este es el resumen actual de resultados. Los datos originales están en [JSON raw de benchmark](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/).
 
 ## Resumen
 
@@ -245,7 +245,7 @@ El perfil `entity` usa 100 000 entities y 500 iteraciones; `columns`, 10 000 ent
 - Node v24.24.0, V8 13.6.233.17-node.66, AMD Ryzen 7 6800H with Radeon Graphics, 16 CPUs lógicas. La suite Chromium incluye metadatos de runtime en cada JSON raw.
 - 100 000 entities coincidentes. Padding 10 significa 1 100 000 entities totales. Cada modo tiene diez casos, cinco samples independientes, diez pasadas de warmup y veinte iteraciones medidas. La creación usa dos batches de warmup y worlds nuevos para los samples.
 - Setup, validación, warmup y cleanup quedan fuera de la medición de una pasada de sistema. La mediana se normaliza a una pasada. Las comparaciones entre modos verifican el conjunto de casos, el total de entities, las iteraciones y el checksum.
-- Cada JSON de Node y Chromium debe coincidir con la versión de `package.json` (0.4.0). C# se identifica con sus propias versiones de biblioteca/runtime y `generatedAtUtc`.
+- Cada JSON de Node y Chromium debe coincidir con la versión de `package.json` (0.5.0). C# se identifica con sus propias versiones de biblioteca/runtime y `generatedAtUtc`.
 - C# usa el harness custom de Stopwatch; ForgeECS, timers de Node/Chromium. Las mediciones se hacen en secuencia y no constituyen una prueba de significación estadística.
 - Todas las suites se vinculan mediante `refreshRunId` y metadatos de commit; los modos principales de Node/Chromium comparten un source hash.
 

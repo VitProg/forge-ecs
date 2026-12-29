@@ -1,6 +1,6 @@
 # Architecture, Limits, and Extensions
 
-Current for API **0.4.0**, 2026-12-29. Ideas from StaticECS influenced the architecture.
+Current for API **0.5.0**, 2026-12-29. Ideas from StaticECS influenced the architecture.
 
 ## Core contracts
 
@@ -60,9 +60,9 @@ A regular `component` stores a JavaScript record. `numericComponent({ x: F32 })`
 
 ### Systems, features, and state
 
-The `createSystem`, `createCallOnceSystem`, and `createEventSystem` factories validate a callback or object shape at declaration time and return the original reference. Register systems separately through `ecs.systems`.
+`createSystem` validates a stateless callback, lifecycle object, or per-registration context definition. The registry creates a private runner for each registration. `createCallOnceSystem` and `createEventSystem` describe one-time work and event handlers. Register systems separately through `ecs.systems`.
 
-`FeatureBase` provides the `registerTypes`, `registerState`, `registerServices`, and `registerSystems` phases. All features run each phase in the specified order, then systems initialize. `StateBase` uses typed setters `setField` and `setFieldApprox`, as well as `captureDetailedChanges` and `onRestored`. A state descriptor provides `changedEvent` and `resource`. Event envelopes contain their payload in `.value`. A state-change event contains `.state` and `.dirty`.
+`createFeature` returns an identity-based setup descriptor with optional `registerTypes`, `registerState`, `registerServices`, and `registerSystems` hooks. All feature descriptors run each phase in order before system contexts initialize. `state({...})` creates a typed descriptor with data, actions, and optional per-world runtime context. Its handle exposes `read`, typed setters, `actions`, `changedEvent`, and `resource`. Event envelopes contain their payload in `.value`. A state-change event contains `.state` and `.dirty`.
 
 Lifecycle objects use the `init`, `update`, `destroy`, and `handle` methods. The world is synchronous and is not thread-safe for concurrent structural changes.
 

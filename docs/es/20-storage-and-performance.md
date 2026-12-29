@@ -1,6 +1,6 @@
 # Almacenamiento y rendimiento
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Este capítulo explica cómo el almacenamiento actual afecta a la memoria y a la elección del recorrido. Consúltalo al elegir componentes objeto o numéricos, trabajar con IDs dispersos o analizar una carga que quizá se beneficie de otro modo de consulta. Para mediciones, usa los resultados y la metodología del capítulo 24.
 

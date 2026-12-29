@@ -1,6 +1,6 @@
 # Tags
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 Tags are yes/no markers with no per-entity payload. Use them for classifications such as dead or selected so queries and systems can include or skip entities without storing another data record.
 

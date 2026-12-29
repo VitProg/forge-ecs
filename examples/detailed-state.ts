@@ -1,62 +1,74 @@
-import { createWorld, event, state, StateBase } from '@forge-ecs/core';
+import { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const SlotChanged = event<{ index: number }>();
 
-class StoreState extends StateBase<1, { revision: number }> {
-    private pending = new Set<number>();
-
-    constructor() {
-        super({ revision: 0 }, 1);
-    }
-
-    touch(index: number): void {
-        this.pending.add(index);
-        this.mutable().revision++;
-        this.markChanged(1);
-    }
-
-    protected override captureDetailedChanges(): DetailedChangeBatch | undefined {
-        if (this.pending.size === 0) {
+const Store = state({
+    stableId: 'example.detailed-store',
+    sections: {
+        Revision: 1,
+    } as const,
+    createData() {
+        return {
+            revision: 0,
+        };
+    },
+    createContext() {
+        return {
+            pending: new Set<number>(),
+        };
+    },
+    actions(context) {
+        return {
+            touch(index: number) {
+                context.runtime.pending.add(index);
+                context.set('revision', context.read().revision + 1, ['Revision']);
+            },
+        };
+    },
+    captureDetailedChanges(context): DetailedChangeBatch | undefined {
+        if (context.runtime.pending.size === 0) {
             return undefined;
         }
 
-        const captured = this.pending;
+        const captured = context.runtime.pending;
 
-        this.pending = new Set<number>();
+        context.runtime.pending = new Set<number>();
 
         return {
-            send: (host) => {
+            send(host) {
                 for (const index of captured) {
                     host.sendEvent(SlotChanged, { index });
                 }
             },
-            clear: () => {
+            clear() {
                 captured.clear();
             },
-            restore: () => {
+            restore() {
                 for (const index of captured) {
-                    this.pending.add(index);
+                    context.runtime.pending.add(index);
                 }
-
-                captured.clear();
             },
         };
-    }
-}
-const Store = state(StoreState, { stableId: 'example.detailed-store' });
+    },
+    onRestored(context) {
+        context.runtime.pending.clear();
+        context.runtime.pending.add(-1);
+    },
+});
+
 const ecs = createWorld();
 const store = ecs.state.register(Store);
 const changes = ecs.registerEventReceiver(SlotChanged);
 
 ecs.initialize();
-store.touch(2);
-store.touch(7);
+store.actions.touch(2);
+store.actions.touch(7);
 ecs.update(1 / 60);
 const indexes: number[] = [];
 
 changes.forEach(({ value }) => {
-    return indexes.push(value.index);
+    indexes.push(value.index);
 });
 
 if (
@@ -69,4 +81,4 @@ if (
 
 changes.dispose();
 ecs.dispose();
-console.log('detailed-state: detached collection changes and typed event dispatch');
+console.log('detailed-state: per-world runtime buffer and typed event dispatch');

@@ -1,6 +1,6 @@
 # Architecture and limits
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 The library uses unique runtime descriptors and ordinary World instances. Data types are inferred from descriptors.
 

@@ -1,6 +1,6 @@
 # Sistemas y orden de ejecución
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 Los sistemas aplican reglas de la aplicación a los datos de las entidades. Úsalos para separar el comportamiento del almacenamiento y controlar el orden, la recepción de eventos, la preparación y la limpieza. El host invoca las etapas `update`, `fixed`, `late` y `render` cuando corresponde. El mundo no inicia un bucle automático. `init` y `destroy` son callbacks de ciclo de vida, no etapas de cada frame.
 
@@ -27,28 +27,37 @@ ecs.types.component(Position);
 let disposed = false;
 let received = 0;
 const movement = createSystem({
-    init(world) {
-        /* world: World; setup después de registrar los servicios. */
+    createContext(current) {
+        return {
+            query: current.query(all(Position)),
+        };
     },
-    update(dt, world) {
-        // dt: number, world: World
-        world.query(all(Position))
-            .forEachStableComponents((p) => {
-                p.x += dt;
+    init(context, current) {
+        void context;
+        void current;
+    },
+    update(context, dt, current) {
+        context.query
+            .forEachStableComponents((position) => {
+                position.x += dt;
             });
+        void current;
     },
-    destroy(world) {
+    destroy(context, current) {
         disposed = true;
+        void context;
+        void current;
     },
 });
-const once = createCallOnceSystem((world) => {
-    world.newEntity()
+const once = createCallOnceSystem((current) => {
+    current.newEntity()
         .ensure(Position);
 });
 const onDamage = createEventSystem(damage, {
-    handle(payload, world) {
+    handle(payload, current) {
         received += payload.amount;
-    }, // payload: { amount: number }
+        void current;
+    },
 });
 
 ecs.systems.addUpdate(movement, 100);
@@ -64,19 +73,19 @@ if (
         ?.read(Position).x !== 0.5 ||
     received !== 5
 ) {
-    throw Error('Sistemas');
+    throw Error('Systems');
 }
 
 ecs.dispose();
 
 if (!disposed) {
-    throw Error('Destrucción');
+    throw Error('Destroy');
 }
 ```
 
-`createSystem` también acepta una función con parámetros `dt` y `world`. `createCallOnceSystem` acepta una función `(world) => void` o `{ init, destroy? }`. `createEventSystem(damage, handler)` acepta una función `(payload, world) => void` o `{ handle, init?, destroy? }`; el tipo de payload se obtiene del descriptor. Todos los argumentos del ciclo de vida se infieren sin anotaciones manuales. Las factories devuelven la misma referencia, sin wrapper de runtime ni registro; el sistema todavía debe pasarse a `addUpdate`, `addCallOnce` o `addEventReceiver`. El descriptor de event en la factory da el tipo, no crea una suscripción.
+`createSystem` acepta un callback sin estado `(dt, ecs) => void`, un objeto lifecycle sencillo o una definición con contexto mediante `createContext(ecs)`, `init(context, ecs)`, `update(context, dt, ecs)` y `destroy(context, ecs)`. Los campos del contexto se infieren del resultado de la factory. El contexto se crea una vez por registro durante initialize, después de todas las fases de features. Reutilizar el descriptor en otro mundo crea un contexto independiente. `createCallOnceSystem` acepta trabajo de una sola ejecución. `createEventSystem(damage, handler)` infiere el payload desde su descriptor y no crea una suscripción hasta que se registra con `addEventReceiver`.
 
-`init`/`destroy` son opcionales y `update` es obligatorio. Una factory de objeto conserva los métodos concretos declarados: `movement.init` y `movement.destroy` no tienen tipo opcional. Se rechazan al declarar el sistema la ausencia de `update`, argumentos incorrectos y nombres desconocidos como `destory`. Los campos de estado adicionales no forman parte del contrato de las factories; guarda el estado en un closure o usa una clase `implements System`. En una clase, TypeScript requiere anotar los parámetros de los métodos, ya que `implements` no los infiere desde la interfaz.
+En una definición con contexto, `update` es obligatorio y `init`/`destroy` son opcionales. Se rechazan los nombres de hook desconocidos, la ausencia de hooks obligatorios y los parámetros incompatibles. Mantén las cachés mutables en el contexto devuelto, no en un descriptor compartido. `createSystem` devuelve un descriptor opaco y el registry crea un runner privado para cada registro.
 
 También se aceptan directamente funciones y objetos normales. Como alternativa a la factory, puedes usar un objeto `satisfies System`: también tipa los parámetros según el contexto y comprueba el contrato.
 
@@ -138,7 +147,7 @@ Un `changedEvent` de state emitido por el barrier automático **al final** de `u
 
 `ecs.update(dt)` ejecuta los sistemas update y después un `state.dispatch()` si el recorrido termina correctamente. `ecs.late(dt)` aplica un barrier equivalente tras los sistemas late. `fixed` y `render` solo ejecutan su grupo. Llamar directamente a `ecs.systems.update(dt)` omite el barrier de World; por eso el host suele llamar a la fachada del mundo. ECS no determina la frecuencia de fixed/render, el reloj ni la política catch-up.
 
-El `init(world)` de todos los sistemas se ejecuta durante el bootstrap, después de registrar los types, state y services de todas las features. En `dispose`, se llama a `destroy(world)` en orden inverso para todos los sistemas cuya inicialización empezó, incluso si su `init` falló. Los errores de `destroy` se agrupan en `AggregateError`. Un error en `update` detiene el grupo actual, libera el guard de la etapa y no ejecuta el state barrier posterior.
+El contexto de cada sistema se crea durante el bootstrap, después de registrar los types, state, services y sistemas de todas las features. Luego se ejecuta `init(context, ecs)`. En `dispose`, `destroy(context, ecs)` se llama en orden inverso para cada sistema cuyo contexto se creó, incluso si su hook `init` falló. Los errores de `destroy` se agrupan en `AggregateError`. Un error en `update` detiene el grupo actual, libera el guard de la etapa y no ejecuta el state barrier posterior.
 
 Una etapa no puede invocarse a sí misma de nuevo desde su callback. Tampoco se pueden ejecutar desde callbacks otras operaciones que exijan un safe point del mundo. Comunica la intención entre etapas mediante event o state, en vez de llamar a `ecs.load`, `ecs.reset` o `ecs.dispose` desde un sistema.
 
@@ -148,7 +157,7 @@ Una etapa no puede invocarse a sí misma de nuevo desde su callback. Tampoco se 
 
 ## Elegir la forma del sistema
 
-Una función resulta cómoda para un update sin estado. La forma de objeto sirve cuando se necesita estado relacionado y liberación explícita. Guarda el estado mutable en los campos de la instancia del sistema o en un closure cerrado, y registra una instancia independiente para cada mundo. `createSystem`, `createCallOnceSystem` y `createEventSystem` comprueban el contrato al declararse y devuelven la referencia original; no añaden el sistema al mundo.
+Una función resulta cómoda para un update sin estado. Usa una definición con contexto si el sistema necesita una consulta en caché o datos runtime mutables con limpieza. El descriptor se puede reutilizar en varios mundos porque cada registro recibe su propio contexto. Todas las formas deben añadirse a una etapa o a un grupo de receptores antes de `ecs.initialize()`.
 
 En un sistema de eventos, `handle` recibe el payload directamente, sin `EventRecord`; `init` puede preparar el handler y `destroy` debe liberar los recursos de su propiedad. La factory `createEventSystem(def, system)` usa el descriptor para inferir en compilación el tipo de payload, pero la suscripción solo aparece después de `addEventReceiver`. No sustituyas un descriptor event estable por otro descriptor con el mismo tipo de payload: los canales runtime se indexan por el token del descriptor.
 

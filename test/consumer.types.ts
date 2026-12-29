@@ -12,12 +12,11 @@ import {
     component,
     createWorld,
     event,
-    FeatureBase,
+    createFeature,
     flatCodec,
     multiComponent,
     resource,
     state,
-    StateBase,
     numericComponent,
     F32,
     I32,
@@ -99,41 +98,32 @@ const hits = multiComponent(() => {
 });
 const clock = resource<{ dt: number }>();
 
-enum Dirty {
-    Health = 1,
-}
-
-class Health extends StateBase<Dirty, { health: number }> {
-    constructor() {
-        super({ health: 100 }, Dirty.Health);
-    }
-
-    setHealth(value: number): void {
-        this.setField('health', value, Dirty.Health);
-    }
-}
-
-const healthDef = state(
-    () => {
-        return new Health();
+const healthDef = state({
+    stableId: 'consumer.health',
+    createData() {
+        return { health: 100 };
     },
-    { stableId: 'consumer.health' },
-);
+    actions(context) {
+        return {
+            setHealth(value: number) {
+                context.set('health', value);
+            },
+        };
+    },
+});
 
-class Game extends FeatureBase {
-    override registerTypes(w: ReturnType<typeof createWorld>): void {
-        w.types.component(Position)
+const Game = createFeature({
+    registerTypes(ecs) {
+        ecs.types.component(Position)
             .multi(hits);
-    }
-
-    override registerState(w: ReturnType<typeof createWorld>): void {
-        w.state.register(healthDef);
-    }
-}
-
+    },
+    registerState(ecs) {
+        ecs.state.register(healthDef);
+    },
+});
 const w = createWorld();
 
-w.addFeature(new Game());
+w.addFeature(Game);
 w.initialize();
 
 const entity = w.newEntity()
@@ -142,7 +132,7 @@ const coordinate: number = entity.ref(Position).x;
 
 void coordinate;
 w.state.get(healthDef)
-    .setHealth(5);
+    .actions.setHealth(5);
 w.registerEventReceiver(damage)
     .forEach((event) => {
         const n: number = event.value.amount;
@@ -162,7 +152,7 @@ w.setResource(clock, { dt: '1' });
 w.state
     .get(healthDef)
     // @ts-expect-error A concrete state method preserves its argument type.
-    .setHealth('10');
+    .actions.setHealth('10');
 
 const NumericPosition = numericComponent({ x: F32, flags: I32 });
 

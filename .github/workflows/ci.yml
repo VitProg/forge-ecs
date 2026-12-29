@@ -35,6 +35,11 @@ jobs:
           corepack pnpm --filter @forge-ecs/spatial typecheck
           corepack pnpm --filter @forge-ecs/spatial test
           corepack pnpm --filter @forge-ecs/spatial example
+      - name: Verify IK package
+        run: |
+          corepack pnpm --filter @forge-ecs/ik typecheck
+          corepack pnpm --filter @forge-ecs/ik test
+          corepack pnpm --filter @forge-ecs/ik example
       - name: Typecheck
         run: corepack pnpm typecheck
       - name: Test

@@ -1,6 +1,6 @@
 # Arquitectura y límites
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 La biblioteca usa descriptors de runtime únicos e instancias ordinarias de World. Los tipos de datos se infieren de los descriptors.
 

@@ -1,6 +1,6 @@
 # Errores, ownership y liberación
 
-[Guía completa](index.md) · API **0.4.0**
+[Guía completa](index.md) · API **0.5.0**
 
 El modelo principal es síncrono: las excepciones llegan al host que hizo la llamada. Los guards de Query/etapa se liberan en `finally`. Los valores del juego que ya cambiaron no se revierten automáticamente.
 

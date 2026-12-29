@@ -1,6 +1,6 @@
 # Resources and dependencies
 
-[Full guide](index.md) · API **0.4.0**
+[Full guide](index.md) · API **0.5.0**
 
 A resource belongs to the world as a whole, not to an entity. Resource descriptors form a typed, world-scoped dependency registry. This is not a full IoC container.
 
