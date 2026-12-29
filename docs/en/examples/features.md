@@ -29,8 +29,8 @@ The example verifies that the shared registration passes complete and the system
 ::: details Full source
 
 ```typescript
-import { FeatureBase, component, createWorld } from '../src/index.js';
-import type { World } from '../src/index.js';
+import { FeatureBase, component, createWorld } from '@forge-ecs/core';
+import type { World } from '@forge-ecs/core';
 
 const Started = component(() => {
     return { value: false };

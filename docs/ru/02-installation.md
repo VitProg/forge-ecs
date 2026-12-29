@@ -2,35 +2,21 @@
 
 [Полное руководство](index.md) · API **0.4.0**
 
-ForgeECS — ESM-пакет `forge-ecs` с TypeScript declarations. Он работает в Node.js и в браузерных приложениях со сборщиком. Сам пакет не создаёт окно, рендерер или игровой цикл.
+ForgeECS — ESM-пакет `@forge-ecs/core` с TypeScript declarations. Он работает в Node.js и в браузерных приложениях со сборщиком. Сам пакет не создаёт окно, рендерер или игровой цикл.
 
 ## Установка в приложение
 
-После первой публикации пакета установите его из npm:
+Установите основной пакет:
 
-```powershell
-pnpm add forge-ecs
+```sh
+pnpm add @forge-ecs/core
 ```
 
-```powershell
-npm install forge-ecs
+```sh
+npm install @forge-ecs/core
 ```
 
-Если пакет ещё не опубликован или нужен локальный checkout, сначала соберите пакет и создайте архив:
-
-```powershell
-pnpm install --frozen-lockfile
-pnpm build
-pnpm pack
-```
-
-Установите созданный архив, указав его фактический путь:
-
-```powershell
-pnpm add ./forge-ecs-0.4.0.tgz
-```
-
-В приложении импортируйте пакет из `forge-ecs`. Для Node.js согласуйте `module` и `moduleResolution` с NodeNext. В браузере используйте ESM-сборщик приложения. CommonJS entry point не предоставляется.
+Импортируйте API из `@forge-ecs/core`. Для Node.js задайте `module` и `moduleResolution` как `NodeNext`. В браузере используйте ESM-сборщик приложения. CommonJS entry point не предоставляется.
 
 ## Настройки TypeScript приложения
 

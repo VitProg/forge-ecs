@@ -6,8 +6,8 @@ Una feature agrupa los types, state, services y systems de una parte de la aplic
 
 ```ts
 // doc-check: features
-import { all, component, createWorld, FeatureBase } from 'forge-ecs';
-import type { World } from 'forge-ecs';
+import { all, component, createWorld, FeatureBase } from '@forge-ecs/core';
+import type { World } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };
@@ -79,8 +79,15 @@ Si falla una fase o el `init` de un sistema, `World.initialize()` inicia `World.
 
 ```ts
 // doc-check: arch-feature-service-event-state
-import { createWorld, event, FeatureBase, resource, state, StateBase } from 'forge-ecs';
-import type { World } from 'forge-ecs';
+import {
+    createWorld,
+    event,
+    FeatureBase,
+    resource,
+    state,
+    StateBase,
+} from '@forge-ecs/core';
+import type { World } from '@forge-ecs/core';
 
 const addPoints = event<{ amount: number }>();
 const pointsService = resource<{

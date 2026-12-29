@@ -6,8 +6,8 @@ Feature объединяет типы, state, сервисы и системы �
 
 ```ts
 // doc-check: features
-import { all, component, createWorld, FeatureBase } from 'forge-ecs';
-import type { World } from 'forge-ecs';
+import { all, component, createWorld, FeatureBase } from '@forge-ecs/core';
+import type { World } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };
@@ -79,8 +79,15 @@ Feature работает внутри одного мира и не являет
 
 ```ts
 // doc-check: arch-feature-service-event-state
-import { createWorld, event, FeatureBase, resource, state, StateBase } from 'forge-ecs';
-import type { World } from 'forge-ecs';
+import {
+    createWorld,
+    event,
+    FeatureBase,
+    resource,
+    state,
+    StateBase,
+} from '@forge-ecs/core';
+import type { World } from '@forge-ecs/core';
 
 const addPoints = event<{ amount: number }>();
 const pointsService = resource<{

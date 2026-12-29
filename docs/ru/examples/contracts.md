@@ -29,7 +29,7 @@
 ::: details Полный код
 
 ```typescript
-import { all, component, createWorld, event } from '../src/index.js';
+import { all, component, createWorld, event } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

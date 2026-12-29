@@ -92,7 +92,7 @@ El snapshot del iterador se fija de forma diferida en el primer `next()`. Antes 
 
 ```ts
 // doc-check: iterators-fast
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

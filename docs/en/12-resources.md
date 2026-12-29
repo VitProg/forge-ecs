@@ -6,7 +6,7 @@ A resource belongs to the world as a whole, not to an entity. Resource descripto
 
 ```ts
 // doc-check: resources
-import { createWorld, resource } from 'forge-ecs';
+import { createWorld, resource } from '@forge-ecs/core';
 
 interface ClockData {
     elapsed: number;

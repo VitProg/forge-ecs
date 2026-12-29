@@ -5,10 +5,10 @@ Son pequeños programas TypeScript que muestran la API pública de ForgeECS. Cad
 Para ejecutar todos los ejemplos desde la raíz del repositorio:
 
 ```sh
-pnpm examples
+pnpm dlx @forge-ecs/examples
 ```
 
-El comando compila el proyecto y ejecuta automáticamente cada archivo compilado `examples/*.ts` en un proceso Node.js independiente. Se requiere Node.js 22 o posterior y las dependencias instaladas del repositorio. Los ejemplos importan el código fuente local y pueden ejecutarse antes de la primera publicación en npm.
+Ejecuta todos los ejemplos con `pnpm dlx @forge-ecs/examples`, consulta la lista con `pnpm dlx @forge-ecs/examples --list` o indica el slug de uno, por ejemplo `pnpm dlx @forge-ecs/examples queries`. Se requiere Node.js 22 o posterior.
 
 Para consultar la descripción de cada programa, las API que cubre, sus comprobaciones y el enlace al código, ve al [catálogo de ejemplos ejecutables](../docs/es/examples.md).
 

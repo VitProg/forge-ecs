@@ -1,4 +1,4 @@
-import { component, createWorld } from '../src/index.js';
+import { component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

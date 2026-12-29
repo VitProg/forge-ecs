@@ -1,4 +1,4 @@
-import { all, component, createSystem, createWorld } from '../src/index.js';
+import { all, component, createSystem, createWorld } from '@forge-ecs/core';
 
 const Counter = component(() => {
     return { value: 0 };

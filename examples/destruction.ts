@@ -1,4 +1,4 @@
-import { all, component, createWorld, multiComponent, relation } from '../src/index.js';
+import { all, component, createWorld, multiComponent, relation } from '@forge-ecs/core';
 
 let nativeHandles = 0;
 const Body = component(

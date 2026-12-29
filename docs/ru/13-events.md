@@ -6,7 +6,7 @@ Events передают получателям произошедшие дейс
 
 ```ts
 // doc-check: events
-import { createWorld, event } from 'forge-ecs';
+import { createWorld, event } from '@forge-ecs/core';
 
 const damage = event<{ amount: number }>();
 const ecs = createWorld();
@@ -67,7 +67,7 @@ forEach фиксирует верхнюю границу. Событие, отп
 
 ```ts
 // doc-check: arch-independent-event-receivers
-import { createWorld, event } from 'forge-ecs';
+import { createWorld, event } from '@forge-ecs/core';
 
 const notice = event<{ text: string }>();
 const ecs = createWorld();

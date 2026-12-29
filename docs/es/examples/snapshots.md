@@ -29,8 +29,8 @@ Comprueba la identidad tras la ida y vuelta y rechaza datos de snapshot mal form
 ::: details Código completo
 
 ```typescript
-import { all, component, createWorld, flatCodec } from '../src/index.js';
-import type { Codec, EntityGID } from '../src/index.js';
+import { all, component, createWorld, flatCodec } from '@forge-ecs/core';
+import type { Codec, EntityGID } from '@forge-ecs/core';
 
 interface FollowData {
     target: EntityGID;

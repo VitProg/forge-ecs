@@ -46,7 +46,7 @@ reset не означает «сбросить игру целиком»: зна
 
 ```ts
 // doc-check: data-world-lifetimes
-import { createWorld } from 'forge-ecs';
+import { createWorld } from '@forge-ecs/core';
 
 const ecs = createWorld();
 

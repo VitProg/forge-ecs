@@ -1,20 +1,18 @@
 # Правила ESLint для ForgeECS
 
-[← Руководство пользователя](index.md)
+[← Руководство](index.md)
 
-Статические проверки помогают находить некоторые ошибки в коде ForgeECS до запуска программы. `eslint-plugin-forge-ecs` рассчитан на ESLint 10 с flat config и проверяет синтаксис JavaScript и TypeScript. Он дополняет TypeScript и runtime-защиты ForgeECS, не заменяя их.
+Статические проверки помогают находить некоторые ошибки в коде ForgeECS до запуска программы. @forge-ecs/eslint-plugin поддерживает flat config ESLint 10 и анализирует синтаксис JavaScript и TypeScript. Он дополняет проверки TypeScript и runtime-защиту ForgeECS, но не заменяет их.
 
-## Доступность и настройка
-
-Пакет плагина пока не опубликован в npm. Установить зависимость `eslint-plugin-forge-ecs` через npm сейчас нельзя. В этом репозитории импортируйте локальный плагин в корневом `eslint.config.mjs`:
+## Установка и настройка
 
 ```sh
-pnpm add -D eslint@^10 typescript-eslint
+pnpm add -D eslint @forge-ecs/eslint-plugin typescript-eslint
 ```
 
 ```js
 import tseslint from 'typescript-eslint';
-import forgeEcs from './packages/eslint-plugin/index.mjs';
+import forgeEcs from '@forge-ecs/eslint-plugin';
 
 export default [
     {
@@ -27,9 +25,7 @@ export default [
 ];
 ```
 
-После публикации плагина установите его командой `pnpm add -D eslint eslint-plugin-forge-ecs` и замените import на `import forgeEcs from 'eslint-plugin-forge-ecs';`. Для JavaScript можно оставить стандартный parser ESLint. Для TypeScript настройте `typescript-eslint` как parser, как в примере.
-
-Сейчас `recommended` и `strict` включают одинаковые четыре правила как ошибки. Preset не отключает runtime-защиты ForgeECS.
+Для JavaScript можно оставить стандартный parser ESLint. Для TypeScript настройте typescript-eslint как parser. Presets recommended и strict включают четыре правила плагина с уровнем ошибки.
 
 ## Правила
 
@@ -38,7 +34,7 @@ export default [
 Переменные дескрипторов компонентов и tags пишутся в PascalCase, чтобы визуально отличаться в запросах и коде сущностей. Правило проверяет вызовы `component`, `numericComponent` и `tag`, импортированные из `forge-ecs`, включая импорты с alias и namespace. Проверяется имя переменной, а не строка `name` в настройках дескриптора и не поля данных компонента.
 
 ```ts
-import { component, tag } from 'forge-ecs';
+import { component, tag } from '@forge-ecs/core';
 
 const Position = component(
     () => {
@@ -60,7 +56,7 @@ const velocity = component(() => {
 Callback стабильного запроса защищает активный обход от структурных изменений. Правило находит известные структурные вызовы у параметра-сущности callback-а или распознанного world. Например, `destroy`, `delete`, `set`, `add`, `newEntity` и связанные batch/copy/link-методы. Изменять поля компонента разрешено.
 
 ```ts
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

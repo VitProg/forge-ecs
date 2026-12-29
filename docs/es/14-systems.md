@@ -14,7 +14,7 @@ import {
     createCallOnceSystem,
     createEventSystem,
     event,
-} from 'forge-ecs';
+} from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

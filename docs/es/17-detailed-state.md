@@ -12,8 +12,8 @@ Si se devuelve un batch, **sustituye** al `changedEvent` general para ese envío
 
 ```ts
 // doc-check: detailed-state
-import { createWorld, event, state, StateBase } from 'forge-ecs';
-import type { DetailedChangeBatch } from 'forge-ecs';
+import { createWorld, event, state, StateBase } from '@forge-ecs/core';
+import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const slotChanged = event<{ index: number }>();
 

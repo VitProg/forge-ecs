@@ -32,24 +32,30 @@ ForgeECS предоставляет миры, сущности, компонен
 
 Для класса состояния без аргументов используйте `state(PlayerState, { stableId: 'game.player' })`. Форма с factory остаётся доступной, если при создании нужны захваченные значения или дополнительная логика. Каждому state descriptor нужен непустой `stableId`, чтобы безопасно сопоставлять сохранённые данные между версиями.
 
+## Пакеты
+
+- `@forge-ecs/core` содержит типизированную ECS-библиотеку и декларации.
+- `@forge-ecs/eslint-plugin` предоставляет правила ESLint для ForgeECS.
+- `@forge-ecs/examples` запускает исполняемые примеры.
+
 ## Установка
 
-После первой публикации в npm пакет будет устанавливаться под именем `forge-ecs`:
+Установите основной пакет:
 
 ```sh
-pnpm add forge-ecs
+pnpm add @forge-ecs/core
 ```
 
 ```sh
-npm install forge-ecs
+npm install @forge-ecs/core
 ```
 
-Если пакет ещё не доступен в npm, клонируйте этот репозиторий и используйте локальный checkout. Подробности приведены в [руководстве по установке](docs/ru/02-installation.md).
+Настройки среды выполнения и TypeScript описаны в [руководстве по установке](docs/ru/02-installation.md).
 
 ## Быстрый старт
 
 ```ts
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

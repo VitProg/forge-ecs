@@ -29,8 +29,8 @@ Comprueba que concluyen las fases compartidas de registro y que el sistema crea 
 ::: details Código completo
 
 ```typescript
-import { FeatureBase, component, createWorld } from '../src/index.js';
-import type { World } from '../src/index.js';
+import { FeatureBase, component, createWorld } from '@forge-ecs/core';
+import type { World } from '@forge-ecs/core';
 
 const Started = component(() => {
     return { value: false };

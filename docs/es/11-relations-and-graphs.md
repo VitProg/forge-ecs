@@ -28,7 +28,7 @@ import {
     relation,
     tag,
     withTarget,
-} from 'forge-ecs';
+} from '@forge-ecs/core';
 
 const children = relation({ many: true });
 const Active = tag();

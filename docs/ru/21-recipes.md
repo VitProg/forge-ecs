@@ -10,8 +10,8 @@
 
 ```ts
 // doc-check: detect-apply
-import { all, component, createWorld, event } from 'forge-ecs';
-import type { EntityGID } from 'forge-ecs';
+import { all, component, createWorld, event } from '@forge-ecs/core';
+import type { EntityGID } from '@forge-ecs/core';
 
 const Health = component(() => {
     return { value: 0 };

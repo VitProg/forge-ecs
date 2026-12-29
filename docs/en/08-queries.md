@@ -14,7 +14,7 @@ Root Query filters are combined with logical AND. `all` requires every listed ty
 
 ```ts
 // doc-check: logical-queries
-import { all, any, and, or, not, component, createWorld, tag } from 'forge-ecs';
+import { all, any, and, or, not, component, createWorld, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };
@@ -143,7 +143,7 @@ The first pass after a change includes cache construction. Later steady-state pa
 
 ```ts
 // doc-check: where-and-terminals
-import { all, createWorld, I32, numericComponent } from 'forge-ecs';
+import { all, createWorld, I32, numericComponent } from '@forge-ecs/core';
 
 const Energy = numericComponent({ value: I32 });
 const ecs = createWorld();
@@ -211,7 +211,7 @@ An iterator holds no structural guard between `yield` points. Component referenc
 
 ```ts
 // doc-check: iterators-full
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

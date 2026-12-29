@@ -6,7 +6,7 @@ Un recurso pertenece al mundo entero, no a una entity:
 
 ```ts
 // doc-check: resources
-import { createWorld, resource } from 'forge-ecs';
+import { createWorld, resource } from '@forge-ecs/core';
 
 interface ClockData {
     elapsed: number;

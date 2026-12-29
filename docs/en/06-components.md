@@ -35,7 +35,7 @@ entity.ref(health).current = 80;
 
 ```ts
 // doc-check: data-components-basics
-import { component, createWorld } from 'forge-ecs';
+import { component, createWorld } from '@forge-ecs/core';
 
 type Position = {
     x: number;
@@ -113,7 +113,7 @@ For resource-owning components, use explicit fields such as `handle: handle | un
 
 Descriptor/value pairs preserve each component's types.
 
-A union descriptor must first be narrowed. A value for one possible type does not prove that it matches the selected runtime token. Positive and negative cases are also checked against declarations from an installed package archive.
+A union descriptor must first be narrowed. A value for one possible type does not prove that it matches the selected runtime token. Positive and negative cases are also checked against declarations from an installed package.
 
 ```ts
 // doc-check: batch-copy
@@ -125,7 +125,7 @@ import {
     multiComponent,
     numericComponent,
     tag,
-} from 'forge-ecs';
+} from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

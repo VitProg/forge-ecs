@@ -29,7 +29,7 @@ Assertions check which entities match and demonstrate that structural changes in
 ::: details Full source
 
 ```typescript
-import { all, any, component, createWorld, none, not, or, tag } from '../src/index.js';
+import { all, any, component, createWorld, none, not, or, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

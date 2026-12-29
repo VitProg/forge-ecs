@@ -9,7 +9,7 @@ Vigente para la API **0.4.0**, 2026-12-29. Las ideas de StaticECS influyeron en 
 `component`, `multiComponent`, `numericComponent`, `tag`, `event`, `resource`, `relation` y `state` crean descriptors únicos. El nombre de la variable no es una clave de búsqueda. El lookup de runtime usa el propio descriptor y `stableId` identifica un esquema persistible. Declara los descriptors una vez y reutilízalos en todos los sistemas.
 
 ```ts
-import { all, component, createWorld, none, tag } from 'forge-ecs';
+import { all, component, createWorld, none, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

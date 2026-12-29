@@ -53,7 +53,7 @@ El `runtimeId` interno facilita las tablas rápidas de la implementación. Depen
 
 ```ts
 // doc-check: core-descriptor-identity
-import { component, createWorld } from 'forge-ecs';
+import { component, createWorld } from '@forge-ecs/core';
 
 const Position = component(
     () => {

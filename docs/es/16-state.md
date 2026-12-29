@@ -6,7 +6,7 @@ state sirve para datos a nivel de feature, como el perfil del jugador, el invent
 
 ```ts
 // doc-check: state
-import { createWorld, state, StateBase } from 'forge-ecs';
+import { createWorld, state, StateBase } from '@forge-ecs/core';
 
 enum PlayerDirty {
     none = 0,

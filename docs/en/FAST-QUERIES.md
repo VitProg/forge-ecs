@@ -92,7 +92,7 @@ An iterator captures its snapshot lazily on the first `next()`. Before each yiel
 
 ```ts
 // doc-check: iterators-fast
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

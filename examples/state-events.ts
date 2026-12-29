@@ -1,5 +1,5 @@
-import { createWorld, event, FeatureBase, state, StateBase } from '../src/index.js';
-import type { World } from '../src/index.js';
+import { createWorld, event, FeatureBase, state, StateBase } from '@forge-ecs/core';
+import type { World } from '@forge-ecs/core';
 
 enum PlayerDirty {
     None = 0,

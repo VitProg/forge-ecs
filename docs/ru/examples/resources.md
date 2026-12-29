@@ -29,7 +29,7 @@
 ::: details Полный код
 
 ```typescript
-import { createWorld, resource } from '../src/index.js';
+import { createWorld, resource } from '@forge-ecs/core';
 
 let opened = 0;
 let closed = 0;

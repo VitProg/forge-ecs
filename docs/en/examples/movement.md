@@ -29,7 +29,7 @@ The example runs the host-driven update and asserts the resulting position while
 ::: details Full source
 
 ```typescript
-import { all, component, createWorld, none, tag } from '../src/index.js';
+import { all, component, createWorld, none, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

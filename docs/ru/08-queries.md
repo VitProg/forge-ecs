@@ -14,7 +14,7 @@ const moving = ecs.query(all(position, velocity), none(dead));
 
 ```ts
 // doc-check: logical-queries
-import { all, any, and, or, not, component, createWorld, tag } from 'forge-ecs';
+import { all, any, and, or, not, component, createWorld, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };
@@ -143,7 +143,7 @@ where не входит в membership cache: поля проверяются з�
 
 ```ts
 // doc-check: where-and-terminals
-import { all, createWorld, I32, numericComponent } from 'forge-ecs';
+import { all, createWorld, I32, numericComponent } from '@forge-ecs/core';
 
 const Energy = numericComponent({ value: I32 });
 const ecs = createWorld();
@@ -222,7 +222,7 @@ where с forEachColumns строит новый список подходящи�
 
 ```ts
 // doc-check: iterators-full
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

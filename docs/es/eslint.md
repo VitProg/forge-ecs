@@ -2,19 +2,17 @@
 
 [← Guía de usuario](index.md)
 
-Las comprobaciones estáticas pueden detectar algunos errores de ForgeECS antes de ejecutar el programa. `eslint-plugin-forge-ecs` está dirigido a ESLint 10 con flat config y analiza la sintaxis de JavaScript y TypeScript. Complementa a TypeScript y a las protecciones runtime de ForgeECS. No sustituye a ninguno de los dos.
+Las comprobaciones estáticas ayudan a detectar algunos errores de ForgeECS antes de ejecutar el programa. @forge-ecs/eslint-plugin admite la configuración flat de ESLint 10 y analiza la sintaxis de JavaScript y TypeScript. Complementa TypeScript y las protecciones de ForgeECS en ejecución, pero no las sustituye.
 
-## Disponibilidad y configuración
-
-El paquete del plugin todavía no está publicado en npm. La dependencia `eslint-plugin-forge-ecs` no se podrá instalar hasta su primera publicación. En este repositorio, importa el plugin local desde el `eslint.config.mjs` de la raíz:
+## Instalación y configuración
 
 ```sh
-pnpm add -D eslint@^10 typescript-eslint
+pnpm add -D eslint @forge-ecs/eslint-plugin typescript-eslint
 ```
 
 ```js
 import tseslint from 'typescript-eslint';
-import forgeEcs from './packages/eslint-plugin/index.mjs';
+import forgeEcs from '@forge-ecs/eslint-plugin';
 
 export default [
     {
@@ -27,9 +25,7 @@ export default [
 ];
 ```
 
-Cuando se publique el plugin, instálalo con `pnpm add -D eslint eslint-plugin-forge-ecs` y cambia el import por `import forgeEcs from 'eslint-plugin-forge-ecs';`. JavaScript puede usar el parser predeterminado de ESLint. Para TypeScript, configura `typescript-eslint` como parser, como en el ejemplo.
-
-Por ahora, `recommended` y `strict` activan las mismas cuatro reglas como error. El preset no desactiva las protecciones runtime de ForgeECS.
+JavaScript puede usar el parser predeterminado de ESLint. Para TypeScript, configura typescript-eslint como parser. Los presets recommended y strict activan las cuatro reglas del plugin como errores.
 
 ## Reglas
 
@@ -38,7 +34,7 @@ Por ahora, `recommended` y `strict` activan las mismas cuatro reglas como error.
 Los nombres de variables que representan descriptores de componentes y tags deben usar PascalCase para distinguirlos en consultas y código de entidades. La regla comprueba llamadas a `component`, `numericComponent` y `tag` importadas desde `forge-ecs`, también con alias o imports de namespace. Comprueba el identificador de la variable, no la cadena opcional `name` del descriptor ni los campos de los datos del componente.
 
 ```ts
-import { component, tag } from 'forge-ecs';
+import { component, tag } from '@forge-ecs/core';
 
 const Position = component(
     () => {
@@ -60,7 +56,7 @@ const velocity = component(() => {
 El callback de una consulta estable protege el recorrido activo frente a cambios estructurales. La regla informa de operaciones estructurales reconocidas sobre la entidad del callback o un world identificado. Entre ellas están `destroy`, `delete`, `set`, `add`, `newEntity` y métodos relacionados de batch, copia y relaciones. Se permite modificar campos de un componente.
 
 ```ts
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

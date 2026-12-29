@@ -29,7 +29,7 @@ Cada caso negativo tiene una comprobación explícita, así que el programa solo
 ::: details Código completo
 
 ```typescript
-import { all, component, createWorld, event } from '../src/index.js';
+import { all, component, createWorld, event } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

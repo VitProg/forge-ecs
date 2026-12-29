@@ -2,19 +2,17 @@
 
 [← User guide](index.md)
 
-Static checks can catch several mistakes in ForgeECS code before a program runs. `eslint-plugin-forge-ecs` targets ESLint 10 flat config and checks JavaScript and TypeScript syntax. It complements TypeScript and ForgeECS runtime guards. It does not replace either one.
+Static checks can catch several mistakes in ForgeECS code before a program runs. @forge-ecs/eslint-plugin targets ESLint 10 flat config and checks JavaScript and TypeScript syntax. It complements TypeScript and ForgeECS runtime guards. It does not replace either one.
 
-## Availability and setup
-
-The plugin package is not published to npm yet. The `eslint-plugin-forge-ecs` dependency command will not resolve until the first publication. In this repository, import the local plugin from the root `eslint.config.mjs`:
+## Install and configure
 
 ```sh
-pnpm add -D eslint@^10 typescript-eslint
+pnpm add -D eslint @forge-ecs/eslint-plugin typescript-eslint
 ```
 
 ```js
 import tseslint from 'typescript-eslint';
-import forgeEcs from './packages/eslint-plugin/index.mjs';
+import forgeEcs from '@forge-ecs/eslint-plugin';
 
 export default [
     {
@@ -27,18 +25,16 @@ export default [
 ];
 ```
 
-After the plugin is published, install it with `pnpm add -D eslint eslint-plugin-forge-ecs` and change the import to `import forgeEcs from 'eslint-plugin-forge-ecs';`. JavaScript can use ESLint's default parser. For TypeScript, configure `typescript-eslint` as the parser as shown above.
-
-Both `recommended` and `strict` currently enable the same four rules as errors. The preset does not turn off ForgeECS runtime guards.
+JavaScript can use ESLint's default parser. For TypeScript, configure typescript-eslint as the parser. Both recommended and strict enable the plugin's four rules as errors.
 
 ## Rules
 
 ### `forge-ecs/descriptor-name`
 
-Component and tag descriptor variables should use PascalCase so they read as types in query and entity code. The rule checks calls to `component`, `numericComponent`, and `tag` imported from `forge-ecs`, including aliased and namespace imports. It checks the variable identifier, not the descriptor's optional `name` string or component data fields.
+Component and tag descriptor variables should use PascalCase so they read as types in query and entity code. The rule checks calls to `component`, `numericComponent`, and `tag` imported from `@forge-ecs/core`, including aliased and namespace imports. It checks the variable identifier, not the descriptor's optional `name` string or component data fields.
 
 ```ts
-import { component, tag } from 'forge-ecs';
+import { component, tag } from '@forge-ecs/core';
 
 const Position = component(
     () => {
@@ -60,7 +56,7 @@ const velocity = component(() => {
 A stable query callback protects its current traversal from structural changes. The rule reports recognized structural operations on the callback's entity parameter or a recognized world, including `destroy`, `delete`, `set`, `add`, `newEntity`, and related batch/copy/link methods. Updating a component field is allowed.
 
 ```ts
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

@@ -29,7 +29,7 @@ Las comprobaciones verifican la longitud activa y los valores conservados, y con
 ::: details Código completo
 
 ```typescript
-import { createWorld, multiComponent } from '../src/index.js';
+import { createWorld, multiComponent } from '@forge-ecs/core';
 
 const Inventory = multiComponent(() => {
     return { item: '', count: 0 };

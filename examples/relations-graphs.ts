@@ -6,7 +6,7 @@ import {
     relation,
     relatedTo,
     withTarget,
-} from '../src/index.js';
+} from '@forge-ecs/core';
 
 const Name = component(() => {
     return { value: '' };

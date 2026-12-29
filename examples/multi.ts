@@ -1,4 +1,4 @@
-import { createWorld, multiComponent } from '../src/index.js';
+import { createWorld, multiComponent } from '@forge-ecs/core';
 
 const Inventory = multiComponent(() => {
     return { item: '', count: 0 };

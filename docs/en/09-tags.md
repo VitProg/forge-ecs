@@ -21,7 +21,7 @@ A tag has no user value or `ref`. Use a tag for an entity flag, a resource for a
 
 ```ts
 // doc-check: data-tags-basics
-import { all, createWorld, tag } from 'forge-ecs';
+import { all, createWorld, tag } from '@forge-ecs/core';
 
 const Visible = tag({ name: 'visible' });
 const ecs = createWorld();

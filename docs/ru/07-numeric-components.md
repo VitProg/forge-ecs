@@ -22,7 +22,7 @@ const Counters = numericComponent({ ticks: U32, score: I32 });
 
 ```ts
 // doc-check: numeric-objects
-import { all, createWorld, F32, numericComponent } from 'forge-ecs';
+import { all, createWorld, F32, numericComponent } from '@forge-ecs/core';
 
 const Position = numericComponent({ x: F32, y: F32 });
 const Velocity = numericComponent({ x: F32, y: F32 });
@@ -62,7 +62,7 @@ Numeric onDelete получает отдельный plain snapshot удаляе
 
 ```ts
 // doc-check: numeric-columns
-import { all, createWorld, F32, numericComponent } from 'forge-ecs';
+import { all, createWorld, F32, numericComponent } from '@forge-ecs/core';
 
 const Position = numericComponent({ x: F32, y: F32 });
 const Velocity = numericComponent({ x: F32, y: F32 });
@@ -104,7 +104,7 @@ ecs.dispose();
 Для отдельно объявленного handler можно сохранить generic scope:
 
 ```ts
-import type { QueryEntityIds, QueryNumericColumns } from 'forge-ecs';
+import type { QueryEntityIds, QueryNumericColumns } from '@forge-ecs/core';
 
 function move<Scope>(
     ids: QueryEntityIds<Scope>,

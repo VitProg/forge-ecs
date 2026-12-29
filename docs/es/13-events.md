@@ -6,7 +6,7 @@ Los eventos comunican sucesos a sus consumidores, como daño, una acción termin
 
 ```ts
 // doc-check: events
-import { createWorld, event } from 'forge-ecs';
+import { createWorld, event } from '@forge-ecs/core';
 
 const damage = event<{ amount: number }>();
 const ecs = createWorld();
@@ -67,7 +67,7 @@ Al leer, el receiver captura la revision vigente y el final de la cola. Los regi
 
 ```ts
 // doc-check: arch-independent-event-receivers
-import { createWorld, event } from 'forge-ecs';
+import { createWorld, event } from '@forge-ecs/core';
 
 const notice = event<{ text: string }>();
 const ecs = createWorld();

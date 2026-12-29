@@ -1,5 +1,5 @@
 {
-    "name": "forge-ecs",
+    "name": "@forge-ecs/core",
     "version": "0.4.0",
     "type": "module",
     "private": false,
@@ -24,7 +24,6 @@
     "files": [
         "dist/src",
         "src",
-        "examples",
         "README.md",
         "README.ru.md",
         "CONTRIBUTING.md",
@@ -45,11 +44,11 @@
         "build": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json",
         "test": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node scripts/test.mjs",
         "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p tsconfig.types.json --noEmit && node node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
-        "examples": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node scripts/run-examples.mjs",
+        "examples": "corepack pnpm --filter . build && corepack pnpm --filter @forge-ecs/examples build && corepack pnpm --filter @forge-ecs/examples run:all",
         "site:dev": "vitepress dev site",
         "site:build": "vitepress build site",
         "site:preview": "vitepress preview site",
-        "pack:consumer": "node scripts/check-pack-consumer.mjs",
+        "pack:consumer": "corepack pnpm --filter . build && corepack pnpm --filter @forge-ecs/examples build && node scripts/check-pack-consumer.mjs",
         "bench": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node bench/node.mjs",
         "bench:allocations": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node bench/allocations.mjs",
         "bench:doraku": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node --expose-gc bench/doraku/node.mjs",
@@ -62,7 +61,7 @@
         "docs:links": "node scripts/docs/check-links.mjs",
         "docs:report": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node scripts/docs/generate-test-report.mjs --run-tests",
         "bench:refresh": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node bench/optimization/refresh.mjs",
-        "plugin:test": "pnpm --filter eslint-plugin-forge-ecs test"
+        "plugin:test": "corepack pnpm --filter @forge-ecs/eslint-plugin test"
     },
     "devDependencies": {
         "@eslint/markdown": "9.1.0",

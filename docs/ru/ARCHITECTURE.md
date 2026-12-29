@@ -12,7 +12,7 @@ Runtime lookup использует сам descriptor, а `stableId` задаё�
 схемы. Объявляйте descriptors один раз и переиспользуйте во всех системах.
 
 ```ts
-import { all, component, createWorld, none, tag } from 'forge-ecs';
+import { all, component, createWorld, none, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

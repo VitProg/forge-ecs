@@ -24,7 +24,7 @@ La factory, `clone` y `codec` no deben adquirir ownership nativo por adelantado.
 
 ```ts
 // doc-check: core-cleanup-errors
-import { createWorld, resource } from 'forge-ecs';
+import { createWorld, resource } from '@forge-ecs/core';
 
 const closed: string[] = [];
 const first = resource<{ label: string }>({

@@ -6,7 +6,7 @@ State is intended for feature-level data such as a player profile, inventory, pr
 
 ```ts
 // doc-check: state
-import { createWorld, state, StateBase } from 'forge-ecs';
+import { createWorld, state, StateBase } from '@forge-ecs/core';
 
 enum PlayerDirty {
     none = 0,

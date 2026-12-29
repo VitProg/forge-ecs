@@ -1,11 +1,11 @@
-# eslint-plugin-forge-ecs
+# @forge-ecs/eslint-plugin
 
 ESLint rules for projects that use [ForgeECS](https://github.com/VitProg/forge-ecs). The plugin targets ESLint 10 flat config and supports JavaScript and TypeScript syntax through ESLint's parser interface.
 
 ## Install
 
 ```sh
-pnpm add -D eslint eslint-plugin-forge-ecs
+pnpm add -D eslint @forge-ecs/eslint-plugin
 ```
 
 For TypeScript, configure `typescript-eslint` as the parser in your flat config. The plugin does not replace your parser or type checker.
@@ -13,7 +13,7 @@ For TypeScript, configure `typescript-eslint` as the parser in your flat config.
 ## Flat config
 
 ```js
-import forgeEcs from 'eslint-plugin-forge-ecs';
+import forgeEcs from '@forge-ecs/eslint-plugin';
 
 export default [forgeEcs.configs.recommended];
 ```
@@ -21,7 +21,7 @@ export default [forgeEcs.configs.recommended];
 To configure individual rules:
 
 ```js
-import forgeEcs from 'eslint-plugin-forge-ecs';
+import forgeEcs from '@forge-ecs/eslint-plugin';
 
 export default [
     {
@@ -38,7 +38,7 @@ export default [
 
 ## Rules
 
-- `descriptor-name` requires PascalCase `name` strings for `component`, `numericComponent`, and `tag` imported from `forge-ecs`. Aliased named imports and namespace imports are supported.
+- `descriptor-name` requires PascalCase `name` strings for `component`, `numericComponent`, and `tag` imported from `@forge-ecs/core`. Aliased named imports and namespace imports are supported.
 - `no-structural-mutation-in-stable-query` reports recognized structural calls on the callback's entity parameter or a directly recognized world inside `forEachStable*` callbacks. Mutating component fields remains allowed.
 - `no-world-reset-in-query` reports `reset`, `load`, or `dispose` on a recognized ForgeECS world inside a recognized query callback.
 - `no-async-query-callback` reports async callbacks passed to recognized synchronous query iteration methods.

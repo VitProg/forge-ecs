@@ -6,7 +6,7 @@
 
 ```ts
 // doc-check: multi-and-links
-import { all, createWorld, multiComponent, relation } from 'forge-ecs';
+import { all, createWorld, multiComponent, relation } from '@forge-ecs/core';
 
 const hit = multiComponent(() => {
     return { amount: 0 };

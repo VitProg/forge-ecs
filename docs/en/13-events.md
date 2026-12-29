@@ -6,7 +6,7 @@ Events carry occurrences from one part of an application to its consumers, such 
 
 ```ts
 // doc-check: events
-import { createWorld, event } from 'forge-ecs';
+import { createWorld, event } from '@forge-ecs/core';
 
 const damage = event<{ amount: number }>();
 const ecs = createWorld();
@@ -67,7 +67,7 @@ When reading, a receiver captures the current revision and end of the queue. New
 
 ```ts
 // doc-check: arch-independent-event-receivers
-import { createWorld, event } from 'forge-ecs';
+import { createWorld, event } from '@forge-ecs/core';
 
 const notice = event<{ text: string }>();
 const ecs = createWorld();

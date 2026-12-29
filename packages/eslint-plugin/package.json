@@ -1,5 +1,5 @@
 {
-    "name": "eslint-plugin-forge-ecs",
+    "name": "@forge-ecs/eslint-plugin",
     "version": "0.1.0",
     "description": "ESLint rules for safe ForgeECS query and descriptor usage",
     "type": "module",

@@ -35,7 +35,7 @@ entity.ref(health).current = 80;
 
 ```ts
 // doc-check: data-components-basics
-import { component, createWorld } from 'forge-ecs';
+import { component, createWorld } from '@forge-ecs/core';
 
 type Position = {
     x: number;
@@ -125,7 +125,7 @@ import {
     multiComponent,
     numericComponent,
     tag,
-} from 'forge-ecs';
+} from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

@@ -29,7 +29,7 @@ Los totales esperados confirman que cada receptor mantiene su propio cursor y qu
 ::: details Código completo
 
 ```typescript
-import { createWorld, event } from '../src/index.js';
+import { createWorld, event } from '@forge-ecs/core';
 
 const Damage = event<{ amount: number }>();
 const ecs = createWorld();

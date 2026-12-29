@@ -29,7 +29,7 @@ The checks verify active length and retained values, and confirm that invalid in
 ::: details Full source
 
 ```typescript
-import { createWorld, multiComponent } from '../src/index.js';
+import { createWorld, multiComponent } from '@forge-ecs/core';
 
 const Inventory = multiComponent(() => {
     return { item: '', count: 0 };

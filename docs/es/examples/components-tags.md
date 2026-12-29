@@ -29,7 +29,7 @@ Verifica la mutación mediante una referencia, la presencia de un tag sin payloa
 ::: details Código completo
 
 ```typescript
-import { all, component, createWorld, F32, numericComponent, tag } from '../src/index.js';
+import { all, component, createWorld, F32, numericComponent, tag } from '@forge-ecs/core';
 
 const Profile = component(() => {
     return { label: 'new', score: 0 };

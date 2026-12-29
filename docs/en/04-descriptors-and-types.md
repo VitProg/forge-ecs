@@ -53,7 +53,7 @@ The internal `runtimeId` helps the implementation build fast tables. It depends 
 
 ```ts
 // doc-check: core-descriptor-identity
-import { component, createWorld } from 'forge-ecs';
+import { component, createWorld } from '@forge-ecs/core';
 
 const Position = component(
     () => {

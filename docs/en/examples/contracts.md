@@ -29,7 +29,7 @@ Each negative case is wrapped in an explicit assertion so the program succeeds o
 ::: details Full source
 
 ```typescript
-import { all, component, createWorld, event } from '../src/index.js';
+import { all, component, createWorld, event } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

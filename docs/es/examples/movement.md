@@ -29,7 +29,7 @@ Ejecuta la actualización del host y comprueba la posición resultante, mientras
 ::: details Código completo
 
 ```typescript
-import { all, component, createWorld, none, tag } from '../src/index.js';
+import { all, component, createWorld, none, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

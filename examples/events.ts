@@ -1,4 +1,4 @@
-import { createWorld, event } from '../src/index.js';
+import { createWorld, event } from '@forge-ecs/core';
 
 const Damage = event<{ amount: number }>();
 const ecs = createWorld();

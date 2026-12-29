@@ -29,8 +29,8 @@
 ::: details Полный код
 
 ```typescript
-import { createWorld, event, state, StateBase } from '../src/index.js';
-import type { DetailedChangeBatch } from '../src/index.js';
+import { createWorld, event, state, StateBase } from '@forge-ecs/core';
+import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const SlotChanged = event<{ index: number }>();
 

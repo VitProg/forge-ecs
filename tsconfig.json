@@ -7,5 +7,5 @@
     "sourceMap": true, "outDir": "dist", "rootDir": ".",
     "verbatimModuleSyntax": true, "skipLibCheck": false
   },
-  "include": ["src/**/*.ts", "examples/**/*.ts", "bench/doraku/**/*.ts", "bench/optimization/**/*.ts"]
+  "include": ["src/**/*.ts", "bench/doraku/**/*.ts", "bench/optimization/**/*.ts"]
 }

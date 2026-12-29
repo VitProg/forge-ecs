@@ -6,7 +6,7 @@ state предназначен для данных уровня feature: про�
 
 ```ts
 // doc-check: state
-import { createWorld, state, StateBase } from 'forge-ecs';
+import { createWorld, state, StateBase } from '@forge-ecs/core';
 
 enum PlayerDirty {
     none = 0,

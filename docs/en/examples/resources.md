@@ -29,7 +29,7 @@ Counters assert that ForgeECS invokes cleanup for values it owns while a borrowe
 ::: details Full source
 
 ```typescript
-import { createWorld, resource } from '../src/index.js';
+import { createWorld, resource } from '@forge-ecs/core';
 
 let opened = 0;
 let closed = 0;

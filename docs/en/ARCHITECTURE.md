@@ -9,7 +9,7 @@ Current for API **0.4.0**, 2026-12-29. Ideas from StaticECS influenced the archi
 `component`, `multiComponent`, `numericComponent`, `tag`, `event`, `resource`, `relation`, and `state` create unique descriptors. A variable name is not a lookup key. Runtime lookup uses the descriptor itself, while `stableId` identifies a persisted schema. Declare descriptors once and reuse them across systems.
 
 ```ts
-import { all, component, createWorld, none, tag } from 'forge-ecs';
+import { all, component, createWorld, none, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

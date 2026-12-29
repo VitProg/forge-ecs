@@ -29,7 +29,7 @@
 ::: details Полный код
 
 ```typescript
-import { all, createWorld, F32, I32, numericComponent } from '../src/index.js';
+import { all, createWorld, F32, I32, numericComponent } from '@forge-ecs/core';
 
 const Position = numericComponent({ x: F32, y: F32 });
 const Stats = numericComponent({ score: I32 });

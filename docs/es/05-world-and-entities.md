@@ -46,7 +46,7 @@ Destruir una entidad obsoleta de su propio mundo no eliminará otra entidad nuev
 
 ```ts
 // doc-check: data-world-lifetimes
-import { createWorld } from 'forge-ecs';
+import { createWorld } from '@forge-ecs/core';
 
 const ecs = createWorld();
 

@@ -21,7 +21,7 @@ tag не имеет пользовательского value или ref. Исп�
 
 ```ts
 // doc-check: data-tags-basics
-import { all, createWorld, tag } from 'forge-ecs';
+import { all, createWorld, tag } from '@forge-ecs/core';
 
 const Visible = tag({ name: 'visible' });
 const ecs = createWorld();

@@ -77,7 +77,7 @@ function descriptorRule() {
             return {
                 // eslint-disable-next-line @typescript-eslint/naming-convention
                 ImportDeclaration: (node) => {
-                    if (node.source.value !== 'forge-ecs') {
+                    if (node.source.value !== '@forge-ecs/core') {
                         return;
                     }
 
@@ -143,7 +143,7 @@ function ecsBindings(program) {
     for (const statement of program.body) {
         if (
             statement.type !== 'ImportDeclaration' ||
-            statement.source.value !== 'forge-ecs'
+            statement.source.value !== '@forge-ecs/core'
         ) {
             continue;
         }
@@ -521,7 +521,7 @@ function resetRule() {
 }
 
 const plugin = {
-    meta: { name: 'eslint-plugin-forge-ecs', version: '0.1.0' },
+    meta: { name: '@forge-ecs/eslint-plugin', version: '0.1.0' },
     rules: {
         'descriptor-name': descriptorRule(),
         'no-structural-mutation-in-stable-query': queryRule(),

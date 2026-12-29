@@ -24,7 +24,7 @@ The exported NumericSlots is a standalone numeric store without World. Most appl
 
 ```ts
 // doc-check: numeric-slots
-import { I32, NumericSlots } from 'forge-ecs';
+import { I32, NumericSlots } from '@forge-ecs/core';
 
 const slots = new NumericSlots({ value: I32 }, 64);
 

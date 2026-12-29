@@ -29,7 +29,7 @@ Las comprobaciones comparan los datos copiados y clonados y verifican que las en
 ::: details Código completo
 
 ```typescript
-import { all, component, createWorld, tag } from '../src/index.js';
+import { all, component, createWorld, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

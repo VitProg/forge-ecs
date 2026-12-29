@@ -1,0 +1,43 @@
+{
+    "name": "@forge-ecs/examples",
+    "version": "0.1.0",
+    "private": false,
+    "type": "module",
+    "author": "VitProg",
+    "license": "MIT",
+    "description": "Runnable ForgeECS TypeScript examples",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VitProg/forge-ecs.git",
+        "directory": "examples"
+    },
+    "homepage": "https://github.com/VitProg/forge-ecs/tree/main/examples",
+    "files": [
+        "dist",
+        "bin",
+        "*.ts",
+        "README.md",
+        "README.ru.md",
+        "README.es.md",
+        "LICENSE"
+    ],
+    "bin": {
+        "forge-ecs-examples": "./bin/forge-ecs-examples.mjs"
+    },
+    "scripts": {
+        "build": "node ../node_modules/@typescript/native/bin/tsc -p tsconfig.json",
+        "prepack": "pnpm build",
+        "run:all": "node bin/forge-ecs-examples.mjs",
+        "list": "node bin/forge-ecs-examples.mjs --list"
+    },
+    "dependencies": {
+        "@forge-ecs/core": "workspace:^"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}

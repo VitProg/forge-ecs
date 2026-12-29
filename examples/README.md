@@ -1,14 +1,14 @@
 # Runnable examples
 
-These small TypeScript programs exercise the public ForgeECS package API. Each file is an independent Node.js program with runtime assertions for its main result and selected safety contracts.
+These small TypeScript programs exercise the public ForgeECS API. Each file is an independent Node.js program with runtime assertions for its main result and selected safety contracts.
 
 Run every example from the repository root with:
 
 ```sh
-pnpm examples
+pnpm dlx @forge-ecs/examples
 ```
 
-The command compiles the project and automatically runs every compiled `examples/*.ts` file in a separate Node.js process. It requires Node.js 22 or newer and the repository's installed pnpm dependencies. The examples import the local source tree so they can be used before the first npm release.
+List programs with `pnpm dlx @forge-ecs/examples --list`, or run one by slug, for example `pnpm dlx @forge-ecs/examples queries`. Node.js 22 or newer is required.
 
 For descriptions of every program, its API coverage, runtime assertions, and source link, see the [runnable examples catalog](../docs/en/examples.md).
 

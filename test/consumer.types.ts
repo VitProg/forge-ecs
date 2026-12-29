@@ -21,9 +21,9 @@ import {
     numericComponent,
     F32,
     I32,
-} from 'forge-ecs';
-import { createSystem, createCallOnceSystem, createEventSystem } from 'forge-ecs';
-import type { World, Entity } from 'forge-ecs';
+} from '@forge-ecs/core';
+import { createSystem, createCallOnceSystem, createEventSystem } from '@forge-ecs/core';
+import type { World, Entity } from '@forge-ecs/core';
 
 const Position = component(
     () => {

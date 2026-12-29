@@ -6,7 +6,7 @@
 
 ```ts
 // doc-check: resources
-import { createWorld, resource } from 'forge-ecs';
+import { createWorld, resource } from '@forge-ecs/core';
 
 interface ClockData {
     elapsed: number;

@@ -32,7 +32,7 @@ A `health` field does not determine the mechanism by itself. Health for thousand
 
 ```ts
 // doc-check: core-concepts
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Health = component(() => {
     return { value: 100 };

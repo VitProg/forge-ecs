@@ -71,7 +71,7 @@ await writeFile(
                 noImplicitOverride: true,
                 verbatimModuleSyntax: true,
                 skipLibCheck: false,
-                paths: { 'forge-ecs': [join(root, 'src/index.ts')] },
+                paths: { '@forge-ecs/core': [join(root, 'src/index.ts')] },
                 rootDir: root,
                 outDir: join(directory, 'out'),
             },

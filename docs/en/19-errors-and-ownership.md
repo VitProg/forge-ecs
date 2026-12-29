@@ -24,7 +24,7 @@ Factories, clone callbacks, and codecs must not acquire native ownership in adva
 
 ```ts
 // doc-check: core-cleanup-errors
-import { createWorld, resource } from 'forge-ecs';
+import { createWorld, resource } from '@forge-ecs/core';
 
 const closed: string[] = [];
 const first = resource<{ label: string }>({

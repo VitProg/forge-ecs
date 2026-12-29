@@ -21,7 +21,7 @@ Un tag no tiene un value ni un `ref` de usuario. Usa un tag para marcar una enti
 
 ```ts
 // doc-check: data-tags-basics
-import { all, createWorld, tag } from 'forge-ecs';
+import { all, createWorld, tag } from '@forge-ecs/core';
 
 const Visible = tag({ name: 'visible' });
 const ecs = createWorld();

@@ -2,35 +2,21 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
-ForgeECS es un paquete ESM llamado `forge-ecs` con declaraciones de TypeScript. Funciona en Node.js y en aplicaciones de navegador que usan un bundler. El paquete no crea una ventana, un renderer ni un ciclo de juego.
+ForgeECS es el paquete ESM `@forge-ecs/core` con declaraciones de TypeScript. Funciona en Node.js y en aplicaciones de navegador que usan un bundler. El paquete no crea una ventana, un renderer ni un ciclo de juego.
 
 ## Instalar en una aplicación
 
-Después de la primera publicación del paquete, instálalo desde npm:
+Instala el paquete principal:
 
-```powershell
-pnpm add forge-ecs
+```sh
+pnpm add @forge-ecs/core
 ```
 
-```powershell
-npm install forge-ecs
+```sh
+npm install @forge-ecs/core
 ```
 
-Si el paquete aún no está publicado o necesitas un checkout local, compila el paquete y crea un archivo tarball:
-
-```powershell
-pnpm install --frozen-lockfile
-pnpm build
-pnpm pack
-```
-
-Instala el archivo generado e indica su ruta real:
-
-```powershell
-pnpm add ./forge-ecs-0.4.0.tgz
-```
-
-En la aplicación, importa desde `forge-ecs`. Para Node.js, configura `module` y `moduleResolution` de acuerdo con NodeNext. En el navegador, utiliza un bundler ESM. No se ofrece un entry point CommonJS.
+Importa la API desde `@forge-ecs/core`. En Node.js, configura `module` y `moduleResolution` como `NodeNext`. En el navegador, usa el empaquetador ESM de la aplicación. No hay una entrada CommonJS.
 
 ## Configuración de TypeScript en la aplicación
 

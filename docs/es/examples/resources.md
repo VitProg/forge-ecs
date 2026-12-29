@@ -29,7 +29,7 @@ Los contadores confirman que ForgeECS limpia los valores de su propiedad, mientr
 ::: details Código completo
 
 ```typescript
-import { createWorld, resource } from '../src/index.js';
+import { createWorld, resource } from '@forge-ecs/core';
 
 let opened = 0;
 let closed = 0;

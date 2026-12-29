@@ -46,7 +46,7 @@ Reset does not mean “reset the entire game.” State values and owned resource
 
 ```ts
 // doc-check: data-world-lifetimes
-import { createWorld } from 'forge-ecs';
+import { createWorld } from '@forge-ecs/core';
 
 const ecs = createWorld();
 

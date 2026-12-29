@@ -29,7 +29,7 @@ Assertions compare copied and cloned data and confirm the resulting entities mat
 ::: details Full source
 
 ```typescript
-import { all, component, createWorld, tag } from '../src/index.js';
+import { all, component, createWorld, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

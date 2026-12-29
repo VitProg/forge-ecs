@@ -29,7 +29,7 @@ Assertions confirm that a saved GID resolves to its live entity, a replacement c
 ::: details Full source
 
 ```typescript
-import { component, createWorld } from '../src/index.js';
+import { component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

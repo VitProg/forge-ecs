@@ -99,7 +99,7 @@ yield отсутствует. `reset` и `load` инвалидируют нач�
 
 ```ts
 // doc-check: iterators-fast
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0 };

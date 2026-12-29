@@ -6,7 +6,7 @@
 
 ```ts
 // doc-check: quick-start
-import { all, component, createWorld, none, tag } from 'forge-ecs';
+import { all, component, createWorld, none, tag } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

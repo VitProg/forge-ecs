@@ -32,24 +32,30 @@ ForgeECS provides worlds, entities, components, queries, systems, features, even
 
 Use `state(PlayerState, { stableId: 'game.player' })` for a no-argument state class. The factory form remains available when creation needs captured values or extra logic. Every state descriptor requires a non-empty `stableId` so saved state can be matched safely across versions.
 
+## Packages
+
+- `@forge-ecs/core` provides the typed ECS runtime and declarations.
+- `@forge-ecs/eslint-plugin` provides ESLint rules for ForgeECS code.
+- `@forge-ecs/examples` runs the executable example programs.
+
 ## Install
 
-The package is intended to be installed as `forge-ecs` after its first npm publication:
+Install the core package:
 
 ```sh
-pnpm add forge-ecs
+pnpm add @forge-ecs/core
 ```
 
 ```sh
-npm install forge-ecs
+npm install @forge-ecs/core
 ```
 
-If the package is not yet available from npm, clone this repository and use the local checkout. See the [installation guide](docs/en/02-installation.md).
+See the [installation guide](docs/en/02-installation.md) for runtime and TypeScript setup.
 
 ## Quick start
 
 ```ts
-import { all, component, createWorld } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
 
 const Position = component(() => {
     return { x: 0, y: 0 };

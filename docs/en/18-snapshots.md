@@ -6,7 +6,14 @@ Use snapshots when an application needs to persist and later restore world data 
 
 ```ts
 // doc-check: snapshot
-import { all, component, createWorld, flatCodec, numericComponent, I32 } from 'forge-ecs';
+import {
+    all,
+    component,
+    createWorld,
+    flatCodec,
+    numericComponent,
+    I32,
+} from '@forge-ecs/core';
 
 const Position = component(
     () => {
@@ -82,8 +89,8 @@ Without an explicit codec, a regular component can remember the flat shape of a 
 
 ```ts
 // doc-check: custom-codec
-import { all, component, createWorld } from 'forge-ecs';
-import type { Codec, EntityGID } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
+import type { Codec, EntityGID } from '@forge-ecs/core';
 
 interface FollowData {
     target: EntityGID;
@@ -157,8 +164,8 @@ A snapshot includes only explicitly persisted logical values. Event queues and r
 
 ```ts
 // doc-check: arch-snapshot-codec-validation
-import { all, component, createWorld } from 'forge-ecs';
-import type { Codec } from 'forge-ecs';
+import { all, component, createWorld } from '@forge-ecs/core';
+import type { Codec } from '@forge-ecs/core';
 
 interface Settings {
     volume: number;

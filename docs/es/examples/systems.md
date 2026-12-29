@@ -29,7 +29,7 @@ Las comprobaciones registran el orden de callbacks y la cantidad de actualizacio
 ::: details Código completo
 
 ```typescript
-import { all, component, createSystem, createWorld } from '../src/index.js';
+import { all, component, createSystem, createWorld } from '@forge-ecs/core';
 
 const Counter = component(() => {
     return { value: 0 };

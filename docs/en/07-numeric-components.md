@@ -22,7 +22,7 @@ At the TypeScript level, record properties have type `number`. Field names and c
 
 ```ts
 // doc-check: numeric-objects
-import { all, createWorld, F32, numericComponent } from 'forge-ecs';
+import { all, createWorld, F32, numericComponent } from '@forge-ecs/core';
 
 const Position = numericComponent({ x: F32, y: F32 });
 const Velocity = numericComponent({ x: F32, y: F32 });
@@ -62,7 +62,7 @@ Numeric `onDelete` receives a separate plain snapshot of the removed numbers bec
 
 ```ts
 // doc-check: numeric-columns
-import { all, createWorld, F32, numericComponent } from 'forge-ecs';
+import { all, createWorld, F32, numericComponent } from '@forge-ecs/core';
 
 const Position = numericComponent({ x: F32, y: F32 });
 const Velocity = numericComponent({ x: F32, y: F32 });
@@ -104,7 +104,7 @@ Preserve the inferred type with `const x = p.x`. Explicitly widening it to `Floa
 A separately declared handler can keep a generic scope:
 
 ```ts
-import type { QueryEntityIds, QueryNumericColumns } from 'forge-ecs';
+import type { QueryEntityIds, QueryNumericColumns } from '@forge-ecs/core';
 
 function move<Scope>(
     ids: QueryEntityIds<Scope>,

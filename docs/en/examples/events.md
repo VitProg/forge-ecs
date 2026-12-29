@@ -29,7 +29,7 @@ The expected totals confirm that receivers keep independent cursors and that a l
 ::: details Full source
 
 ```typescript
-import { createWorld, event } from '../src/index.js';
+import { createWorld, event } from '@forge-ecs/core';
 
 const Damage = event<{ amount: number }>();
 const ecs = createWorld();
