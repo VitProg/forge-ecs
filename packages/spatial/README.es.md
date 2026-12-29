@@ -11,14 +11,12 @@ pnpm add @forge-ecs/core @forge-ecs/spatial
 ## Inicio rápido
 
 ```ts
-import { component, createWorld, tag } from '@forge-ecs/core';
+import { F32, createWorld, numericComponent, tag } from '@forge-ecs/core';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 
-const Position = component(() => {
-    return {
-        x: 0,
-        y: 0,
-    };
+const Position = numericComponent({
+    x: F32,
+    y: F32,
 });
 const Hostile = tag({ name: 'Hostile' });
 
@@ -31,10 +29,7 @@ ecs.types
 const spatial = createSpatialIndex(ecs, {
     position: Position,
     readPosition(position) {
-        return {
-            x: position.x,
-            y: position.y,
-        };
+        return position;
     },
     cellSize: 8,
 });
@@ -64,6 +59,12 @@ ecs.dispose();
 ```
 
 `createSpatialIndex` recibe el `ComponentDef` de posición y un reader tipado. Llama a `update(entity)` después de mover una entidad y a `remove(entity)` cuando se elimina o deja el índice. El paquete no observa los cambios de campos del componente.
+
+## Componentes numéricos
+
+`numericComponent({ x: F32, y: F32 })` funciona con la misma API del índice, como muestra el ejemplo anterior. `Entity.read()` devuelve una vista numérica de solo lectura vinculada a las columnas tipadas. El índice lee las dos coordenadas y las guarda en su propia entrada durante `update`, por lo que el reader puede devolver `position` directamente. El índice actualiza una entidad por llamada y no usa `forEachColumns` para actualizaciones bulk. Después de cambiar `entity.ref(Position)`, llama a `spatial.update(entity)`. `F32` usa precisión `Float32Array` y `F64` usa precisión `Float64Array`. Los componentes normales creados con `component()` también son compatibles.
+
+Ejemplo ejecutable: [spatial-search.ts](examples/spatial-search.ts).
 
 ## Comportamiento de las consultas
 

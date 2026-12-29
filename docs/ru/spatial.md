@@ -13,14 +13,12 @@ pnpm add @forge-ecs/core @forge-ecs/spatial
 Зарегистрируйте компонент и tags до `ecs.initialize()`. Пакет не регистрирует их за мир.
 
 ```ts
-import { component, createWorld, tag } from '@forge-ecs/core';
+import { F32, createWorld, numericComponent, tag } from '@forge-ecs/core';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 
-const Position = component(() => {
-    return {
-        x: 0,
-        y: 0,
-    };
+const Position = numericComponent({
+    x: F32,
+    y: F32,
 });
 const Hostile = tag({ name: 'Hostile' });
 const Pickup = tag({ name: 'Pickup' });
@@ -35,10 +33,7 @@ ecs.types
 const spatial = createSpatialIndex(ecs, {
     position: Position,
     readPosition(position) {
-        return {
-            x: position.x,
-            y: position.y,
-        };
+        return position;
     },
     cellSize: 8,
 });
@@ -59,6 +54,12 @@ spatial.update(crate);
 ```
 
 `readPosition` получает `Readonly<T>` и возвращает `{ x, y }`. Он вызывается один раз при `update`. Если reader выбрасывает ошибку или возвращает невалидные координаты, предыдущая корректная запись остаётся в индексе. Reader должен быть синхронным и не вызывать методы того же индекса.
+
+## Числовые компоненты
+
+`numericComponent({ x: F32, y: F32 })` работает с тем же API индекса, как показано в примере выше. `Entity.read()` возвращает живое read-only представление числовой записи, связанное с typed columns. Индекс читает две координаты и сохраняет их в собственной записи при `update`, поэтому reader может сразу вернуть `position`. Индекс обновляет одну сущность за вызов и не использует `forEachColumns` для bulk update. После изменения `entity.ref(Position)` вызовите `spatial.update(entity)`. `F32` хранится с точностью `Float32Array`, `F64` — `Float64Array`. Обычный компонент, созданный через `component()`, тоже поддерживается.
+
+Запускаемый пример: [spatial-search.ts](https://github.com/VitProg/forge-ecs/blob/main/packages/spatial/examples/spatial-search.ts).
 
 ## Поиск центров точек
 

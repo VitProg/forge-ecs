@@ -11,14 +11,12 @@ pnpm add @forge-ecs/core @forge-ecs/spatial
 ## Quick start
 
 ```ts
-import { component, createWorld, tag } from '@forge-ecs/core';
+import { F32, createWorld, numericComponent, tag } from '@forge-ecs/core';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 
-const Position = component(() => {
-    return {
-        x: 0,
-        y: 0,
-    };
+const Position = numericComponent({
+    x: F32,
+    y: F32,
 });
 const Hostile = tag({ name: 'Hostile' });
 
@@ -31,10 +29,7 @@ ecs.types
 const spatial = createSpatialIndex(ecs, {
     position: Position,
     readPosition(position) {
-        return {
-            x: position.x,
-            y: position.y,
-        };
+        return position;
     },
     cellSize: 8,
 });
@@ -67,6 +62,12 @@ ecs.dispose();
 ```
 
 `createSpatialIndex` reads positions through the supplied `ComponentDef` and reader. Call `update(entity)` after the entity moves. Call `remove(entity)` when it is destroyed or should leave the index. The package does not observe direct component field changes.
+
+## Numeric components
+
+`numericComponent({ x: F32, y: F32 })` works with the same index API, as shown in the quick start above. `Entity.read()` returns a live read-only numeric record view backed by typed columns. The index reads the two scalars and stores them in its own entry during `update`, so `readPosition` can return `position` directly. This index updates one entity at a time and does not use `forEachColumns` for bulk updates. After changing `entity.ref(Position)`, call `spatial.update(entity)`. `F32` values use `Float32Array` precision and `F64` values use `Float64Array` precision. Regular `component()` definitions are also supported.
+
+Runnable example: [spatial-search.ts](examples/spatial-search.ts).
 
 ## Query behavior
 

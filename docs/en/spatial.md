@@ -13,14 +13,12 @@ pnpm add @forge-ecs/core @forge-ecs/spatial
 Register the component and tags before `ecs.initialize()`. The package does not register them on the world's behalf.
 
 ```ts
-import { component, createWorld, tag } from '@forge-ecs/core';
+import { F32, createWorld, numericComponent, tag } from '@forge-ecs/core';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 
-const Position = component(() => {
-    return {
-        x: 0,
-        y: 0,
-    };
+const Position = numericComponent({
+    x: F32,
+    y: F32,
 });
 const Hostile = tag({ name: 'Hostile' });
 const Pickup = tag({ name: 'Pickup' });
@@ -35,10 +33,7 @@ ecs.types
 const spatial = createSpatialIndex(ecs, {
     position: Position,
     readPosition(position) {
-        return {
-            x: position.x,
-            y: position.y,
-        };
+        return position;
     },
     cellSize: 8,
     maxCellsPerQuery: 16_384,
@@ -60,6 +55,12 @@ spatial.update(crate);
 ```
 
 `readPosition` receives the component as `Readonly<T>` and returns `{ x, y }`. It is called once per `update`. If it throws or returns invalid coordinates, the entity's previous valid index entry remains unchanged. The callback must be synchronous and must not call methods on the same spatial index.
+
+## Numeric components
+
+`numericComponent({ x: F32, y: F32 })` works with the same index API, as shown in the quick start above. `Entity.read()` returns a live read-only numeric record view backed by typed columns. The index reads the two scalars and stores them in its own entry during `update`, so `readPosition` can return `position` directly. This index updates one entity at a time and does not use `forEachColumns` for bulk updates. After changing `entity.ref(Position)`, call `spatial.update(entity)`. `F32` values use `Float32Array` precision and `F64` values use `Float64Array` precision. Regular `component()` definitions are also supported.
+
+Runnable example: [spatial-search.ts](https://github.com/VitProg/forge-ecs/blob/main/packages/spatial/examples/spatial-search.ts).
 
 ## Query point centers
 

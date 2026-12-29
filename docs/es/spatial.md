@@ -13,14 +13,12 @@ pnpm add @forge-ecs/core @forge-ecs/spatial
 Registra el componente y los tags antes de `ecs.initialize()`. El paquete no los registra por la aplicación.
 
 ```ts
-import { component, createWorld, tag } from '@forge-ecs/core';
+import { F32, createWorld, numericComponent, tag } from '@forge-ecs/core';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 
-const Position = component(() => {
-    return {
-        x: 0,
-        y: 0,
-    };
+const Position = numericComponent({
+    x: F32,
+    y: F32,
 });
 const Hostile = tag({ name: 'Hostile' });
 const Pickup = tag({ name: 'Pickup' });
@@ -35,10 +33,7 @@ ecs.types
 const spatial = createSpatialIndex(ecs, {
     position: Position,
     readPosition(position) {
-        return {
-            x: position.x,
-            y: position.y,
-        };
+        return position;
     },
     cellSize: 8,
 });
@@ -59,6 +54,12 @@ spatial.update(crate);
 ```
 
 `readPosition` recibe `Readonly<T>` y devuelve `{ x, y }`. Se ejecuta una vez por `update`. Si lanza una excepción o devuelve coordenadas no válidas, la entrada válida anterior de esa entidad se conserva. El reader debe ser síncrono y no debe llamar a métodos del mismo índice.
+
+## Componentes numéricos
+
+`numericComponent({ x: F32, y: F32 })` funciona con la misma API del índice, como muestra el ejemplo anterior. `Entity.read()` devuelve una vista numérica de solo lectura vinculada a las columnas tipadas. El índice lee las dos coordenadas y las guarda en su propia entrada durante `update`, por lo que el reader puede devolver `position` directamente. El índice actualiza una entidad por llamada y no usa `forEachColumns` para actualizaciones bulk. Después de cambiar `entity.ref(Position)`, llama a `spatial.update(entity)`. `F32` usa precisión `Float32Array` y `F64` usa precisión `Float64Array`. Los componentes normales creados con `component()` también son compatibles.
+
+Ejemplo ejecutable: [spatial-search.ts](https://github.com/VitProg/forge-ecs/blob/main/packages/spatial/examples/spatial-search.ts).
 
 ## Consultar centros de puntos
 

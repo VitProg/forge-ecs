@@ -1,11 +1,9 @@
-import { component, createWorld, tag } from '@forge-ecs/core';
+import { F32, createWorld, numericComponent, tag } from '@forge-ecs/core';
 import { createSpatialIndex } from '@forge-ecs/spatial';
 
-const Position = component(() => {
-    return {
-        x: 0,
-        y: 0,
-    };
+const Position = numericComponent({
+    x: F32,
+    y: F32,
 });
 const Hostile = tag({ name: 'Hostile' });
 const Pickup = tag({ name: 'Pickup' });
@@ -20,10 +18,7 @@ ecs.types
 const spatial = createSpatialIndex(ecs, {
     position: Position,
     readPosition(position) {
-        return {
-            x: position.x,
-            y: position.y,
-        };
+        return position;
     },
     cellSize: 8,
 });
@@ -68,4 +63,4 @@ spatial.remove(crate);
 spatial.dispose();
 ecs.dispose();
 
-console.info('Spatial search example passed.');
+console.info('Spatial numeric search example passed.');
