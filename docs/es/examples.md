@@ -1,6 +1,18 @@
 # Ejemplos ejecutables
 
-Estas páginas son programas pequeños y autocontenidos, cada uno centrado en un concepto de ForgeECS. Para ver un proyecto de navegador más amplio e integrado, consulta [Proyectos destacados](showcase.md).
+Esta página reúne una demostración amplia para navegador y pequeños programas autocontenidos centrados en conceptos individuales de ForgeECS.
+
+## Proyectos grandes
+
+### Lots of Cubes
+
+![Lots of Cubes ejecutándose con WebGPU, 1.000 cubos y métricas de CPU](/showcase/lots-of-cubes.jpg)
+
+Una simulación numérica integrada con ForgeECS envía transformaciones compactas a un renderizador por lotes de PixiJS 3D. La demo incluye controles de 1.000 a 10.000 cubos, pausa y reinicio, órbita de cámara y métricas de CPU. No se mide el tiempo de ejecución de la GPU.
+
+[Abrir demo en vivo](https://forge-ecs.vikbite.eu/demos/cubes/) · [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-cubes/) · [Repositorio del código](https://github.com/VitProg/forge-ecs-cubes) · [Detalles del proyecto](showcase.md)
+
+## Ejemplos pequeños y ejecutables
 
 ## Contenido
 

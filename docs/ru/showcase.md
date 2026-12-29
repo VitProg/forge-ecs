@@ -2,7 +2,7 @@
 
 ## Lots of Cubes
 
-![Lots of Cubes в WebGPU с 1 000 кубами и метриками CPU](/showcase/lots-of-cubes.png)
+![Lots of Cubes в WebGPU с 1 000 кубами и метриками CPU](/showcase/lots-of-cubes.jpg)
 
 Lots of Cubes — браузерная 3D-демонстрация ForgeECS с большим числом сущностей. Симуляцией управляет ForgeECS: позиция, вращение, скорость вращения, фаза и палитра хранятся в числовых компонентах, а стабильный запрос обновляет колонки TypedArray одним пакетным проходом. Симуляция публикует упакованный снимок transform-данных, который renderer загружает отдельно.
 
@@ -26,7 +26,6 @@ Renderer экспериментальный и использует beta API Pix
 
 ### Ссылки
 
-- [Открыть демо Lots of Cubes](https://vitprog.github.io/forge-ecs-cubes/)
+- [Открыть live demo](https://forge-ecs.vikbite.eu/demos/cubes/)
+- [Зеркало GitHub Pages](https://vitprog.github.io/forge-ecs-cubes/)
 - [Открыть репозиторий исходного кода](https://github.com/VitProg/forge-ecs-cubes)
-
-URL демо настроен для GitHub Pages. Он может быть недоступен до завершения первой публикации.

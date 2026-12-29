@@ -2,7 +2,7 @@
 
 ## Lots of Cubes
 
-![Lots of Cubes running in WebGPU with 1,000 cubes and live CPU timing metrics](/showcase/lots-of-cubes.png)
+![Lots of Cubes running in WebGPU with 1,000 cubes and live CPU timing metrics](/showcase/lots-of-cubes.jpg)
 
 Lots of Cubes is a browser-based 3D demonstration of ForgeECS at a larger entity count. ForgeECS owns the simulation: position, rotation, spin, phase, and palette data use numeric components, and a stable query updates typed-array columns in one batch pass. The simulation publishes a packed transform snapshot that the renderer uploads separately.
 
@@ -26,7 +26,6 @@ The renderer is experimental and uses PixiJS 3D beta APIs. It prefers WebGPU whe
 
 ### Links
 
-- [Open the Lots of Cubes demo](https://vitprog.github.io/forge-ecs-cubes/)
+- [Open the live demo](https://forge-ecs.vikbite.eu/demos/cubes/)
+- [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-cubes/)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-cubes)
-
-The demo URL is configured for GitHub Pages and may remain unavailable until its first deployment completes.

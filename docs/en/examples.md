@@ -1,6 +1,18 @@
 # Runnable examples
 
-These pages are small, self-contained programs focused on one ForgeECS concept at a time. For a larger integrated browser project, see the [Showcase](showcase.md).
+This page collects a larger browser showcase alongside small, self-contained programs focused on individual ForgeECS concepts.
+
+## Large project showcase
+
+### Lots of Cubes
+
+![Lots of Cubes running in WebGPU with 1,000 cubes and live CPU timing metrics](/showcase/lots-of-cubes.jpg)
+
+An integrated ForgeECS numeric simulation sends packed transforms to a PixiJS 3D batch renderer. The demo includes 1,000–10,000 cube controls, pause/reset, camera orbit, and CPU timing metrics. GPU execution time is not measured.
+
+[Open the live demo](https://forge-ecs.vikbite.eu/demos/cubes/) · [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-cubes/) · [Source repository](https://github.com/VitProg/forge-ecs-cubes) · [Project details](showcase.md)
+
+## Small runnable examples
 
 ## Contents
 
