@@ -75,6 +75,7 @@ const Drone = defineUtilityDomain({
 
 const ai = createUtilityAI(world, Drone);
 const drone = world.newEntity();
+
 ai.add(drone);
 world.initialize();
 
@@ -82,6 +83,7 @@ world.update(1 / 60);
 ai.request(drone, Movement);
 world.update(1 / 60);
 const snapshot = ai.getSnapshot(drone);
+
 console.log(snapshot?.channels);
 
 ai.remove(drone);
