@@ -18,9 +18,7 @@ Each negative case is wrapped in an explicit assertion so the program succeeds o
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/contracts.js`
+`pnpm dlx @forge-ecs/examples contracts`
 
 ## Source
 

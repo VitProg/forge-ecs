@@ -18,9 +18,7 @@ Checks verify the captured entries and that a subsequent capture does not repeat
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/detailed-state.js`
+`pnpm dlx @forge-ecs/examples detailed-state`
 
 ## Source
 

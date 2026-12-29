@@ -18,9 +18,7 @@ Los contadores confirman que ForgeECS limpia los valores de su propiedad, mientr
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/resources.js`
+`pnpm dlx @forge-ecs/examples resources`
 
 ## Código fuente
 

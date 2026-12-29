@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/batch-copy.js`
+`pnpm dlx @forge-ecs/examples batch-copy`
 
 ## Исходник
 

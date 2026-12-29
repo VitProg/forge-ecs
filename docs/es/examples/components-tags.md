@@ -18,9 +18,7 @@ Verifica la mutación mediante una referencia, la presencia de un tag sin payloa
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/components-tags.js`
+`pnpm dlx @forge-ecs/examples components-tags`
 
 ## Código fuente
 

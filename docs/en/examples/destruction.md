@@ -18,9 +18,7 @@ Counters and assertions verify that deleting entities and replacing world conten
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/destruction.js`
+`pnpm dlx @forge-ecs/examples destruction`
 
 ## Source
 

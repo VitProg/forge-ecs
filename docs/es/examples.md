@@ -33,4 +33,4 @@
 
 Cada página explica el objetivo y la secuencia, indica el resultado verificado por comprobaciones y ofrece una sección plegada con el código completo.
 
-Ejecuta el conjunto completo con `pnpm examples`.
+Ejecuta los 17 programas con `pnpm dlx @forge-ecs/examples`. Usa `--list` para ver los slugs disponibles o indica uno, por ejemplo `queries`.

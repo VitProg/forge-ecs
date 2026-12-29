@@ -18,9 +18,7 @@ It checks column values and entity IDs and confirms that an out-of-range numeric
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/numeric-columns.js`
+`pnpm dlx @forge-ecs/examples numeric-columns`
 
 ## Source
 

@@ -18,9 +18,7 @@ Las comprobaciones comparan los datos copiados y clonados y verifican que las en
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/batch-copy.js`
+`pnpm dlx @forge-ecs/examples batch-copy`
 
 ## Código fuente
 

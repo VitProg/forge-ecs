@@ -18,9 +18,7 @@ Cada caso negativo tiene una comprobación explícita, así que el programa solo
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/contracts.js`
+`pnpm dlx @forge-ecs/examples contracts`
 
 ## Código fuente
 

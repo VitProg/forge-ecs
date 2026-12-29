@@ -18,9 +18,7 @@ Las comprobaciones verifican las entradas capturadas y que una captura posterior
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/detailed-state.js`
+`pnpm dlx @forge-ecs/examples detailed-state`
 
 ## Código fuente
 

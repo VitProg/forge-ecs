@@ -33,4 +33,4 @@
 
 Each page explains the goal and sequence, lists the result checked by runtime assertions, and provides a collapsed full-source section.
 
-Run the full suite with `pnpm examples`.
+Run all 17 programs with `pnpm dlx @forge-ecs/examples`. Use `--list` to see available slugs or pass one slug, such as `queries`.

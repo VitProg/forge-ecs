@@ -18,9 +18,7 @@ Assertions check which entities match and demonstrate that structural changes in
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/queries.js`
+`pnpm dlx @forge-ecs/examples queries`
 
 ## Source
 

@@ -18,9 +18,7 @@ Comprueba los nodos alcanzables y una ruta más corta, y muestra cómo la elimin
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/relations-graphs.js`
+`pnpm dlx @forge-ecs/examples relations-graphs`
 
 ## Código fuente
 

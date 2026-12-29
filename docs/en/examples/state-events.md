@@ -18,9 +18,7 @@ Assertions confirm that a domain setter changes the value, marks the intended st
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/state-events.js`
+`pnpm dlx @forge-ecs/examples state-events`
 
 ## Source
 

@@ -18,9 +18,7 @@ Comprueba que concluyen las fases compartidas de registro y que el sistema crea 
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/features.js`
+`pnpm dlx @forge-ecs/examples features`
 
 ## Código fuente
 

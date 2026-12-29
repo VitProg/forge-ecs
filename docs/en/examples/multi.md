@@ -18,9 +18,7 @@ The checks verify active length and retained values, and confirm that invalid in
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/multi.js`
+`pnpm dlx @forge-ecs/examples multi`
 
 ## Source
 

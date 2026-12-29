@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/destruction.js`
+`pnpm dlx @forge-ecs/examples destruction`
 
 ## Исходник
 

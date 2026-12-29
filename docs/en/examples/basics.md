@@ -18,9 +18,7 @@ Assertions confirm that a saved GID resolves to its live entity, a replacement c
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/basics.js`
+`pnpm dlx @forge-ecs/examples basics`
 
 ## Source
 

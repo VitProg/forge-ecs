@@ -18,9 +18,7 @@ Las comprobaciones registran el orden de callbacks y la cantidad de actualizacio
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/systems.js`
+`pnpm dlx @forge-ecs/examples systems`
 
 ## Código fuente
 

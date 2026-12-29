@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/queries.js`
+`pnpm dlx @forge-ecs/examples queries`
 
 ## Исходник
 

@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/movement.js`
+`pnpm dlx @forge-ecs/examples movement`
 
 ## Исходник
 

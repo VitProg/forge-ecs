@@ -18,9 +18,7 @@ The example runs the host-driven update and asserts the resulting position while
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/movement.js`
+`pnpm dlx @forge-ecs/examples movement`
 
 ## Source
 

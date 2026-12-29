@@ -18,9 +18,7 @@ Comprueba la identidad tras la ida y vuelta y rechaza datos de snapshot mal form
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/snapshots.js`
+`pnpm dlx @forge-ecs/examples snapshots`
 
 ## Código fuente
 

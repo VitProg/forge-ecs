@@ -18,9 +18,7 @@ Las comprobaciones verifican la longitud activa y los valores conservados, y con
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/multi.js`
+`pnpm dlx @forge-ecs/examples multi`
 
 ## Código fuente
 

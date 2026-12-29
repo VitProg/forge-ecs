@@ -18,9 +18,7 @@ Assertions verify reachable nodes and a shortest path, and show that deleting a 
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/relations-graphs.js`
+`pnpm dlx @forge-ecs/examples relations-graphs`
 
 ## Source
 

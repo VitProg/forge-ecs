@@ -18,9 +18,7 @@ Los totales esperados confirman que cada receptor mantiene su propio cursor y qu
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/events.js`
+`pnpm dlx @forge-ecs/examples events`
 
 ## Código fuente
 

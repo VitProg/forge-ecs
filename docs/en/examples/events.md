@@ -18,9 +18,7 @@ The expected totals confirm that receivers keep independent cursors and that a l
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/events.js`
+`pnpm dlx @forge-ecs/examples events`
 
 ## Source
 

@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/snapshots.js`
+`pnpm dlx @forge-ecs/examples snapshots`
 
 ## Исходник
 

@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/events.js`
+`pnpm dlx @forge-ecs/examples events`
 
 ## Исходник
 

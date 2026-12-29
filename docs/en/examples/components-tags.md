@@ -18,9 +18,7 @@ It verifies that data can be mutated through a reference, a tag records presence
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/components-tags.js`
+`pnpm dlx @forge-ecs/examples components-tags`
 
 ## Source
 

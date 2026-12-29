@@ -18,9 +18,7 @@ Las comprobaciones confirman que un GID guardado resuelve a su entidad activa, q
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/basics.js`
+`pnpm dlx @forge-ecs/examples basics`
 
 ## Código fuente
 

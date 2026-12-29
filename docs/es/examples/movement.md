@@ -18,9 +18,7 @@ Ejecuta la actualización del host y comprueba la posición resultante, mientras
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/movement.js`
+`pnpm dlx @forge-ecs/examples movement`
 
 ## Código fuente
 

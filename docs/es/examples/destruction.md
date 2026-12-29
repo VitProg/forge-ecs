@@ -18,9 +18,7 @@ Los contadores y las comprobaciones verifican que la eliminación de entidades y
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/destruction.js`
+`pnpm dlx @forge-ecs/examples destruction`
 
 ## Código fuente
 

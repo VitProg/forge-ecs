@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/components-tags.js`
+`pnpm dlx @forge-ecs/examples components-tags`
 
 ## Исходник
 

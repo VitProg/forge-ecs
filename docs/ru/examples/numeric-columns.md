@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/numeric-columns.js`
+`pnpm dlx @forge-ecs/examples numeric-columns`
 
 ## Исходник
 

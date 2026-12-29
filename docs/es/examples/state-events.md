@@ -18,9 +18,7 @@ Las comprobaciones confirman que un setter de dominio cambia el valor, marca el 
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/state-events.js`
+`pnpm dlx @forge-ecs/examples state-events`
 
 ## Código fuente
 

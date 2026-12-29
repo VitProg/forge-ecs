@@ -18,9 +18,7 @@
 
 ## Запуск примера
 
-`pnpm build`
-
-`node dist/examples/relations-graphs.js`
+`pnpm dlx @forge-ecs/examples relations-graphs`
 
 ## Исходник
 

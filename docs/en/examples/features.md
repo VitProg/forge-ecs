@@ -18,9 +18,7 @@ The example verifies that the shared registration passes complete and the system
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/features.js`
+`pnpm dlx @forge-ecs/examples features`
 
 ## Source
 

@@ -18,9 +18,7 @@ Comprueba qué entidades coinciden y muestra que un recorrido estable rechaza ca
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/queries.js`
+`pnpm dlx @forge-ecs/examples queries`
 
 ## Código fuente
 

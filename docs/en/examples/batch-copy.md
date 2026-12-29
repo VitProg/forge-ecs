@@ -18,9 +18,7 @@ Assertions compare copied and cloned data and confirm the resulting entities mat
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/batch-copy.js`
+`pnpm dlx @forge-ecs/examples batch-copy`
 
 ## Source
 

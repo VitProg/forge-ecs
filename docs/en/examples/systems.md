@@ -18,9 +18,7 @@ Assertions record the order of callbacks and the number of updates, making lifec
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/systems.js`
+`pnpm dlx @forge-ecs/examples systems`
 
 ## Source
 

@@ -18,9 +18,7 @@ Counters assert that ForgeECS invokes cleanup for values it owns while a borrowe
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/resources.js`
+`pnpm dlx @forge-ecs/examples resources`
 
 ## Source
 

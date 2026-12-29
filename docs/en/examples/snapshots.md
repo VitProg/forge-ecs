@@ -18,9 +18,7 @@ The program checks round-trip identity and rejects malformed snapshot data befor
 
 ## Run this example
 
-`pnpm build`
-
-`node dist/examples/snapshots.js`
+`pnpm dlx @forge-ecs/examples snapshots`
 
 ## Source
 

@@ -18,9 +18,7 @@ Comprueba los valores de las columnas y los IDs de entidad, y confirma que se re
 
 ## Ejecutar este ejemplo
 
-`pnpm build`
-
-`node dist/examples/numeric-columns.js`
+`pnpm dlx @forge-ecs/examples numeric-columns`
 
 ## Código fuente
 
