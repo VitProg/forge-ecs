@@ -30,6 +30,8 @@ jobs:
         run: corepack pnpm typecheck
       - name: Test
         run: corepack pnpm test
+      - name: Test ESLint plugin
+        run: corepack pnpm plugin:test
       - name: Check documentation examples
         run: corepack pnpm docs:check
       - name: Check documentation links

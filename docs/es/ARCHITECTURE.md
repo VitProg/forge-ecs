@@ -1,0 +1,105 @@
+# Arquitectura, límites y extensiones de ForgeECS
+
+[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
+
+Vigente para la API **0.4.0**, 2026-12-29. Las ideas de StaticECS influyeron en la arquitectura.
+
+## Contratos principales
+
+### Descriptors tipados
+
+`component`, `multiComponent`, `numericComponent`, `tag`, `event`, `resource`, `relation` y `state` crean descriptors únicos. El nombre de la variable no es una clave de búsqueda. El lookup de runtime usa el propio descriptor y `stableId` identifica un esquema persistible. Declara los descriptors una vez y reutilízalos en todos los sistemas.
+
+```ts
+import { all, component, createWorld, none, tag } from 'forge-ecs';
+
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
+const Velocity = component(() => {
+    return { x: 0, y: 0 };
+});
+const Dead = tag();
+const ecs = createWorld();
+
+ecs.types.component(Position)
+    .component(Velocity)
+    .tag(Dead);
+ecs.initialize();
+
+const entity = ecs.newEntity();
+
+entity.set(Position, { x: 1, y: 2 });
+entity.set(Velocity, { x: 3, y: 4 });
+
+ecs.query(all(Position, Velocity), none(Dead))
+    .forEachComponents((p, v) => {
+        p.x += v.x;
+    });
+
+ecs.dispose();
+```
+
+### World y Entity
+
+`createWorld()` crea un contenedor independiente. `Entity` es un wrapper con ciclo de vida comprobado; `entity.gid` sirve como identificador para compartirlo entre sistemas y conservarlo más allá de ese ciclo. Las entidades de un mundo no se aceptan en otro.
+
+### Filtros de Query y recorridos
+
+Los filtros se construyen con `all`, `none`, `any`, `and`, `or`, `not`, `relatedTo`, `relatedFrom`, `reachableTo`, `reachableFrom`, `withTarget` y `withSource`.
+
+`forEach` y `forEachComponents` normales usan un snapshot de candidatos. Antes del callback, vuelven a comprobar la existencia de la entidad y si todavía cumple los filtros. Las nuevas entidades no se añaden al recorrido actual. `forEachStable` y `forEachStableComponents` protegen sincrónicamente la composición estructural mientras dura el callback. `forEachColumns` pasa los IDs coincidentes y las columnas TypedArray de componentes numéricos.
+
+`forEachEntityComponents((entity, position, velocity) => {})` pasa la entidad y los componentes como argumentos separados. La variante estable se llama `forEachStableEntityComponents`.
+
+`query.iterate()` y `[Symbol.iterator]()` producen `Entity`. `query.iterateComponents()` produce un tuple readonly distinto `[Entity, ...mandatory component values]` por entidad. El iterador fija el snapshot de forma diferida en el primer `next()`. Antes de cada yield vuelve a comprobar la composición y `where`, y lee de nuevo los componentes. No establece un structural guard entre yields. `reset` y `load` invalidan una iteración iniciada; tras `dispose`, el siguiente `next()` falla. Salir antes de un `for...of` no deja un guard activo. El iterador crea objetos y tuples, así que no hay una medición de rendimiento independiente.
+
+### Almacenamiento y ciclo de vida
+
+Un `component` ordinario guarda un record de JavaScript. `numericComponent({ x: F32 })` define un layout explícito en `Float32Array`, `F64`, `I32` o `U32`. La API de Entity conserva el tipado; `forEachColumns` está pensado para bucles numéricos densos. TypedArray mantienen el comportamiento habitual de redondeo y desbordamiento. `ref` para datos numéricos puede crear una vista accessor, así que no equivale al acceso directo a columnas.
+
+`read` proporciona un `Readonly<T>` superficial durante la compilación. No vuelve profundamente inmutables los valores anidados. No uses refs guardados tras eliminar el componente o la entidad. Para copiar datos anidados, define `clone`. `onAdd` y `onDelete` gestionan el ciclo de vida de recursos de runtime que pertenecen al componente.
+
+### Sistemas, features y state
+
+Las factories `createSystem`, `createCallOnceSystem` y `createEventSystem` comprueban al declararse la forma del callback u objeto y devuelven la referencia original. El registro de sistemas se realiza por separado mediante `ecs.systems`.
+
+`FeatureBase` proporciona las etapas `registerTypes`, `registerState`, `registerServices` y `registerSystems`. Se llaman en grupos para todas las features en ese orden y después se inicializan los sistemas. `StateBase` usa los setters tipados `setField` y `setFieldApprox`, además de `captureDetailedChanges` y `onRestored`. El descriptor de state proporciona `changedEvent` y `resource`. El wrapper de un evento contiene el payload en `.value`; el evento de cambios de state contiene `.state` y `.dirty`.
+
+Los objetos de ciclo de vida usan los métodos `init`, `update`, `destroy` y `handle`. El mundo es síncrono y no es seguro frente a cambios estructurales concurrentes.
+
+### Events y relations
+
+Los receivers de eventos tienen cursores independientes. `forEach` de un receiver fija el límite superior de lectura. El payload se comparte entre receptores, salvo que el descriptor defina `clone`. Relation admite vínculos directos e inversos, políticas de eliminación de targets y búsqueda de alcanzabilidad. Los recorridos de grafos admiten ciclos, pero no ofrecen un lenguaje general para patrones de grafo arbitrarios ni rutas ponderadas.
+
+### Guardar y cargar
+
+Los snapshots usan el esquema JSON versión 1. Para records planos sirve `flatCodec`; los valores anidados y los datos externos requieren un codec del usuario que valide `unknown`. Solo se guardan esquemas registrados de components, tags, Multi, relations, state y recursos owned. Los events, sistemas y handles externos de gráficos o física no forman parte del snapshot.
+
+Ejecuta `save`, `load`, `reset` y `dispose` en safe points, fuera de queries, callbacks del ciclo de vida, lectura de events y dispatch de state. Los datos de entrada se validan antes de limpiar las entidades antiguas. Si falla el ciclo de vida durante la aplicación, no se garantiza un rollback completo del mundo anterior.
+
+## Extensiones de API
+
+- La caché preparada de Query reutiliza el snapshot coincidente hasta que haya una mutación estructural. `where` se calcula con datos vigentes en cada recorrido.
+- Los filtros lógicos, métodos terminales de Query, operaciones batch de entidades, clone/copy, filtros de relation y BFS están disponibles mediante API tipada.
+- El almacenamiento numérico y los callbacks de columnas ofrecen una ruta independiente para kernels numéricos.
+- Las declaraciones Strict TypeScript y los ejemplos headless independientes permiten comprobar contratos sin depender de un host externo.
+
+## Límites
+
+| Área                  | Contrato actual                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| Threads y jobs        | World es síncrono; no admite mutaciones concurrentes                                     |
+| Tracking              | No hay seguimiento automático Added/Changed/Mut de componentes                           |
+| Enable/disable        | No hay un mecanismo separado para activar/desactivar entidades o componentes             |
+| Particiones de Entity | No hay clusters, chunks ni worlds con streaming                                          |
+| Almacenamiento        | JavaScript GC, asignaciones de objetos/vistas y TypedArray tienen costes propios         |
+| Grafo                 | No hay rutas ponderadas ni patrones arbitrarios de grafo                                 |
+| Persistencia          | No hay migraciones de esquema, guardado en streaming ni una transacción completa de load |
+| Integraciones host    | Renderer, física, UI y slots de archivos corresponden a la aplicación                    |
+
+## Rendimiento y guía
+
+Los resultados actuales, las comparaciones y las recomendaciones están en la [sección de benchmarks](24-benchmarks.md). Corresponden a las versiones y workloads indicados, no al tiempo de frame de una aplicación cualquiera.
+
+Los ejemplos ejecutables y las firmas están en la [guía completa](index.md).

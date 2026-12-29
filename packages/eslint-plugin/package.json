@@ -1,0 +1,36 @@
+{
+    "name": "eslint-plugin-forge-ecs",
+    "version": "0.1.0",
+    "description": "ESLint rules for safe ForgeECS query and descriptor usage",
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./index.d.mts",
+            "import": "./index.mjs"
+        }
+    },
+    "files": [
+        "index.mjs",
+        "index.d.mts",
+        "README.md",
+        "README.ru.md",
+        "README.es.md",
+        "LICENSE"
+    ],
+    "peerDependencies": {
+        "eslint": ">=10.0.0"
+    },
+    "devDependencies": {
+        "eslint": "10.17.0",
+        "typescript-eslint": "8.79.0",
+        "typescript": "npm:@typescript/typescript6@6.0.2"
+    },
+    "scripts": {
+        "test": "node --test test/*.test.mjs"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "license": "MIT",
+    "author": "VitProg"
+}

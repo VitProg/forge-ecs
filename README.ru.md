@@ -6,7 +6,7 @@ ForgeECS предоставляет миры, сущности, компонен
 
 **API 0.4.0** · ESM · TypeScript declarations
 
-[English README](README.md) · [Полная документация](docs/full-docs/README.ru.md) · [Быстрые запросы](docs/FAST-QUERIES.ru.md) · [Архитектура и ограничения](docs/ARCHITECTURE.ru.md)
+[English README](README.md) · [Полная документация](docs/ru/index.md) · [Быстрые запросы](docs/ru/FAST-QUERIES.md) · [Архитектура и ограничения](docs/ru/ARCHITECTURE.md)
 
 ## Возможности
 
@@ -31,25 +31,25 @@ pnpm add forge-ecs
 npm install forge-ecs
 ```
 
-Если пакет ещё не доступен в npm, клонируйте этот репозиторий и используйте локальный checkout. Подробности приведены в [руководстве по установке](docs/full-docs/02-installation.ru.md).
+Если пакет ещё не доступен в npm, клонируйте этот репозиторий и используйте локальный checkout. Подробности приведены в [руководстве по установке](docs/ru/02-installation.md).
 
 ## Быстрый старт
 
 ```ts
 import { all, component, createWorld } from 'forge-ecs';
 
-const position = component(() => {
+const Position = component(() => {
     return { x: 0, y: 0 };
 });
-const velocity = component(() => {
+const Velocity = component(() => {
     return { x: 0, y: 0 };
 });
 const ecs = createWorld();
 
-ecs.types.component(position)
-    .component(velocity);
+ecs.types.component(Position)
+    .component(Velocity);
 ecs.systems.addUpdate((dt, world) => {
-    world.query(all(position, velocity))
+    world.query(all(Position, Velocity))
         .forEachStableEntityComponents((entity, p, v) => {
             p.x += v.x * dt;
             p.y += v.y * dt;
@@ -59,18 +59,18 @@ ecs.systems.addUpdate((dt, world) => {
 ecs.initialize();
 
 ecs.newEntity()
-    .ensure(position)
-    .set(velocity, { x: 10, y: 2 });
+    .ensure(Position)
+    .set(Velocity, { x: 10, y: 2 });
 
 ecs.update(0.5);
 ecs.dispose();
 ```
 
-Stable callback guard запрещает структурные изменения во время callback. Полный контракт описан в разделе [запросов и способов обхода](docs/full-docs/08-queries.ru.md).
+Stable callback guard запрещает структурные изменения во время callback. Полный контракт описан в разделе [запросов и способов обхода](docs/ru/08-queries.md).
 
 ## Разработка
 
-Команды разработки и правила участия собраны в [CONTRIBUTING.md](CONTRIBUTING.md). Реализация находится в `src`, самостоятельные примеры — в `examples`, каталог `dist` создаётся сборкой. [Полное руководство](docs/full-docs/README.ru.md) состоит из 24 глав.
+Команды разработки и правила участия собраны в [CONTRIBUTING.md](CONTRIBUTING.md). Реализация находится в `src`, самостоятельные примеры — в `examples`, каталог `dist` создаётся сборкой. [Полное руководство](docs/ru/index.md) состоит из 24 глав.
 
 ## Вдохновение и авторство
 
@@ -80,4 +80,4 @@ ForgeECS самостоятельно реализован на TypeScript. На
 
 ## Измерения
 
-[Бенчмарки и рекомендации по API](docs/full-docs/24-benchmarks.ru.md) описывают методику и записанные результаты. Исторические замеры сохраняют исходное окружение и временные метки, их не следует считать новыми измерениями этого самостоятельного репозитория. Сравнение с C# опционально, его harness требует отдельно полученный и разрешённый исходник StaticECS 2.2.9. Обычные проверки пакета не требуют .NET или Unity.
+[Бенчмарки и рекомендации по API](docs/ru/24-benchmarks.md) описывают методику и записанные результаты. Исторические замеры сохраняют исходное окружение и временные метки, их не следует считать новыми измерениями этого самостоятельного репозитория. Сравнение с C# опционально, его harness требует отдельно полученный и разрешённый исходник StaticECS 2.2.9. Обычные проверки пакета не требуют .NET или Unity.

@@ -1,0 +1,83 @@
+# ForgeECS
+
+Una biblioteca ECS tipada para TypeScript. ECS ayuda a organizar juegos y simulaciones como mundos de entidades, donde los componentes almacenan datos y los sistemas actualizan las entidades que cumplen una consulta. Este enfoque resulta útil en juegos con muchos objetos que interactúan, simulaciones y otras aplicaciones que necesitan separar con claridad los datos del comportamiento.
+
+ForgeECS ofrece mundos, entidades, componentes, consultas, sistemas, features, eventos, estado y relaciones. Se ocupa de la lógica de la aplicación, mientras que la aplicación anfitriona controla el renderizado y el bucle principal. Por ejemplo, un juego hecho con PixiJS puede guardar la posición y la velocidad en ForgeECS, actualizarlas en un sistema y copiar las posiciones resultantes a los sprites de PixiJS desde su propio bucle de fotogramas. ForgeECS no incluye un adaptador para PixiJS.
+
+**API 0.4.0** · ESM · declaraciones de TypeScript
+
+[English README](README.md) · [Versión en ruso](README.ru.md) · [Documentación completa](docs/es/index.md) · [Consultas rápidas](docs/es/FAST-QUERIES.md) · [Arquitectura y límites](docs/es/ARCHITECTURE.md)
+
+## Funcionalidades
+
+- Mundos independientes y handles de entidad con comprobaciones de ciclo de vida
+- Componentes como objetos y columnas numéricas TypedArray (`F32`, `F64`, `I32`, `U32`)
+- Filtros de consulta tipados, recorridos por callback, guards estables e iteración `for...of`
+- Recorridos que reciben la entidad y sus componentes sin lecturas repetidas
+- Tags, componentes Multi, relaciones, consultas de grafos y búsqueda en anchura
+- Ciclo de vida de sistemas, etapas y bootstrap de features
+- Receptores de eventos independientes, estado tipado y notificaciones dirty
+- Batch, clone, copy y snapshots JSON con schema IDs y codecs explícitos
+
+## Instalación
+
+Después de la primera publicación en npm, se instalará con el nombre `forge-ecs`:
+
+```sh
+pnpm add forge-ecs
+```
+
+```sh
+npm install forge-ecs
+```
+
+Si el paquete aún no está disponible en npm, clona este repositorio y usa la copia local. Consulta la [guía de instalación](docs/es/02-installation.md).
+
+## Inicio rápido
+
+```ts
+import { all, component, createWorld } from 'forge-ecs';
+
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
+const Velocity = component(() => {
+    return { x: 0, y: 0 };
+});
+const ecs = createWorld();
+
+ecs.types.component(Position)
+    .component(Velocity);
+ecs.systems.addUpdate((dt, world) => {
+    world.query(all(Position, Velocity))
+        .forEachStableEntityComponents((entity, p, v) => {
+            p.x += v.x * dt;
+            p.y += v.y * dt;
+            console.log(entity.id, entity.gid);
+        });
+});
+ecs.initialize();
+
+ecs.newEntity()
+    .ensure(Position)
+    .set(Velocity, { x: 10, y: 2 });
+
+ecs.update(0.5);
+ecs.dispose();
+```
+
+El guard del callback estable impide cambios estructurales mientras se ejecuta el callback. Consulta el [contrato completo de consultas e iteración](docs/es/08-queries.md).
+
+## Desarrollo
+
+Los comandos de desarrollo y las pautas para contribuir están en [CONTRIBUTING.es.md](CONTRIBUTING.es.md). La implementación está en `src`, los ejemplos independientes en `examples` y la compilación genera `dist`. La [guía completa](docs/es/index.md) consta de 24 capítulos.
+
+## Inspiración y autoría
+
+ForgeECS se implementó de forma independiente en TypeScript y recibió inspiración de la arquitectura y la documentación de [StaticECS para C#](https://github.com/Felid-Force-Studios/StaticEcs). ForgeECS es un proyecto separado, no es un port de StaticECS ni contiene su código.
+
+Licencia [MIT](LICENSE). Creado por [VitProg](https://github.com/VitProg).
+
+## Mediciones
+
+Los [benchmarks y recomendaciones de API](docs/es/24-benchmarks.md) describen la metodología y los resultados registrados. Las mediciones históricas conservan su entorno y sus marcas de tiempo originales, por lo que no deben interpretarse como mediciones nuevas de este repositorio independiente. La comparación con C# es opcional y su harness requiere obtener por separado, con autorización, el código fuente de StaticECS 2.2.9. Las comprobaciones habituales del paquete no requieren .NET ni Unity.

@@ -25,7 +25,7 @@ import {
 import { createSystem, createCallOnceSystem, createEventSystem } from 'forge-ecs';
 import type { World, Entity } from 'forge-ecs';
 
-const position = component(
+const Position = component(
     () => {
         return { x: 0, y: 0 };
     },
@@ -119,7 +119,7 @@ const healthDef = state(() => {
 
 class Game extends FeatureBase {
     override registerTypes(w: ReturnType<typeof createWorld>): void {
-        w.types.component(position)
+        w.types.component(Position)
             .multi(hits);
     }
 
@@ -134,8 +134,8 @@ w.addFeature(new Game());
 w.initialize();
 
 const entity = w.newEntity()
-    .set(position, { x: 1, y: 2 });
-const coordinate: number = entity.ref(position).x;
+    .set(Position, { x: 1, y: 2 });
+const coordinate: number = entity.ref(Position).x;
 
 void coordinate;
 w.state.get(healthDef)
@@ -147,7 +147,7 @@ w.registerEventReceiver(damage)
         void n;
     });
 // @ts-expect-error exported descriptor сохраняет строгий тип полей
-entity.set(position, { x: 'x', y: 0 });
+entity.set(Position, { x: 'x', y: 0 });
 entity
     .multi(hits)
     // @ts-expect-error exported Multi не принимает неверное значение
@@ -161,16 +161,16 @@ w.state
     // @ts-expect-error конкретный state method сохраняет тип аргумента
     .setHealth('10');
 
-const numericPosition = numericComponent({ x: F32, flags: I32 });
+const NumericPosition = numericComponent({ x: F32, flags: I32 });
 
-w.types.component(numericPosition);
+w.types.component(NumericPosition);
 w.newEntity()
-    .ensure(numericPosition);
-w.query(all(position))
+    .ensure(NumericPosition);
+w.query(all(Position))
     .forEachComponents((p) => {
         p.x += 1;
     });
-w.query(all(numericPosition))
+w.query(all(NumericPosition))
     .forEachColumns((ids, p) => {
         const x: Float32Array = p.x;
         const flags: Int32Array = p.flags;
@@ -188,7 +188,7 @@ w.query(all(numericPosition))
         p.unknown[0] = 1;
     });
 // @ts-expect-error object components не дают numeric API
-w.query(all(position))
+w.query(all(Position))
     .forEachColumns(() => {
         // Дополнительных действий не требуется.
     });
@@ -196,35 +196,35 @@ w.query(all(position))
 const owner = relation({ many: true });
 
 w.types.relation(owner);
-entity.setMany([position, { x: 1, y: 2 }]);
+entity.setMany([Position, { x: 1, y: 2 }]);
 
-const copied = entity.clone(position);
+const copied = entity.clone(Position);
 
-entity.copyTo(copied.gid, position);
-w.query(and(all(position), or(any(numericPosition), not(relatedTo(owner, entity)))))
+entity.copyTo(copied.gid, Position);
+w.query(and(all(Position), or(any(NumericPosition), not(relatedTo(owner, entity)))))
     .forEachComponents((p) => {
         p.x++;
     });
-w.query(all(position), withTarget(owner, all(position)))
+w.query(all(Position), withTarget(owner, all(Position)))
     .where((e) => {
-        return e.read(position).x > 0;
+        return e.read(Position).x > 0;
     })
     .count();
 w.query(reachableFrom(owner, entity))
     .contains(copied);
 // @ts-expect-error tuple values remain typed through published declarations
-entity.setMany([position, { x: 'x', y: 0 }]);
-w.query(or(all(position), all(numericPosition)))
+entity.setMany([Position, { x: 'x', y: 0 }]);
+w.query(or(all(Position), all(NumericPosition)))
     // @ts-expect-error optional Or branches cannot pretend to provide a required component
     .forEachComponents((p: { x: number }) => {
         void p;
     });
 
-const ambiguous = Math.random() > 0.5 ? position : numericPosition;
+const ambiguous = Math.random() > 0.5 ? Position : NumericPosition;
 
 // @ts-expect-error union descriptor не может потерять корреляцию с tuple value через package declarations
 entity.setMany([ambiguous, { x: 1, y: 2 }]);
-w.query(all(numericPosition))
+w.query(all(NumericPosition))
     .forEachColumns((ids, p) => {
         const x = p.x;
 
@@ -240,7 +240,7 @@ w.query(all(numericPosition))
     });
 
 const consumerWorld = createWorld();
-const consumerQuery = consumerWorld.query(all(position));
+const consumerQuery = consumerWorld.query(all(Position));
 
 consumerQuery.forEachEntityComponents((entity, p) => {
     const typed: Entity = entity;

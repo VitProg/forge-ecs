@@ -16,3 +16,4 @@ bench/doraku/chromium.log
 
 bench/optimization/chromium-dom.html
 bench/optimization/chromium.log
+.idea/

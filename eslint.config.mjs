@@ -2,6 +2,7 @@ import tseslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
 import markdown from '@eslint/markdown';
 import prettier from 'eslint-config-prettier';
+import forgeEcs from './packages/eslint-plugin/index.mjs';
 
 export default [
     {
@@ -28,6 +29,7 @@ export default [
         plugins: {
             '@typescript-eslint': tseslint.plugin,
             '@stylistic': stylistic,
+            'forge-ecs': forgeEcs,
         },
         rules: {
             ...prettier.rules,
@@ -45,7 +47,7 @@ export default [
                 'error',
                 {
                     selector: 'variable',
-                    format: ['camelCase', 'UPPER_CASE'],
+                    format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
                     leadingUnderscore: 'allow',
                 },
                 {
@@ -55,6 +57,7 @@ export default [
                 },
                 { selector: 'typeLike', format: ['PascalCase'] },
             ],
+            'forge-ecs/descriptor-name': 'error',
             '@stylistic/lines-between-class-members': ['error', 'always'],
             '@stylistic/padding-line-between-statements': [
                 'error',

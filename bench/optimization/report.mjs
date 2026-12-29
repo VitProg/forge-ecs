@@ -5,4 +5,4 @@ if (process.argv.includes('--allow-partial')) {
     );
 }
 
-await import('../../docs/generate-test-report.mjs');
+await import('../../scripts/docs/generate-test-report.mjs');

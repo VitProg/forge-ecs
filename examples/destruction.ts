@@ -1,7 +1,7 @@
 import { all, component, createWorld, multiComponent, relation } from '../src/index.js';
 
 let nativeHandles = 0;
-const body = component(
+const Body = component(
     () => {
         return { area: 10 };
     },
@@ -24,21 +24,21 @@ const hit = multiComponent(
 const fragments = relation({ many: true, stableId: 'fragments-v1' });
 const ecs = createWorld();
 
-ecs.types.component(body)
+ecs.types.component(Body)
     .multi(hit)
     .relation(fragments);
 ecs.initialize();
 
 const asteroid = ecs.newEntity()
-    .set(body, { area: 10 });
+    .set(Body, { area: 10 });
 
 asteroid.multi(hit)
     .add({ radius: 1 });
 // Mock split проверяет ECS lifetime; геометрический Boolean/физика остаются в адаптере игры.
-ecs.query(all(body, hit))
+ecs.query(all(Body, hit))
     .forEach((entity) => {
         const fragment = ecs.newEntity()
-            .set(body, { area: entity.read(body).area / 2 });
+            .set(Body, { area: entity.read(Body).area / 2 });
 
         entity.link(fragments, fragment);
         entity.multi(hit)

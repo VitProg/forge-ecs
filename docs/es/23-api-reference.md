@@ -1,0 +1,55 @@
+# Referencia de exports
+
+[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
+
+[Guía completa](index.md) · API **0.4.0**
+
+| Módulo          | Exports principales                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `descriptors`   | `component`, `multiComponent`, `tag`, `relation`, `event`, `resource`; `EntityGID`, `DescriptorOptions`, `DescriptorBase`, `DescriptorKind`, `ValueOptions`, `ValueDef`, `ComponentDef`, `MultiDef`, `TagDef`, `RelationDef`, `EventDef`, `ResourceDef`, `RelationOptions`, `Codec`, `CodecContext`                                                                                  |
+| `world`         | `createWorld`, `World`, `Entity`, `Query`, `TypeRegistry`, `flatCodec`, `EntityIds`, `QueryEntityIds`; también reexporta `query-filters`                                                                                                                                                                                                                                             |
+| `query-filters` | `all`, `none`, `any`, `and`, `or`, `not`, `relatedTo`, `relatedFrom`, `reachableTo`, `reachableFrom`, `withTarget`, `withSource`; `EntityTypeDef`, `ComponentToken`, `ComponentData`, `ComponentEntries`, `EntityRef`, `EntityPredicate`, `GraphSearchOptions`, `TraverseOptions`, `PresenceFilter`, `LogicalFilter`, `NotFilter`, `RelationFilter`, `NeighborFilter`, `QueryFilter` |
+| `numeric`       | `numericComponent`, `NumericSlots`, `F32`, `F64`, `I32`, `U32`; `NumericKind`, `NumericField`, `NumericSchema`, `NumericRecord`, `NumericArray`, `NumericColumns`, `NumericDef`, `ColumnIndex`, `QueryNumericArray`, `QueryNumericColumns`                                                                                                                                           |
+| `multi`         | `MultiValue`                                                                                                                                                                                                                                                                                                                                                                         |
+| `events`        | `EventBus`, `EventReceiver`, `EventRecord`                                                                                                                                                                                                                                                                                                                                           |
+| `features`      | `createSystem`, `createCallOnceSystem`, `createEventSystem`, `FeatureBase`, `FeatureRegistry`, `SystemRegistry`; `System`, `SystemInput`, `CallOnceSystem`, `EventSystem`, `EventHandler`                                                                                                                                                                                            |
+| `state`         | `StateBase`, `state`, `CoreState`; `StateNode`, `StateDef`, `StateOptions`, `StateChanged`, `StateHost`, `DetailedChangeBatch`                                                                                                                                                                                                                                                       |
+
+Los constructores de registry se exportan, pero las instancias habituales ya están disponibles como `ecs.types`, `ecs.systems`, `ecs.features`, `ecs.state` y `ecs.events`. No crees un segundo registry para el mismo World sin una necesidad propia de integración.
+
+## Objetos que usa la aplicación
+
+| Objeto                   | Cómo obtenerlo                             | Contrato                                     |
+| ------------------------ | ------------------------------------------ | -------------------------------------------- |
+| World                    | `createWorld`                              | [Mundo y entities](05-world-and-entities.md) |
+| Entity                   | `ecs.newEntity` / `ecs.resolve` / query    | [Mundo y entities](05-world-and-entities.md) |
+| Query                    | `ecs.query`                                | [Filtros y recorridos](08-queries.md)        |
+| TypeRegistry             | `ecs.types`                                | [Descriptors](04-descriptors-and-types.md)   |
+| SystemRegistry           | `ecs.systems`                              | [Sistemas](14-systems.md)                    |
+| FeatureRegistry          | `ecs.features`                             | [Features](15-features.md)                   |
+| EventBus / EventReceiver | `ecs.events` / `ecs.registerEventReceiver` | [Eventos](13-events.md)                      |
+| CoreState / StateBase    | `ecs.state` / clase state propia           | [Estado](16-state.md)                        |
+| MultiValue               | `entity.multi`                             | [Componentes Multi](10-multi-components.md)  |
+
+El punto de importación principal es `forge-ecs`. Importar archivos internos de `src` vincula la aplicación a la ubicación de la implementación y no sustituye al entry point público del paquete.
+
+## Dónde consultar la implementación exacta
+
+- [world.ts](../../src/world.ts): World, Entity, Query, batches y orquestación de snapshots.
+- [query-filters.ts](../../src/query-filters.ts): descriptores de condiciones y tipos de opciones de grafo.
+- [descriptors.ts](../../src/descriptors.ts): tokens de datos e interfaces de codec.
+- [features.ts](../../src/features.ts): factories de sistemas, etapas y fases de bootstrap.
+- [events.ts](../../src/events.ts): receivers y límites de lectura.
+- [state.ts](../../src/state.ts): máscaras dirty, batches detached y restauración.
+- [numeric.ts](../../src/numeric.ts): esquemas y columnas físicas.
+- [multi.ts](../../src/multi.ts): entradas repetibles y limpieza.
+
+World también expone métodos internos de bajo nivel como `registerValue`/`registerSimple`, `has`/`ref`/`setTag`/`delete` por ID, `runQuery`/`runColumns`, `makeGid`/`assertEntity` y `structuralVersion`. Los usan las fachadas Entity/Query y no son una API segura alternativa para consumidores. Usa Entity y Query: un ID sin más no contiene información de ciclo de vida ni ownership. Que un helper esté exportado no lo convierte en un contrato recomendado para el juego.
+
+También son helpers internos `MultiValue.addPrepared` y `World.checkBatch`/`testPredicate`/`selectQuery`/`applyQuery`. Se usan en la implementación y no sustituyen a las fachadas públicas `add`, `where`, los métodos terminales ni las operaciones batch.
+
+Para auditar las firmas exactas, consulta los fuentes `src/*.ts` y las declaraciones generadas `dist/src/*.d.ts`. Las comprobaciones de tipos están en `test/*.types.ts`, y los contratos ejecutables, en `test/*.test.mjs`. Ejemplos del proyecto: [movement](../../examples/movement.ts), [state-events](../../examples/state-events.ts) y [destruction mock](../../examples/destruction.ts).
+
+---
+
+[← Arquitectura y límites](22-limits.md) · [Índice](index.md) · [Benchmarks y elección de API →](24-benchmarks.md)
