@@ -9,7 +9,6 @@ const guideGroups = [
     { key: 'entities', files: ['05-world-and-entities', '06-components', '07-numeric-components', '09-tags', '10-multi-components'] },
     { key: 'queries', files: ['08-queries', '11-relations-and-graphs'] },
     { key: 'app', files: ['12-resources', '13-events', '14-systems', '15-features'] },
-    { key: 'packages', files: ['utility-ai', 'spatial'] },
     { key: 'state', files: ['16-state', '17-detailed-state', '18-snapshots'] },
     { key: 'reference', files: ['19-errors-and-ownership', '20-storage-and-performance', '21-recipes', '22-limits', '23-api-reference', '24-benchmarks', 'ARCHITECTURE', 'FAST-QUERIES'] },
 ] as const;
@@ -54,6 +53,16 @@ function sidebar(language: Language) {
                 collapsed: true,
                 items: group.files.map((file) => ({ text: pageTitle(language, file), link: `${prefix}${file}` })),
             })),
+        },
+        {
+            text: tr.packages,
+            collapsed: true,
+            items: ['utility-ai', 'spatial'].map((file) => {
+                return {
+                    text: pageTitle(language, file),
+                    link: `${prefix}${file}`,
+                };
+            }),
         },
         {
             text: tr.examples,
