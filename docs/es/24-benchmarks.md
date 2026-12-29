@@ -1,5 +1,7 @@
 # ForgeECS 0.5.0 — API y rendimiento
 
+Los datos brutos de benchmarks y perfiles se generan localmente y se excluyen de Git. Las tablas de resultados se conservan en este informe.
+
 [ForgeECS](https://github.com/VitProg/forge-ecs/blob/main/package.json), versión **0.5.0**. Functional suite: **141/141** eventos de prueba superados, 0 errores. Comprobaciones de ejemplos: **87/87**. Este es el resumen actual de resultados. Los datos originales están en [JSON raw de benchmark](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/).
 
 ## Resumen
@@ -212,9 +214,9 @@ Una broad suite independiente cubre cinco escenarios con 10 000 entities: query/
 
 Node informa una diferencia de heap retenido de 1.45 MiB entre las observaciones anterior y posterior al workload con GC. Chromium informa 16.03 MiB mediante `performance.memory`, no estándar y sin GC controlado. No son totales de asignación y no deben compararse entre sí. La estimación separada de sampling V8 es 747.0 MiB con intervalo de 32768 bytes y 23656 samples; el perfil incluye setup, warmup, comprobaciones y teardown y no representa un conteo exacto de bytes asignados. En estas pruebas, JS no ofrece un equivalente exacto al contador .NET de bytes asignados gestionados.
 
-Datos fuente recientes: [suite broad de Node](https://github.com/VitProg/forge-ecs/blob/main/bench/results-node-win32.json), [suite broad de Chromium](https://github.com/VitProg/forge-ecs/blob/main/bench/results-chromium-win32.json) y [sampling de asignaciones Node](https://github.com/VitProg/forge-ecs/blob/main/bench/results-allocations-node-win32.json). Heap retenido, estimación de asignaciones por sampling y asignaciones gestionadas de C# tienen definiciones y ventanas de observación distintas. No se deben reducir a una misma métrica.
+Datos fuente recientes: suite broad de Node, suite broad de Chromium y sampling de asignaciones Node. Heap retenido, estimación de asignaciones por sampling y asignaciones gestionadas de C# tienen definiciones y ventanas de observación distintas. No se deben reducir a una misma métrica.
 
-El protocolo parecido al legacy de Doraku también se volvió a medir en la máquina actual. Sus resultados raw y la [comparación de adapters C# con TS](https://github.com/VitProg/forge-ecs/blob/main/bench/doraku/results-comparison.json) se generaron a partir de las suites raw de Node, Chromium y el harness custom de Stopwatch C#. Este protocolo usa un adapter común de ForgeECS, no las 17 variantes de API anteriores.
+El protocolo parecido al legacy de Doraku también se volvió a medir en la máquina actual. Sus resultados raw y la comparación de adapters C# con TS se generaron a partir de las suites raw de Node, Chromium y el harness custom de Stopwatch C#. Este protocolo usa un adapter común de ForgeECS, no las 17 variantes de API anteriores.
 
 ## Interpretar costes y elegir una API
 
@@ -251,27 +253,27 @@ El perfil `entity` usa 100 000 entities y 500 iteraciones; `columns`, 10 000 ent
 
 ## Fechas y suites raw
 
-| mode                                                   | Node UTC                 | Chromium UTC             | Node results                                                                                                                      | Chromium results                                                                                                                          |
-| ------------------------------------------------------ | ------------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| query.forEach — Entity                                 | 2026-12-29T09:06:14.695Z | 2026-12-29T09:31:46.478Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-entity.json)                           | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-entity.json)                           |
-| query.forEachStable — Entity                           | 2026-12-29T09:06:52.320Z | 2026-12-29T09:32:16.511Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-stable-entity.json)                    | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-stable-entity.json)                    |
-| query.forEachComponents                                | 2026-12-29T09:06:25.992Z | 2026-12-29T09:31:55.150Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-components.json)                       | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-components.json)                       |
-| query.forEachStableComponents                          | 2026-12-29T09:06:37.227Z | 2026-12-29T09:32:03.599Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-stable.json)                           | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-stable.json)                           |
-| numericComponent + query.forEach                       | 2026-12-29T09:09:37.794Z | 2026-12-29T09:34:16.175Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-entity.json)                   | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-entity.json)                   |
-| numericComponent + query.forEachStable                 | 2026-12-29T09:12:22.164Z | 2026-12-29T09:36:18.829Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-stable-entity.json)            | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-stable-entity.json)            |
-| numericComponent + query.forEachComponents             | 2026-12-29T09:14:42.173Z | 2026-12-29T09:38:01.044Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-components.json)               | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-components.json)               |
-| numericComponent + query.forEachStableComponents       | 2026-12-29T09:16:59.768Z | 2026-12-29T09:39:43.533Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-stable.json)                   | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-stable.json)                   |
-| query.forEachColumns                                   | 2026-12-29T09:17:40.026Z | 2026-12-29T09:40:11.810Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-columns.json)                          | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-columns.json)                          |
-| query.forEachEntityComponents                          | 2026-12-29T09:17:54.130Z | 2026-12-29T09:40:23.327Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-entity-components.json)                | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-entity-components.json)                |
-| query.forEachStableEntityComponents                    | 2026-12-29T09:18:08.022Z | 2026-12-29T09:40:36.069Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-stable-entity-components.json)         | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-stable-entity-components.json)         |
-| numericComponent + query.forEachEntityComponents       | 2026-12-29T09:20:48.457Z | 2026-12-29T09:42:42.338Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-entity-components.json)        | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-entity-components.json)        |
-| numericComponent + query.forEachStableEntityComponents | 2026-12-29T09:23:24.836Z | 2026-12-29T09:45:02.002Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-stable-entity-components.json) | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-stable-entity-components.json) |
-| for…of query                                           | 2026-12-29T09:23:46.273Z | 2026-12-29T09:45:24.822Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-iterator.json)                         | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-iterator.json)                         |
-| for…of query.iterateComponents()                       | 2026-12-29T09:24:13.647Z | 2026-12-29T09:45:51.372Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-iterator-components.json)              | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-iterator-components.json)              |
-| numericComponent + for…of query                        | 2026-12-29T09:27:17.742Z | 2026-12-29T09:48:46.561Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-iterator.json)                 | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-iterator.json)                 |
-| numericComponent + for…of query.iterateComponents()    | 2026-12-29T09:30:37.200Z | 2026-12-29T09:51:42.305Z | [Node JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-node-numeric-iterator-components.json)      | [Chromium JSON](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-chromium-numeric-iterator-components.json)      |
+| mode                                                   | Node UTC                 | Chromium UTC             | Node results | Chromium results |
+| ------------------------------------------------------ | ------------------------ | ------------------------ | ------------ | ---------------- |
+| query.forEach — Entity                                 | 2026-12-29T09:06:14.695Z | 2026-12-29T09:31:46.478Z | Node JSON    | Chromium JSON    |
+| query.forEachStable — Entity                           | 2026-12-29T09:06:52.320Z | 2026-12-29T09:32:16.511Z | Node JSON    | Chromium JSON    |
+| query.forEachComponents                                | 2026-12-29T09:06:25.992Z | 2026-12-29T09:31:55.150Z | Node JSON    | Chromium JSON    |
+| query.forEachStableComponents                          | 2026-12-29T09:06:37.227Z | 2026-12-29T09:32:03.599Z | Node JSON    | Chromium JSON    |
+| numericComponent + query.forEach                       | 2026-12-29T09:09:37.794Z | 2026-12-29T09:34:16.175Z | Node JSON    | Chromium JSON    |
+| numericComponent + query.forEachStable                 | 2026-12-29T09:12:22.164Z | 2026-12-29T09:36:18.829Z | Node JSON    | Chromium JSON    |
+| numericComponent + query.forEachComponents             | 2026-12-29T09:14:42.173Z | 2026-12-29T09:38:01.044Z | Node JSON    | Chromium JSON    |
+| numericComponent + query.forEachStableComponents       | 2026-12-29T09:16:59.768Z | 2026-12-29T09:39:43.533Z | Node JSON    | Chromium JSON    |
+| query.forEachColumns                                   | 2026-12-29T09:17:40.026Z | 2026-12-29T09:40:11.810Z | Node JSON    | Chromium JSON    |
+| query.forEachEntityComponents                          | 2026-12-29T09:17:54.130Z | 2026-12-29T09:40:23.327Z | Node JSON    | Chromium JSON    |
+| query.forEachStableEntityComponents                    | 2026-12-29T09:18:08.022Z | 2026-12-29T09:40:36.069Z | Node JSON    | Chromium JSON    |
+| numericComponent + query.forEachEntityComponents       | 2026-12-29T09:20:48.457Z | 2026-12-29T09:42:42.338Z | Node JSON    | Chromium JSON    |
+| numericComponent + query.forEachStableEntityComponents | 2026-12-29T09:23:24.836Z | 2026-12-29T09:45:02.002Z | Node JSON    | Chromium JSON    |
+| for…of query                                           | 2026-12-29T09:23:46.273Z | 2026-12-29T09:45:24.822Z | Node JSON    | Chromium JSON    |
+| for…of query.iterateComponents()                       | 2026-12-29T09:24:13.647Z | 2026-12-29T09:45:51.372Z | Node JSON    | Chromium JSON    |
+| numericComponent + for…of query                        | 2026-12-29T09:27:17.742Z | 2026-12-29T09:48:46.561Z | Node JSON    | Chromium JSON    |
+| numericComponent + for…of query.iterateComponents()    | 2026-12-29T09:30:37.200Z | 2026-12-29T09:51:42.305Z | Node JSON    | Chromium JSON    |
 
-Raw de C#: [results-csharp-current.json](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-csharp-current.json). Churn raw: [results-churn-node.json](https://github.com/VitProg/forge-ecs/blob/main/bench/optimization/results-churn-node.json).
+Raw de C#: results-csharp-current.json. Churn raw: results-churn-node.json.
 
 ## Reproducción
 

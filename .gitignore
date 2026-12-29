@@ -23,3 +23,12 @@ site/.vitepress/cache/
 docs/.vitepress/
 
 .vitepress/cache/
+# Machine-local benchmark output; commit benchmark sources and Markdown reports only.
+/bench/results-*.json
+/bench/doraku/results-*.json
+/bench/optimization/results-*.json
+/bench/optimization/baseline-*.json
+/bench/**/*.cpuprofile
+/bench/**/*.heapprofile
+/bench/**/*.heapsnapshot
+/bench/**/BenchmarkDotNet.Artifacts/
