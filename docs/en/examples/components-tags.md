@@ -26,10 +26,7 @@ It verifies that data can be mutated through a reference, a tag records presence
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/components-tags.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/components-tags.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, component, createWorld, F32, numericComponent, tag } from '../src/index.js';
@@ -67,4 +64,4 @@ ecs.dispose();
 console.log('components-tags: object and numeric data, presence-only tag');
 ```
 
-</details>
+:::

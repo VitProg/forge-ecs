@@ -26,10 +26,7 @@ Los contadores confirman que ForgeECS limpia los valores de su propiedad, mientr
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/resources.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/resources.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { createWorld, resource } from '../src/index.js';
@@ -81,4 +78,4 @@ if (opened !== 1 || closed !== 1 || borrowedReleased !== 0) {
 console.log('resources: owned lifecycle, borrowed alias and reset semantics');
 ```
 
-</details>
+:::

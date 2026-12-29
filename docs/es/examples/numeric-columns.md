@@ -26,10 +26,7 @@ Comprueba los valores de las columnas y los IDs de entidad, y confirma que se re
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/numeric-columns.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/numeric-columns.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { all, createWorld, F32, I32, numericComponent } from '../src/index.js';
@@ -79,4 +76,4 @@ ecs.dispose();
 console.log('numeric-columns: checked records and direct typed columns');
 ```
 
-</details>
+:::

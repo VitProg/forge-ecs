@@ -26,10 +26,7 @@ Las comprobaciones verifican las entradas capturadas y que una captura posterior
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { createWorld, event, state, StateBase } from '../src/index.js';
@@ -108,4 +105,4 @@ ecs.dispose();
 console.log('detailed-state: detached collection changes and typed event dispatch');
 ```
 
-</details>
+:::

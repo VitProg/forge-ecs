@@ -26,10 +26,7 @@ Las comprobaciones verifican la longitud activa y los valores conservados, y con
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/multi.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/multi.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { createWorld, multiComponent } from '../src/index.js';
@@ -75,4 +72,4 @@ ecs.dispose();
 console.log('multi: repeated records, unordered remove, bounds and clear');
 ```
 
-</details>
+:::

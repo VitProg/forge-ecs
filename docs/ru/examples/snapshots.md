@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/snapshots.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/snapshots.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, component, createWorld, flatCodec } from '../src/index.js';
@@ -114,4 +111,4 @@ loaded.dispose();
 console.log('snapshots: stable schemas, GID codec and pre-apply validation');
 ```
 
-</details>
+:::

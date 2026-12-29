@@ -26,10 +26,7 @@ Comprueba que concluyen las fases compartidas de registro y que el sistema crea 
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/features.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/features.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { FeatureBase, component, createWorld } from '../src/index.js';
@@ -70,4 +67,4 @@ ecs.dispose();
 console.log('features: shared bootstrap registration and call-once system');
 ```
 
-</details>
+:::

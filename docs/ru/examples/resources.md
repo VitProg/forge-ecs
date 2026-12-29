@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/resources.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/resources.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { createWorld, resource } from '../src/index.js';
@@ -81,4 +78,4 @@ if (opened !== 1 || closed !== 1 || borrowedReleased !== 0) {
 console.log('resources: owned lifecycle, borrowed alias and reset semantics');
 ```
 
-</details>
+:::

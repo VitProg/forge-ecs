@@ -26,10 +26,7 @@ Los totales esperados confirman que cada receptor mantiene su propio cursor y qu
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/events.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/events.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { createWorld, event } from '../src/index.js';
@@ -69,4 +66,4 @@ ecs.dispose();
 console.log('events: independent cursors and late receiver starts at current tail');
 ```
 
-</details>
+:::

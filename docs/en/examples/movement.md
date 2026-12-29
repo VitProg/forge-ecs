@@ -26,10 +26,7 @@ The example runs the host-driven update and asserts the resulting position while
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, component, createWorld, none, tag } from '../src/index.js';
@@ -72,4 +69,4 @@ console.log('movement: system update and component mutation');
 ecs.dispose();
 ```
 
-</details>
+:::

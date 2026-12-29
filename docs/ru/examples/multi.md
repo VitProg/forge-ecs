@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/multi.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/multi.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { createWorld, multiComponent } from '../src/index.js';
@@ -75,4 +72,4 @@ ecs.dispose();
 console.log('multi: repeated records, unordered remove, bounds and clear');
 ```
 
-</details>
+:::

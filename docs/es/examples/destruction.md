@@ -26,10 +26,7 @@ Los contadores y las comprobaciones verifican que la eliminación de entidades y
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { all, component, createWorld, multiComponent, relation } from '../src/index.js';
@@ -100,4 +97,4 @@ console.log(
 );
 ```
 
-</details>
+:::

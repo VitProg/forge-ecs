@@ -26,10 +26,7 @@ Ejecuta la actualización del host y comprueba la posición resultante, mientras
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { all, component, createWorld, none, tag } from '../src/index.js';
@@ -72,4 +69,4 @@ console.log('movement: system update and component mutation');
 ecs.dispose();
 ```
 
-</details>
+:::

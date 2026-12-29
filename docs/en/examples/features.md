@@ -26,10 +26,7 @@ The example verifies that the shared registration passes complete and the system
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/features.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/features.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { FeatureBase, component, createWorld } from '../src/index.js';
@@ -70,4 +67,4 @@ ecs.dispose();
 console.log('features: shared bootstrap registration and call-once system');
 ```
 
-</details>
+:::

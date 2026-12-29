@@ -26,10 +26,7 @@ The expected totals confirm that receivers keep independent cursors and that a l
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/events.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/events.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { createWorld, event } from '../src/index.js';
@@ -69,4 +66,4 @@ ecs.dispose();
 console.log('events: independent cursors and late receiver starts at current tail');
 ```
 
-</details>
+:::

@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/relations-graphs.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/relations-graphs.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import {
@@ -104,4 +101,4 @@ ecs.dispose();
 console.log('relations-graphs: edges, reverse query, BFS and target cleanup');
 ```
 
-</details>
+:::

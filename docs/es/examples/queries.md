@@ -26,10 +26,7 @@ Comprueba qué entidades coinciden y muestra que un recorrido estable rechaza ca
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/queries.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/queries.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { all, any, component, createWorld, none, not, or, tag } from '../src/index.js';
@@ -128,4 +125,4 @@ ecs.dispose();
 console.log('queries: filters, where, terminals, callbacks, iterator, stable guard');
 ```
 
-</details>
+:::

@@ -26,10 +26,7 @@ Assertions verify reachable nodes and a shortest path, and show that deleting a 
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/relations-graphs.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/relations-graphs.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import {
@@ -104,4 +101,4 @@ ecs.dispose();
 console.log('relations-graphs: edges, reverse query, BFS and target cleanup');
 ```
 
-</details>
+:::

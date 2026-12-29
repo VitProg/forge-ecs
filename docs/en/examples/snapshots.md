@@ -26,10 +26,7 @@ The program checks round-trip identity and rejects malformed snapshot data befor
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/snapshots.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/snapshots.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, component, createWorld, flatCodec } from '../src/index.js';
@@ -114,4 +111,4 @@ loaded.dispose();
 console.log('snapshots: stable schemas, GID codec and pre-apply validation');
 ```
 
-</details>
+:::

@@ -26,10 +26,7 @@ Las comprobaciones confirman que un GID guardado resuelve a su entidad activa, q
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/basics.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/basics.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { component, createWorld } from '../src/index.js';
@@ -66,4 +63,4 @@ ecs.dispose();
 console.log('basics: typed registration, GID resolution, generation reuse');
 ```
 
-</details>
+:::

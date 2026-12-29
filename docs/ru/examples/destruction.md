@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, component, createWorld, multiComponent, relation } from '../src/index.js';
@@ -100,4 +97,4 @@ console.log(
 );
 ```
 
-</details>
+:::

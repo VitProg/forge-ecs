@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { createWorld, event, FeatureBase, state, StateBase } from '../src/index.js';
@@ -121,4 +118,4 @@ console.log(
 );
 ```
 
-</details>
+:::

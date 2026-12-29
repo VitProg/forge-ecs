@@ -26,10 +26,7 @@ Las comprobaciones confirman que un setter de dominio cambia el valor, marca el 
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { createWorld, event, FeatureBase, state, StateBase } from '../src/index.js';
@@ -121,4 +118,4 @@ console.log(
 );
 ```
 
-</details>
+:::

@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/events.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/events.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { createWorld, event } from '../src/index.js';
@@ -69,4 +66,4 @@ ecs.dispose();
 console.log('events: independent cursors and late receiver starts at current tail');
 ```
 
-</details>
+:::

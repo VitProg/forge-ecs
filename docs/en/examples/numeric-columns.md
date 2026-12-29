@@ -26,10 +26,7 @@ It checks column values and entity IDs and confirms that an out-of-range numeric
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/numeric-columns.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/numeric-columns.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, createWorld, F32, I32, numericComponent } from '../src/index.js';
@@ -79,4 +76,4 @@ ecs.dispose();
 console.log('numeric-columns: checked records and direct typed columns');
 ```
 
-</details>
+:::

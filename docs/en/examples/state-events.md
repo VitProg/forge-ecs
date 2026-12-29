@@ -26,10 +26,7 @@ Assertions confirm that a domain setter changes the value, marks the intended st
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { createWorld, event, FeatureBase, state, StateBase } from '../src/index.js';
@@ -121,4 +118,4 @@ console.log(
 );
 ```
 
-</details>
+:::

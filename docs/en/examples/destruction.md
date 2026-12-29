@@ -26,10 +26,7 @@ Counters and assertions verify that deleting entities and replacing world conten
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, component, createWorld, multiComponent, relation } from '../src/index.js';
@@ -100,4 +97,4 @@ console.log(
 );
 ```
 
-</details>
+:::

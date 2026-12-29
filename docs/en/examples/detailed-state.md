@@ -26,10 +26,7 @@ Checks verify the captured entries and that a subsequent capture does not repeat
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/detailed-state.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { createWorld, event, state, StateBase } from '../src/index.js';
@@ -108,4 +105,4 @@ ecs.dispose();
 console.log('detailed-state: detached collection changes and typed event dispatch');
 ```
 
-</details>
+:::

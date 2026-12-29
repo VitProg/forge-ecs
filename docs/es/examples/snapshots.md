@@ -26,10 +26,7 @@ Comprueba la identidad tras la ida y vuelta y rechaza datos de snapshot mal form
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/snapshots.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/snapshots.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { all, component, createWorld, flatCodec } from '../src/index.js';
@@ -114,4 +111,4 @@ loaded.dispose();
 console.log('snapshots: stable schemas, GID codec and pre-apply validation');
 ```
 
-</details>
+:::

@@ -26,10 +26,7 @@ Comprueba los nodos alcanzables y una ruta más corta, y muestra cómo la elimin
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/relations-graphs.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/relations-graphs.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import {
@@ -104,4 +101,4 @@ ecs.dispose();
 console.log('relations-graphs: edges, reverse query, BFS and target cleanup');
 ```
 
-</details>
+:::

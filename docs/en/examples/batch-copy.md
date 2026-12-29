@@ -26,10 +26,7 @@ Assertions compare copied and cloned data and confirm the resulting entities mat
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/batch-copy.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/batch-copy.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, component, createWorld, tag } from '../src/index.js';
@@ -95,4 +92,4 @@ ecs.dispose();
 console.log('batch-copy: setMany, copy/clone, query batch operations');
 ```
 
-</details>
+:::

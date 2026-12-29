@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/queries.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/queries.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, any, component, createWorld, none, not, or, tag } from '../src/index.js';
@@ -128,4 +125,4 @@ ecs.dispose();
 console.log('queries: filters, where, terminals, callbacks, iterator, stable guard');
 ```
 
-</details>
+:::

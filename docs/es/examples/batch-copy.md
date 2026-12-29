@@ -26,10 +26,7 @@ Las comprobaciones comparan los datos copiados y clonados y verifican que las en
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/batch-copy.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/batch-copy.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { all, component, createWorld, tag } from '../src/index.js';
@@ -95,4 +92,4 @@ ecs.dispose();
 console.log('batch-copy: setMany, copy/clone, query batch operations');
 ```
 
-</details>
+:::

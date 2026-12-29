@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/components-tags.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/components-tags.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, component, createWorld, F32, numericComponent, tag } from '../src/index.js';
@@ -67,4 +64,4 @@ ecs.dispose();
 console.log('components-tags: object and numeric data, presence-only tag');
 ```
 
-</details>
+:::

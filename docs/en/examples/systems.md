@@ -26,10 +26,7 @@ Assertions record the order of callbacks and the number of updates, making lifec
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/systems.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/systems.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, component, createSystem, createWorld } from '../src/index.js';
@@ -96,4 +93,4 @@ if (
 console.log('systems: lifecycle, stages, ordering and rate-limited elapsed time');
 ```
 
-</details>
+:::

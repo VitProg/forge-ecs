@@ -26,10 +26,7 @@ Each negative case is wrapped in an explicit assertion so the program succeeds o
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/contracts.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/contracts.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, component, createWorld, event } from '../src/index.js';
@@ -94,4 +91,4 @@ ecs.dispose();
 console.log('contracts: missing component, nested receiver and stable mutation errors');
 ```
 
-</details>
+:::

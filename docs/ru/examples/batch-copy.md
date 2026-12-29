@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/batch-copy.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/batch-copy.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, component, createWorld, tag } from '../src/index.js';
@@ -95,4 +92,4 @@ ecs.dispose();
 console.log('batch-copy: setMany, copy/clone, query batch operations');
 ```
 
-</details>
+:::

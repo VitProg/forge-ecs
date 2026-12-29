@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, component, createWorld, none, tag } from '../src/index.js';
@@ -72,4 +69,4 @@ console.log('movement: system update and component mutation');
 ecs.dispose();
 ```
 
-</details>
+:::

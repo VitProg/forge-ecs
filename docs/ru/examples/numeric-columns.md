@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/numeric-columns.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/numeric-columns.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, createWorld, F32, I32, numericComponent } from '../src/index.js';
@@ -79,4 +76,4 @@ ecs.dispose();
 console.log('numeric-columns: checked records and direct typed columns');
 ```
 
-</details>
+:::

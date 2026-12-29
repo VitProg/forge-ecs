@@ -26,10 +26,7 @@ Assertions confirm that a saved GID resolves to its live entity, a replacement c
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/basics.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/basics.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { component, createWorld } from '../src/index.js';
@@ -66,4 +63,4 @@ ecs.dispose();
 console.log('basics: typed registration, GID resolution, generation reuse');
 ```
 
-</details>
+:::

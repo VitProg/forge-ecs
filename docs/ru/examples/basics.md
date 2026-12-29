@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/basics.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/basics.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { component, createWorld } from '../src/index.js';
@@ -66,4 +63,4 @@ ecs.dispose();
 console.log('basics: typed registration, GID resolution, generation reuse');
 ```
 
-</details>
+:::

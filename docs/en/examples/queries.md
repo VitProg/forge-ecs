@@ -26,10 +26,7 @@ Assertions check which entities match and demonstrate that structural changes in
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/queries.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/queries.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { all, any, component, createWorld, none, not, or, tag } from '../src/index.js';
@@ -128,4 +125,4 @@ ecs.dispose();
 console.log('queries: filters, where, terminals, callbacks, iterator, stable guard');
 ```
 
-</details>
+:::

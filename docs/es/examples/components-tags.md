@@ -26,10 +26,7 @@ Verifica la mutación mediante una referencia, la presencia de un tag sin payloa
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/components-tags.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/components-tags.ts)
 
-<details>
-<summary>Código completo</summary>
-
-A continuación aparece el código completo.
+::: details Código completo
 
 ```typescript
 import { all, component, createWorld, F32, numericComponent, tag } from '../src/index.js';
@@ -67,4 +64,4 @@ ecs.dispose();
 console.log('components-tags: object and numeric data, presence-only tag');
 ```
 
-</details>
+:::

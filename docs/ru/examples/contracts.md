@@ -26,10 +26,7 @@
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/contracts.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/contracts.ts)
 
-<details>
-<summary>Полный код</summary>
-
-Полный исходный код приведён ниже.
+::: details Полный код
 
 ```typescript
 import { all, component, createWorld, event } from '../src/index.js';
@@ -94,4 +91,4 @@ ecs.dispose();
 console.log('contracts: missing component, nested receiver and stable mutation errors');
 ```
 
-</details>
+:::

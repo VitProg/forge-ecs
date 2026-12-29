@@ -26,10 +26,7 @@ Counters assert that ForgeECS invokes cleanup for values it owns while a borrowe
 
 [https://github.com/VitProg/forge-ecs/blob/main/examples/resources.ts](https://github.com/VitProg/forge-ecs/blob/main/examples/resources.ts)
 
-<details>
-<summary>Full source</summary>
-
-Complete source code follows.
+::: details Full source
 
 ```typescript
 import { createWorld, resource } from '../src/index.js';
@@ -81,4 +78,4 @@ if (opened !== 1 || closed !== 1 || borrowedReleased !== 0) {
 console.log('resources: owned lifecycle, borrowed alias and reset semantics');
 ```
 
-</details>
+:::
