@@ -32,14 +32,16 @@ El renderizador es experimental y usa APIs beta de PixiJS 3D. Prefiere WebGPU cu
 
 ## N-body
 
-![Simulación de una galaxia N-body en el navegador con métricas de CPU en directo](/showcase/nbody.jpg)
+![N-body con 100 celdas, 291 cuerpos activos y métricas de CPU en directo](/showcase/nbody-fennecs.jpg)
 
-N-body es una simulación compacta de una galaxia 2D. Usa columnas numéricas de ForgeECS para el estado de los cuerpos y calcula gravedad por pares con suavizado en la CPU. PixiJS dibuja la instantánea con un contenedor de partículas y una textura compartida. El modelo es ilustrativo y no pretende ofrecer precisión astrofísica.
+N-body es una adaptación 2D para navegador del ejemplo N-body de Fennecs. La escena predeterminada crea 100 celdas independientes. Cada celda tiene cinco posiciones de origen con probabilidades de aparición de 1, 1, 0,5, 0,3 y 0,2. El número real de cuerpos se muestra por separado y depende de la semilla.
+
+Cada celda crea su propio grupo de relaciones `Attractor`, incluida una relación de cada cuerpo consigo mismo. El cálculo de fuerzas omite esa autorrelación y los cuerpos solo interactúan con sus vecinos de la misma celda. Las posiciones locales, masas, velocidades y aceleraciones se almacenan en columnas numéricas de ForgeECS. La simulación sigue la ley de fuerza y la integración semiimplícita de Euler del ejemplo original, incluido el término inward repetido. Al preparar la instantánea de renderizado, se aplica la posición de la celda en la cuadrícula junto con su escala. La física usa pasos fijos y las posiciones se interpolan en una instantánea persistente entre pasos. La interpolación suaviza la presentación sin modificar el modelo físico.
 
 ### Controles y métricas
 
-- Elige 256, 512, 1.024 o 2.048 cuerpos.
-- Pausa, restablece la galaxia con la misma semilla o cambia la escala temporal de 0× a 3×.
+- Elige 1, 25, 100 o 400 celdas. El número real de cuerpos se muestra por separado.
+- Pausa o reanuda, restablece el estado inicial con la misma semilla y ajusta la escala temporal de 0× a 3×.
 - Arrastra para desplazar la vista y usa la rueda para acercar o alejar.
 - El panel muestra frecuencia de fotogramas, CPU de simulación, CPU de actualización del renderizador y CPU de la llamada de renderizado. No se mide el tiempo de ejecución de la GPU.
 
@@ -48,3 +50,7 @@ N-body es una simulación compacta de una galaxia 2D. Usa columnas numéricas de
 - [Abrir demo N-body](https://forge-ecs.vikbite.eu/demos/nbody/)
 - [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-nbody/)
 - [Repositorio del código fuente](https://github.com/VitProg/forge-ecs-nbody)
+- [Guía N-body de Fennecs](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)
+- [Bucle de actualización Godot de Fennecs](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/NBodyDemo.cs)
+- [Inicialización de los cuerpos en Fennecs](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/StellarBody.cs)
+- [Escena SimCell de Fennecs](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/SimCell.tscn)

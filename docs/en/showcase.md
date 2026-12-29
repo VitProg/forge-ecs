@@ -32,14 +32,16 @@ The renderer is experimental and uses PixiJS 3D beta APIs. It prefers WebGPU whe
 
 ## N-body
 
-![N-body galaxy simulation running in the browser with live CPU metrics](/showcase/nbody.jpg)
+![N-body running with 100 cells, 291 active bodies, and live CPU metrics](/showcase/nbody-fennecs.jpg)
 
-N-body is a compact 2D galaxy simulation using ForgeECS numeric columns for body state and pairwise softened gravity on the CPU. PixiJS draws the snapshot with a shared-texture particle container. The gravity model is illustrative and does not claim astrophysical accuracy.
+N-body is a 2D browser adaptation of the Fennecs N-body example. Its default scene creates 100 independent cells. Every cell has five source body slots with spawn chances of 1, 1, 0.5, 0.3, and 0.2, so the active body count is reported separately and varies with the seed.
+
+Each cell forms its own `Attractor` relation clique, including a self edge that the force pass skips. Bodies interact only with siblings in the same cell. The simulation keeps local positions, masses, velocities, and accelerations in ForgeECS numeric columns. It follows the source force law and semi-implicit Euler update, including the repeated inward term. Render positions apply each cell's grid location and scale. The fixed-step physics is interpolated into a persistent render snapshot between steps. That interpolation smooths display updates and does not change the physics model.
 
 ### Controls and metrics
 
-- Choose 256, 512, 1,024, or 2,048 bodies.
-- Pause, reset the seeded galaxy, or change time scale from 0× to 3×.
+- Choose 1, 25, 100, or 400 cells. The active body count is shown separately.
+- Pause or resume, reset the seeded initial state, and adjust time scale from 0× to 3×.
 - Drag to pan and scroll to zoom.
 - The overlay shows frame rate, simulation CPU, renderer-update CPU, and render-call CPU. GPU execution time is not measured.
 
@@ -48,3 +50,7 @@ N-body is a compact 2D galaxy simulation using ForgeECS numeric columns for body
 - [Open the live N-body demo](https://forge-ecs.vikbite.eu/demos/nbody/)
 - [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-nbody/)
 - [Source repository](https://github.com/VitProg/forge-ecs-nbody)
+- [Fennecs N-body walkthrough](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)
+- [Fennecs Godot update loop](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/NBodyDemo.cs)
+- [Fennecs stellar body setup](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/StellarBody.cs)
+- [Fennecs SimCell scene](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/SimCell.tscn)
