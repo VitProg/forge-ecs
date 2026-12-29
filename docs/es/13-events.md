@@ -2,6 +2,8 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
+Los eventos comunican sucesos a sus consumidores, como daño, una acción terminada o una notificación para la interfaz. Úsalos cuando varios receptores independientes deban reaccionar sin acoplar el emisor a cada uno. Para valores que siguen vigentes, usa state.
+
 ```ts
 // doc-check: events
 import { createWorld, event } from 'forge-ecs';
@@ -100,4 +102,4 @@ Ambos recorridos reciben el registro aunque el primero ya lo haya leído. Una su
 
 ---
 
-[← Recursos y servicios](12-resources.md) · [Índice](index.md) · [Sistemas y etapas →](14-systems.md)
+[← Recursos y servicios](12-resources.md) · [Índice](index.md) · [Sistemas y orden de ejecución →](14-systems.md)

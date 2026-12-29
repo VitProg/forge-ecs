@@ -2,7 +2,7 @@
 
 [Full guide](index.md) · API **0.4.0**
 
-Create a query:
+Queries select entities by the data and tags your current operation needs. Use them inside systems instead of manually scanning every entity, and choose a traversal method that matches whether you need values, entities, or stable structure. The examples below compare filters, iteration forms, and mutation guards.
 
 ```ts
 const moving = ecs.query(all(position, velocity), none(dead));

@@ -1,11 +1,13 @@
-# Tags
+# Etiquetas
 
 [Guía completa](index.md) · API **0.4.0**
+
+Las etiquetas son marcas de sí/no sin datos propios por entidad. Úsalas para estados como dead o selected, de modo que consultas y sistemas puedan incluir o excluir entidades sin guardar otro record.
 
 ```ts
 const Dead = tag({ name: 'dead' });
 
-// Registro: ecs.types.tag(dead).
+// Register the tag with ecs.types.tag(Dead) before use.
 entity.setTag(Dead);
 
 if (entity.has(Dead)) {
@@ -63,4 +65,4 @@ Un tag forma parte de la composición estructural de la entidad. Por eso, `set`/
 
 ---
 
-[← Consultas y modos de iteración](08-queries.md) · [Índice](index.md) · [Componentes Multi →](10-multi-components.md)
+[← Consultas y modos de iteración](08-queries.md) · [Índice](index.md) · [Componentes de registros múltiples →](10-multi-components.md)

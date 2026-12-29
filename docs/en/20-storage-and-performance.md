@@ -2,6 +2,8 @@
 
 [Full guide](index.md) · API **0.4.0**
 
+This chapter explains how the current storage model affects memory and iteration choices. Read it when deciding between object and numeric components, working with sparse entity IDs, or investigating a workload that may benefit from a different query traversal. For measurements, use the benchmark results and methodology in chapter 24.
+
 ## Object storage
 
 Data is indexed by entity ID. Presence is stored in a `Uint32` bitmap for each type. A query intersects required masks and subtracts excluded masks. This is not a full archetype storage model. Cost is not determined only by the number of matching entities, especially when building a cache over a sparse world.

@@ -1,8 +1,8 @@
-# Sistemas y etapas
+# Sistemas y orden de ejecución
 
 [Guía completa](index.md) · API **0.4.0**
 
-Un sistema es una función `(dt, world) => void` o un objeto con ciclo de vida. Para declararlo como constante independiente, usa `createSystem`: los parámetros se infieren y el contrato se comprueba al crearlo.
+Los sistemas aplican reglas de la aplicación a los datos de las entidades. Úsalos para separar el comportamiento del almacenamiento y controlar el orden, la recepción de eventos, la preparación y la limpieza. El host invoca las etapas `update`, `fixed`, `late` y `render` cuando corresponde. El mundo no inicia un bucle automático. `init` y `destroy` son callbacks de ciclo de vida, no etapas de cada frame.
 
 ```ts
 // doc-check: system-factories

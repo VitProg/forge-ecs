@@ -2,7 +2,7 @@
 
 [Full guide](index.md) · API **0.4.0**
 
-A component is defined by a factory that creates independent data:
+Components hold per-entity facts that systems read or update, such as position or health. Keep behavior in systems and use components to describe the data those systems need. A component is defined by a factory that creates independent data:
 
 ```ts
 const Health = component(() => {

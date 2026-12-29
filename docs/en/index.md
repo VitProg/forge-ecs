@@ -1,6 +1,8 @@
-# ForgeECS Full Documentation
+# ForgeECS User Guide
 
-A standalone, typed ECS for TypeScript. This is the main documentation for API version **0.4.0**, with one Markdown chapter for each topic, including examples, contracts, and limitations.
+ForgeECS is a TypeScript library for game logic and simulations. Model characters, projectiles, and items as entities with components such as position, velocity, and health. Systems apply your rules to the entities that carry the data they need.
+
+Use ForgeECS when you want to keep application data and behavior organized while leaving rendering and the main loop in control of your host. For example, ForgeECS can update positions while PixiJS draws corresponding sprites. ForgeECS does not include a ready-made PixiJS adapter. This guide covers API **0.4.0**.
 
 ## Where to start
 
@@ -14,6 +16,7 @@ If a callback needs both an entity and its data, start with `forEachEntityCompon
 | ------------------------------------------ | -------------------------------------------------------------- |
 | [Fast queries](FAST-QUERIES.md)            | Callback and iterator APIs, direct columns, and data lifetimes |
 | [Architecture and limits](ARCHITECTURE.md) | Data model, contracts, and implementation boundaries           |
+| [ESLint plugin](eslint.md)                 | Static checks for component/tag names and query safety         |
 
 ## Chapters
 
@@ -32,8 +35,8 @@ If a callback needs both an entity and its data, start with `forEachEntityCompon
 | [11. Relations and graphs](11-relations-and-graphs.md)           | Relations, graph filters, BFS, paths, and target cleanup                             |
 | [12. Resources and dependencies](12-resources.md)                | Typed world dependency registry, ownership, and borrowed aliases                     |
 | [13. Events](13-events.md)                                       | Independent receivers, batch reads, and error handling                               |
-| [14. Systems and stages](14-systems.md)                          | Stages, typed factories, ordering, rate limiting, and lifecycle                      |
-| [15. Features and bootstrap](15-features.md)                     | Registering features through shared bootstrap passes                                 |
+| [14. Systems and execution order](14-systems.md)                 | Host-invoked stages, explicit order, rate limiting, and system lifecycle             |
+| [15. Features and world startup](15-features.md)                 | Grouping feature registrations across bootstrap passes                               |
 | [16. State](16-state.md)                                         | State data, change tracking, and notifications                                       |
 | [17. Detailed state changes](17-detailed-state.md)               | Detailed collection changes and detached batches                                     |
 | [18. Save and load](18-snapshots.md)                             | `stableId`, codecs, identity, and load order                                         |

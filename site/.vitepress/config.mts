@@ -73,6 +73,7 @@ function sidebar(language: Language) {
             items: [
                 { text: pageTitle(language, 'ARCHITECTURE'), link: `${prefix}ARCHITECTURE` },
                 { text: pageTitle(language, 'FAST-QUERIES'), link: `${prefix}FAST-QUERIES` },
+                { text: pageTitle(language, 'eslint'), link: `${prefix}eslint` },
             ],
         },
     ];

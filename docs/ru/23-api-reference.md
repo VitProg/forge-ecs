@@ -2,6 +2,8 @@
 
 [Полное руководство](index.md) · API **0.4.0**
 
+Используйте эту страницу как справочник, когда уже знаете нужный descriptor, фильтр, систему или объект мира и хотите найти его публичный export. За поведением и примерами применения переходите в связанные главы, а не воспринимайте список экспортов как tutorial.
+
 | Модуль        | Основные экспорты                                                                                                                                                                                                                                                                                                                |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | descriptors   | component, multiComponent, tag, relation, event, resource; EntityGID, DescriptorOptions, DescriptorBase, DescriptorKind, ValueOptions, ValueDef, ComponentDef, MultiDef, TagDef, RelationDef, EventDef, ResourceDef, RelationOptions, Codec, CodecContext                                                                        |
@@ -17,17 +19,17 @@ Registry-конструкторы экспортируются, но штатн�
 
 ## Объекты, с которыми работает приложение
 
-| Объект                   | Как получить                             | Куда перейти за контрактом                 |
-| ------------------------ | ---------------------------------------- | ------------------------------------------ |
-| World                    | createWorld                              | [Мир и entities](05-world-and-entities.md) |
-| Entity                   | ecs.newEntity / ecs.resolve / query      | [Мир и entities](05-world-and-entities.md) |
-| Query                    | ecs.query                                | [Фильтры и обходы](08-queries.md)          |
-| TypeRegistry             | ecs.types                                | [Descriptors](04-descriptors-and-types.md) |
-| SystemRegistry           | ecs.systems                              | [Системы](14-systems.md)                   |
-| FeatureRegistry          | ecs.features                             | [Features](15-features.md)                 |
-| EventBus / EventReceiver | ecs.events / ecs.registerEventReceiver   | [События](13-events.md)                    |
-| CoreState / StateBase    | ecs.state / пользовательский state class | [State](16-state.md)                       |
-| MultiValue               | entity.multi                             | [Multi-компоненты](10-multi-components.md) |
+| Объект                   | Как получить                             | Куда перейти за контрактом                                  |
+| ------------------------ | ---------------------------------------- | ----------------------------------------------------------- |
+| World                    | createWorld                              | [Мир и entities](05-world-and-entities.md)                  |
+| Entity                   | ecs.newEntity / ecs.resolve / query      | [Мир и entities](05-world-and-entities.md)                  |
+| Query                    | ecs.query                                | [Фильтры и обходы](08-queries.md)                           |
+| TypeRegistry             | ecs.types                                | [Descriptors](04-descriptors-and-types.md)                  |
+| SystemRegistry           | ecs.systems                              | [Системы](14-systems.md)                                    |
+| FeatureRegistry          | ecs.features                             | [Features](15-features.md)                                  |
+| EventBus / EventReceiver | ecs.events / ecs.registerEventReceiver   | [События](13-events.md)                                     |
+| CoreState / StateBase    | ecs.state / пользовательский state class | [State](16-state.md)                                        |
+| MultiValue               | entity.multi                             | [Компоненты с несколькими записями](10-multi-components.md) |
 
 Основная точка импорта — `forge-ecs`. Импорт внутренних файлов из src связывает приложение с расположением реализации и не заменяет публичный entry point пакета.
 

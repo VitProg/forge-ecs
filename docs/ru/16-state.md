@@ -112,4 +112,4 @@ Dirty mask — unsigned 32-bit область битов. `all` задаётся
 
 ---
 
-[← features и bootstrap](15-features.md) · [Оглавление](index.md) · [Адресные изменения state →](17-detailed-state.md)
+[← Модули логики и запуск мира](15-features.md) · [Оглавление](index.md) · [Подробные изменения состояния →](17-detailed-state.md)

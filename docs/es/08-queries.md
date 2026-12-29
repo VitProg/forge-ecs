@@ -2,7 +2,7 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
-Crear una consulta:
+Las consultas seleccionan entidades según los datos y tags que necesita la operación. Úsalas dentro de sistemas en vez de recorrer manualmente todas las entidades y elige el modo de iteración según necesites valores, entities o estabilidad estructural. Los ejemplos comparan filtros, recorridos y guards de mutación.
 
 ```ts
 const moving = ecs.query(all(position, velocity), none(dead));
@@ -267,4 +267,4 @@ ecs.dispose();
 
 El iterador fija candidatos en el primer `next()`, no al llamar a `iterate()`. El structural guard no se mantiene entre llamadas a `next()`, así que el consumidor puede modificar el mundo, aunque `reset`/`load` reinician la generación de iteración. No conserves referencias a componentes más allá del ciclo de vida correspondiente. Los recorridos por callback son síncronos y no admiten callbacks async.
 
-[← Componentes numéricos](07-numeric-components.md) · [Índice](index.md) · [Tags →](09-tags.md)
+[← Componentes numéricos](07-numeric-components.md) · [Índice](index.md) · [Etiquetas →](09-tags.md)

@@ -1,6 +1,8 @@
-# Features y bootstrap
+# Módulos de lógica e inicio del mundo
 
 [Guía completa](index.md) · API **0.4.0**
+
+Una feature agrupa los types, state, services y systems de una parte de la aplicación, como movimiento, combate o interfaz. Úsala cuando quieras registrar esas piezas juntas al iniciar el mundo. Una feature es un módulo de lógica, no una escena ni un renderer. Durante el bootstrap se registran las fases de todas las features antes de inicializar los sistemas.
 
 ```ts
 // doc-check: features
@@ -152,4 +154,4 @@ En este ejemplo, la feature de service se añade deliberadamente antes que la fe
 
 ---
 
-[← Sistemas y etapas](14-systems.md) · [Índice](index.md) · [Estado →](16-state.md)
+[← Sistemas y orden de ejecución](14-systems.md) · [Índice](index.md) · [Estado →](16-state.md)

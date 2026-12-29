@@ -2,6 +2,8 @@
 
 [Full guide](index.md) · API **0.4.0**
 
+Use this page as a lookup when you know which kind of descriptor, query filter, system, or world object you need and want to find its public export. For behavior and usage guidance, follow the linked chapters rather than treating the export list as a tutorial.
+
 | Module        | Main exports                                                                                                                                                                                                                                                                                                                     |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | descriptors   | component, multiComponent, tag, relation, event, resource; EntityGID, DescriptorOptions, DescriptorBase, DescriptorKind, ValueOptions, ValueDef, ComponentDef, MultiDef, TagDef, RelationDef, EventDef, ResourceDef, RelationOptions, Codec, CodecContext                                                                        |

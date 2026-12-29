@@ -1,6 +1,8 @@
-# Features and Bootstrap
+# Features and world startup
 
 [Full guide](index.md) · API **0.4.0**
+
+A feature groups the types, state, services, and systems that make up one part of an application, such as movement, combat, or UI logic. Use features when these pieces should be registered together during world startup. A feature is a logic module, not a scene or renderer. Bootstrap registers each phase across all features before initializing systems.
 
 ```ts
 // doc-check: features

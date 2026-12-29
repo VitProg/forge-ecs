@@ -2,6 +2,8 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
+Las relaciones representan enlaces dirigidos entre entidades, por ejemplo una unidad que apunta a otra o un objeto asociado a un padre. Úsalas cuando la aplicación deba consultar los enlaces desde ambos extremos o recorrer un grafo, con una política explícita para borrar el destino.
+
 ```ts
 const parent = relation(); // Single: el siguiente link sustituye el destino.
 const targets = relation({ many: true, onTargetDelete: 'remove' });
@@ -134,4 +136,4 @@ Esto recorre un solo descriptor de relation y no es un lenguaje completo de cons
 
 Las operaciones de grafo trabajan con un descriptor cada vez y `direction` fija el sentido de las aristas. La política de eliminación del destino forma parte del modelo de dominio: `destroy-source` puede provocar una eliminación en cascada y la limpieza del ciclo de vida de componentes del origen.
 
-[← Componentes Multi](10-multi-components.md) · [Índice](index.md) · [Recursos y servicios →](12-resources.md)
+[← Componentes de registros múltiples](10-multi-components.md) · [Índice](index.md) · [Recursos y servicios →](12-resources.md)

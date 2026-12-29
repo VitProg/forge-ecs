@@ -2,6 +2,8 @@
 
 [Full guide](index.md) · API **0.4.0**
 
+A world owns its entities and gives their IDs a lifetime. Use a saved `EntityGID` for a deferred command, relation, or reference that may outlive the current operation. This chapter explains how reset, loading, destruction, and slot reuse affect that identity.
+
 ```ts
 const ecs = createWorld();
 

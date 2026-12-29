@@ -15,6 +15,7 @@ ForgeECS provides worlds, entities, components, queries, systems, features, even
 - [Limits](docs/en/22-limits.md)
 - [Benchmarks](docs/en/24-benchmarks.md)
 - [Runnable examples](docs/en/examples.md)
+- [ESLint plugin](docs/en/eslint.md)
 
 ## Features
 

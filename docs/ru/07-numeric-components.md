@@ -2,7 +2,7 @@
 
 [Полное руководство](index.md) · API **0.4.0**
 
-numericComponent хранит поля колонками TypedArray, индексированными **Entity.id**. Это выбор storage, а не другой вид сущности:
+Числовые компоненты подходят для данных фиксированной формы, когда приложению удобен layout TypedArray-колонок. Это обычные ECS-компоненты, доступные через те же API сущностей. numericComponent хранит поля колонками TypedArray, индексированными **Entity.id**. Это выбор storage, а не другой вид сущности:
 
 ```ts
 const Position = numericComponent({ x: F32, y: F32 });

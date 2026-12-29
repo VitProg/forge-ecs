@@ -1,4 +1,4 @@
-# Componentes Multi
+# Componentes de registros múltiples
 
 [Guía completa](index.md) · API **0.4.0**
 

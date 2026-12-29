@@ -2,7 +2,7 @@
 
 [Full guide](index.md) · API **0.4.0**
 
-A descriptor is a unique object that carries both runtime identity and a TypeScript data type:
+Descriptors are the stable keys the ECS uses to register each data type while retaining its TypeScript shape. Define one at module scope so every system refers to the same runtime identity. A descriptor is a unique object that carries both runtime identity and a TypeScript data type:
 
 ```ts
 const Position = component(() => {

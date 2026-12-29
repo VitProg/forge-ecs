@@ -1,8 +1,8 @@
-# Systems and Stages
+# Systems and execution order
 
 [Full guide](index.md) · API **0.4.0**
 
-A system is a function `(dt, world) => void` or a lifecycle object. Use `createSystem` for a named constant. Its parameters are inferred automatically, and the contract is checked as soon as it is created.
+Systems apply application rules to entity data. Use them to keep behavior separate from storage and to control ordering, event handling, setup, and cleanup. The host calls the `update`, `fixed`, `late`, and `render` stages when appropriate. The world does not start an automatic loop. System `init` and `destroy` are lifecycle callbacks, not frame stages.
 
 ```ts
 // doc-check: system-factories

@@ -2,6 +2,8 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
+Estas recetas muestran cómo combinar las API de ForgeECS en tareas completas de una aplicación. Úsalas como punto de partida para separar detección de cambios estructurales, conectar el bucle del host o integrar state con eventos. El host conserva el control sobre cuándo se ejecutan las etapas del mundo.
+
 ## Detectar → event → aplicar
 
 Este ejemplo muestra el flujo completo: un detector stable envía comandos y el siguiente sistema cambia la estructura.

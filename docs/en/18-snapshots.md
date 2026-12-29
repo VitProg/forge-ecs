@@ -2,7 +2,7 @@
 
 [Full guide](index.md) · API **0.4.0**
 
-`World.save` returns a JSON string containing a logical snapshot, version 1. `World.load` accepts the string and an optional `(world) => void` callback for restoring game caches.
+Use snapshots when an application needs to persist and later restore world data with its schema registered explicitly. `World.save` returns a JSON string containing a logical snapshot, version 1. `World.load` accepts the string and an optional `(world) => void` callback for restoring game caches.
 
 ```ts
 // doc-check: snapshot

@@ -1,8 +1,8 @@
-# Descriptors и типизация
+# Дескрипторы и типы
 
 [Полное руководство](index.md) · API **0.4.0**
 
-Descriptor — уникальный объект, одновременно содержащий runtime identity и TypeScript-тип данных:
+Descriptors служат стабильными ключами регистрации типов и связывают runtime identity с TypeScript-формой данных. Объявляйте их на уровне модуля, чтобы все системы использовали одну и ту же идентичность. Descriptor — уникальный объект, одновременно содержащий runtime identity и TypeScript-тип данных:
 
 ```ts
 const Position = component(() => {

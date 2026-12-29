@@ -2,6 +2,8 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
+Usa esta página como referencia cuando ya sabes qué descriptor, filtro, sistema u objeto del mundo necesitas y quieres localizar su export público. Para conocer el comportamiento y los patrones de uso, consulta los capítulos enlazados en lugar de tratar la lista como un tutorial.
+
 | Módulo          | Exports principales                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `descriptors`   | `component`, `multiComponent`, `tag`, `relation`, `event`, `resource`; `EntityGID`, `DescriptorOptions`, `DescriptorBase`, `DescriptorKind`, `ValueOptions`, `ValueDef`, `ComponentDef`, `MultiDef`, `TagDef`, `RelationDef`, `EventDef`, `ResourceDef`, `RelationOptions`, `Codec`, `CodecContext`                                                                                  |
@@ -17,17 +19,17 @@ Los constructores de registry se exportan, pero las instancias habituales ya est
 
 ## Objetos que usa la aplicación
 
-| Objeto                   | Cómo obtenerlo                             | Contrato                                     |
-| ------------------------ | ------------------------------------------ | -------------------------------------------- |
-| World                    | `createWorld`                              | [Mundo y entities](05-world-and-entities.md) |
-| Entity                   | `ecs.newEntity` / `ecs.resolve` / query    | [Mundo y entities](05-world-and-entities.md) |
-| Query                    | `ecs.query`                                | [Filtros y recorridos](08-queries.md)        |
-| TypeRegistry             | `ecs.types`                                | [Descriptors](04-descriptors-and-types.md)   |
-| SystemRegistry           | `ecs.systems`                              | [Sistemas](14-systems.md)                    |
-| FeatureRegistry          | `ecs.features`                             | [Features](15-features.md)                   |
-| EventBus / EventReceiver | `ecs.events` / `ecs.registerEventReceiver` | [Eventos](13-events.md)                      |
-| CoreState / StateBase    | `ecs.state` / clase state propia           | [Estado](16-state.md)                        |
-| MultiValue               | `entity.multi`                             | [Componentes Multi](10-multi-components.md)  |
+| Objeto                   | Cómo obtenerlo                             | Contrato                                                     |
+| ------------------------ | ------------------------------------------ | ------------------------------------------------------------ |
+| World                    | `createWorld`                              | [Mundo y entities](05-world-and-entities.md)                 |
+| Entity                   | `ecs.newEntity` / `ecs.resolve` / query    | [Mundo y entities](05-world-and-entities.md)                 |
+| Query                    | `ecs.query`                                | [Filtros y recorridos](08-queries.md)                        |
+| TypeRegistry             | `ecs.types`                                | [Descriptors](04-descriptors-and-types.md)                   |
+| SystemRegistry           | `ecs.systems`                              | [Sistemas](14-systems.md)                                    |
+| FeatureRegistry          | `ecs.features`                             | [Features](15-features.md)                                   |
+| EventBus / EventReceiver | `ecs.events` / `ecs.registerEventReceiver` | [Eventos](13-events.md)                                      |
+| CoreState / StateBase    | `ecs.state` / clase state propia           | [Estado](16-state.md)                                        |
+| MultiValue               | `entity.multi`                             | [Componentes de registros múltiples](10-multi-components.md) |
 
 El punto de importación principal es `forge-ecs`. Importar archivos internos de `src` vincula la aplicación a la ubicación de la implementación y no sustituye al entry point público del paquete.
 

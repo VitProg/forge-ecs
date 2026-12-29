@@ -2,7 +2,7 @@
 
 [Полное руководство](index.md) · API **0.4.0**
 
-World.save возвращает JSON-строку логического snapshot версии 1. World.load принимает её и необязательный callback `(world) => void` для восстановления игровых caches.
+Snapshots пригодятся, когда приложению нужно сохранить и позже восстановить данные мира с заранее зарегистрированной схемой. World.save возвращает JSON-строку логического snapshot версии 1. World.load принимает её и необязательный callback `(world) => void` для восстановления игровых caches.
 
 ```ts
 // doc-check: snapshot
@@ -226,4 +226,4 @@ ecs.dispose();
 
 ---
 
-[← Адресные изменения state](17-detailed-state.md) · [Оглавление](index.md) · [Ошибки, владение и освобождение →](19-errors-and-ownership.md)
+[← Подробные изменения состояния](17-detailed-state.md) · [Оглавление](index.md) · [Ошибки, владение и освобождение →](19-errors-and-ownership.md)

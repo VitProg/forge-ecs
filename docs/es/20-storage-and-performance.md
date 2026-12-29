@@ -2,6 +2,8 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
+Este capítulo explica cómo el almacenamiento actual afecta a la memoria y a la elección del recorrido. Consúltalo al elegir componentes objeto o numéricos, trabajar con IDs dispersos o analizar una carga que quizá se beneficie de otro modo de consulta. Para mediciones, usa los resultados y la metodología del capítulo 24.
+
 ## Almacenamiento Object
 
 Los datos se indexan por entity id, y la presencia se guarda en un bitmap Uint32 para cada tipo. Una consulta intersecta las máscaras obligatorias y resta las excluidas. No es un almacenamiento archetype completo: el coste no depende solo del número de entities coincidentes, sobre todo al construir la caché en un mundo disperso.

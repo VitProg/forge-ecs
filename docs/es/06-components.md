@@ -2,7 +2,7 @@
 
 [Guía completa](index.md) · API **0.4.0**
 
-Un componente se define con una factory que crea datos independientes:
+Los componentes guardan datos propios de cada entidad que los sistemas leen o actualizan, como posición o salud. Mantén el comportamiento en los sistemas y usa componentes para describir los datos que necesitan. Un componente se define con una factory que crea datos independientes:
 
 ```ts
 const Health = component(() => {

@@ -15,6 +15,7 @@ ForgeECS предоставляет миры, сущности, компонен
 - [Ограничения](docs/ru/22-limits.md)
 - [Бенчмарки](docs/ru/24-benchmarks.md)
 - [Каталог примеров](docs/ru/examples.md)
+- [Плагин ESLint](docs/ru/eslint.md)
 
 ## Возможности
 

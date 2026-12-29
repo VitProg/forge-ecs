@@ -1,11 +1,13 @@
-# Tags
+# Теги
 
 [Полное руководство](index.md) · API **0.4.0**
+
+Теги — признаки сущности без собственных данных. Например, `Dead` отмечает погибших, а `Selected` — выбранных. По тегу можно включать сущность в обработку или исключать её из запроса.
 
 ```ts
 const Dead = tag({ name: 'dead' });
 
-// Регистрация: ecs.types.tag(dead).
+// Register the tag with ecs.types.tag(Dead) before use.
 entity.setTag(Dead);
 
 if (entity.has(Dead)) {

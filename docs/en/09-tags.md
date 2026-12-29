@@ -2,10 +2,12 @@
 
 [Full guide](index.md) · API **0.4.0**
 
+Tags are yes/no markers with no per-entity payload. Use them for classifications such as dead or selected so queries and systems can include or skip entities without storing another data record.
+
 ```ts
 const Dead = tag({ name: 'dead' });
 
-// Register with ecs.types.tag(dead).
+// Register the tag with ecs.types.tag(Dead) before use.
 entity.setTag(Dead);
 
 if (entity.has(Dead)) {
