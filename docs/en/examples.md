@@ -2,7 +2,7 @@
 
 Explore 17 small, self-contained programs about individual ForgeECS concepts. For larger browser demonstrations, visit the [Showcase](showcase.md).
 
-For optional higher-level packages, see [Utility AI](utility-ai.md).
+For optional packages, see [Utility AI](utility-ai.md) and [Spatial Index](spatial.md) for nearby point searches.
 
 ## Small runnable examples
 

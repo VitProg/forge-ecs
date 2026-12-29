@@ -15,6 +15,7 @@ try {
     const coreTarball = packWithNpm(root);
     const pluginTarball = packWithNpm(join(root, 'packages', 'eslint-plugin'));
     const utilityAiTarball = packWithNpm(join(root, 'packages', 'utility-ai'));
+    const spatialTarball = await packWithPnpm(join(root, 'packages', 'spatial'));
     const examplesTarball = await packWithPnpm(examplesDirectory);
 
     await writeFile(
@@ -23,7 +24,8 @@ try {
     );
     await writeFile(
         join(consumerDirectory, 'consumer.mjs'),
-        `import { component, createWorld } from '@forge-ecs/core';
+        `import { component, createWorld, tag } from '@forge-ecs/core';
+import { createSpatialIndex } from '@forge-ecs/spatial';
 import plugin from '@forge-ecs/eslint-plugin';
 import {
     createUtilityAI,
@@ -33,10 +35,26 @@ import {
 } from '@forge-ecs/utility-ai';
 
 const Position = component(() => {
-    return { x: 0 };
+    return {
+        x: 0,
+        y: 0,
+    };
 });
+const Hostile = tag({ name: 'Hostile' });
 const world = createWorld();
-world.types.component(Position);
+world.types
+    .component(Position)
+    .tag(Hostile);
+const spatial = createSpatialIndex(world, {
+    position: Position,
+    readPosition(position) {
+        return {
+            x: position.x,
+            y: position.y,
+        };
+    },
+    cellSize: 4,
+});
 const Patrol = defineUtilityAction({
     name: 'Patrol',
     score: () => {
@@ -50,7 +68,10 @@ const Movement = defineUtilityChannel({ actions: [Patrol] });
 const Domain = defineUtilityDomain({ channels: [Movement] });
 const utilityAi = createUtilityAI(world, Domain);
 world.initialize();
-const entity = world.newEntity().set(Position, { x: 3 });
+const entity = world
+    .newEntity()
+    .set(Position, { x: 3, y: 0 })
+    .setTag(Hostile);
 utilityAi.add(entity);
 world.update(1 / 60);
 
@@ -60,17 +81,23 @@ if (entity.read(Position).x !== 4) {
 if (utilityAi.getSnapshot(entity)?.channels[0]?.active?.action !== Patrol) {
     throw new Error('Utility AI selection check failed');
 }
+spatial.update(entity);
+if (spatial.queryRadius({ x: 4, y: 0 }, 0, { allTags: [Hostile] })[0] !== entity) {
+    throw new Error('Spatial package check failed');
+}
 if (!plugin.configs.recommended.rules['forge-ecs/descriptor-name']) {
     throw new Error('ESLint plugin package check failed');
 }
 
 utilityAi.dispose();
+spatial.dispose();
 world.dispose();
 `,
     );
     await writeFile(
         join(consumerDirectory, 'consumer.ts'),
-        `import { component, createWorld } from '@forge-ecs/core';
+        `import { component, createWorld, tag } from '@forge-ecs/core';
+import { createSpatialIndex } from '@forge-ecs/spatial';
 import {
     createUtilityAI,
     defineUtilityAction,
@@ -79,10 +106,26 @@ import {
 } from '@forge-ecs/utility-ai';
 
 const Position = component(() => {
-    return { x: 0 };
+    return {
+        x: 0,
+        y: 0,
+    };
 });
+const Hostile = tag({ name: 'Hostile' });
 const world = createWorld();
-world.types.component(Position);
+world.types
+    .component(Position)
+    .tag(Hostile);
+const spatial = createSpatialIndex(world, {
+    position: Position,
+    readPosition(position) {
+        return {
+            x: position.x,
+            y: position.y,
+        };
+    },
+    cellSize: 4,
+});
 const Patrol = defineUtilityAction({
     name: 'Patrol',
     score: (context) => {
@@ -100,15 +143,24 @@ const Movement = defineUtilityChannel({ actions: [Patrol] });
 const Domain = defineUtilityDomain({ channels: [Movement] });
 const utilityAi = createUtilityAI(world, Domain);
 world.initialize();
-const entity = world.newEntity().set(Position, { x: 3 });
+const entity = world
+    .newEntity()
+    .set(Position, { x: 3, y: 0 })
+    .setTag(Hostile);
 utilityAi.add(entity);
 world.update(1 / 60);
 
 const x: number = entity.read(Position).x;
+spatial.update(entity);
+const nearby = spatial.queryRadius({ x: x, y: 0 }, 0, { allTags: [Hostile] });
+if (nearby[0] !== entity) {
+    throw new Error('Packed spatial type check failed');
+}
 const selected: boolean = utilityAi.getSnapshot(entity)?.channels[0]?.active?.action === Patrol;
 void selected;
 
 utilityAi.dispose();
+spatial.dispose();
 world.dispose();
 void x;
 `,
@@ -139,6 +191,7 @@ void x;
             coreTarball,
             pluginTarball,
             utilityAiTarball,
+            spatialTarball,
             examplesTarball,
         ],
         consumerDirectory,
@@ -172,7 +225,7 @@ void x;
 
     run(process.execPath, [cliPath, 'queries'], consumerDirectory);
     console.log(
-        'Packed core, ESLint plugin, Utility AI, examples CLI, and TypeScript consumer checks passed.',
+        'Packed core, ESLint plugin, Utility AI, Spatial, examples CLI, and TypeScript consumer checks passed.',
     );
 } finally {
     await rm(packageDirectory, { recursive: true, force: true });
@@ -200,14 +253,14 @@ async function packWithPnpm(cwd) {
         }),
     );
 
-    run('pnpm', ['pack', '--pack-destination', packageDirectory], cwd);
+    run('corepack', ['pnpm', 'pack', '--pack-destination', packageDirectory], cwd);
     const names = await readdir(packageDirectory);
     const filename = names.find((name) => {
         return name.endsWith('.tgz') && !before.has(name);
     });
 
     if (!filename) {
-        throw new Error('pnpm pack did not create an examples tarball');
+        throw new Error('pnpm pack did not create a tarball.');
     }
 
     return join(packageDirectory, filename);
@@ -217,7 +270,8 @@ function run(command, args, cwd = root) {
     const result = spawnSync(command, args, {
         cwd,
         encoding: 'utf8',
-        shell: process.platform === 'win32' && ['npm', 'pnpm'].includes(command),
+        shell:
+            process.platform === 'win32' && ['corepack', 'npm', 'pnpm'].includes(command),
     });
 
     if (result.error) {

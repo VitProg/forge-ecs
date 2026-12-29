@@ -37,6 +37,8 @@ Use `state(PlayerState, { stableId: 'game.player' })` for a no-argument state cl
 - `@forge-ecs/core` provides the typed ECS runtime and declarations.
 - `@forge-ecs/eslint-plugin` provides ESLint rules for ForgeECS code.
 - `@forge-ecs/examples` runs the executable example programs.
+- [`@forge-ecs/utility-ai`](packages/utility-ai/README.md) provides typed utility-based action selection.
+- [`@forge-ecs/spatial`](packages/spatial/README.md) provides 2D point-center proximity queries.
 
 ## Install
 

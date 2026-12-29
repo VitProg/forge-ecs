@@ -37,6 +37,8 @@ ForgeECS предоставляет миры, сущности, компонен
 - `@forge-ecs/core` содержит типизированную ECS-библиотеку и декларации.
 - `@forge-ecs/eslint-plugin` предоставляет правила ESLint для ForgeECS.
 - `@forge-ecs/examples` запускает исполняемые примеры.
+- [`@forge-ecs/utility-ai`](packages/utility-ai/README.ru.md) добавляет типизированный выбор действий на основе Utility AI.
+- [`@forge-ecs/spatial`](packages/spatial/README.ru.md) предоставляет 2D-поиск ближайших точечных сущностей.
 
 ## Установка
 

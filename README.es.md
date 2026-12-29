@@ -37,6 +37,8 @@ Para una clase de estado sin argumentos, usa `state(PlayerState, { stableId: 'ga
 - `@forge-ecs/core` ofrece la biblioteca ECS tipada y sus declaraciones.
 - `@forge-ecs/eslint-plugin` proporciona reglas ESLint para ForgeECS.
 - `@forge-ecs/examples` ejecuta los programas de ejemplo.
+- [`@forge-ecs/utility-ai`](packages/utility-ai/README.es.md) añade selección tipada de acciones basada en utilidad.
+- [`@forge-ecs/spatial`](packages/spatial/README.es.md) ofrece búsquedas 2D de entidades puntuales cercanas.
 
 ## Instalación
 

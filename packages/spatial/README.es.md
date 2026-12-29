@@ -1,0 +1,96 @@
+# @forge-ecs/spatial
+
+Una pequeña cuadrícula hash uniforme 2D para encontrar enemigos, objetos u otras entidades puntuales cercanas en un mundo ForgeECS.
+
+## Instalación
+
+```sh
+pnpm add @forge-ecs/core @forge-ecs/spatial
+```
+
+## Inicio rápido
+
+```ts
+import { component, createWorld, tag } from '@forge-ecs/core';
+import { createSpatialIndex } from '@forge-ecs/spatial';
+
+const Position = component(() => {
+    return {
+        x: 0,
+        y: 0,
+    };
+});
+const Hostile = tag({ name: 'Hostile' });
+
+const ecs = createWorld();
+
+ecs.types
+    .component(Position)
+    .tag(Hostile);
+
+const spatial = createSpatialIndex(ecs, {
+    position: Position,
+    readPosition(position) {
+        return {
+            x: position.x,
+            y: position.y,
+        };
+    },
+    cellSize: 8,
+});
+
+ecs.initialize();
+const drone = ecs
+    .newEntity()
+    .set(Position, { x: 4, y: 3 })
+    .setTag(Hostile);
+
+spatial.update(drone);
+
+const nearby = spatial.queryRadius({ x: 0, y: 0 }, 6, {
+    allTags: [Hostile],
+});
+const nearest = spatial.nearest({ x: 0, y: 0 }, 20, {
+    allTags: [Hostile],
+});
+const found = spatial.anyInRadius({ x: 0, y: 0 }, 6);
+
+if (nearby[0] !== drone || nearest !== drone || !found) {
+    throw new Error('Spatial lookup failed.');
+}
+
+spatial.dispose();
+ecs.dispose();
+```
+
+`createSpatialIndex` recibe el `ComponentDef` de posición y un reader tipado. Llama a `update(entity)` después de mover una entidad y a `remove(entity)` cuando se elimina o deja el índice. El paquete no observa los cambios de campos del componente.
+
+## Comportamiento de las consultas
+
+- La cuadrícula almacena centros de puntos 2D. El límite del radio se incluye.
+- `queryRadius` devuelve un nuevo `Entity[]` propiedad del llamador. El orden no está definido y las consultas posteriores no reutilizan el array.
+- `nearest(point, maxRadius)` devuelve la entidad viva más cercana dentro del radio o `undefined`. No se garantiza qué entidad gana en caso de empate.
+- `allTags` usa los tags existentes de ForgeECS. La entidad debe tener todos los tags indicados.
+- `exclude` omite una identidad exacta, incluidos world, epoch, id y generation.
+- `maxCellsPerQuery` limita las celdas del rectángulo de búsqueda. El valor finito predeterminado es 16 384 como política de protección, no como garantía de rendimiento. Si se supera el límite, se lanza `RangeError` sin resultado parcial.
+- Las coordenadas y el radio deben ser finitos. Se rechazan radios negativos y coordenadas de celda inseguras. Las posiciones negativas usan `Math.floor`.
+
+No es un broadphase de física. No comprueba la intersección entre discos de entidades.
+
+## Ciclo de vida
+
+Registra el componente de posición y los tags con `ecs.types` antes de `ecs.initialize()`. El paquete no registra tipos ni sistemas por la aplicación. Después de cambiar una posición, llama a `update`. Tras `ecs.reset()` o cargar un snapshot, llama a `clear()` y vuelve a indexar las entidades necesarias. El paquete no instala un hook oculto de reset/load.
+
+Llama a `spatial.dispose()` antes de cerrar el mundo cuando el índice deje de ser necesario. La operación limpia las entradas. Las llamadas posteriores al índice lanzan `Error`.
+
+## Coste y límites
+
+Una consulta visita las celdas de su región y sus entradas. Una celda densa puede acercar el trabajo a un recorrido completo. Un radio grande puede cubrir muchas celdas y está limitado por `maxCellsPerQuery`. El paquete no promete un coste fijo por frame ni una capacidad fija.
+
+## Desarrollo
+
+```sh
+pnpm --filter @forge-ecs/spatial typecheck
+pnpm --filter @forge-ecs/spatial test
+pnpm --filter @forge-ecs/spatial example
+```

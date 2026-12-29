@@ -30,6 +30,11 @@ jobs:
           corepack pnpm --filter @forge-ecs/utility-ai typecheck
           corepack pnpm --filter @forge-ecs/utility-ai test
           corepack pnpm --filter @forge-ecs/utility-ai example
+      - name: Verify Spatial package
+        run: |
+          corepack pnpm --filter @forge-ecs/spatial typecheck
+          corepack pnpm --filter @forge-ecs/spatial test
+          corepack pnpm --filter @forge-ecs/spatial example
       - name: Typecheck
         run: corepack pnpm typecheck
       - name: Test
