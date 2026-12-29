@@ -1,36 +1,75 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitepress';
 
-const chapterFiles = [
-    '01-concepts', '02-installation', '03-quick-start', '04-descriptors-and-types',
-    '05-world-and-entities', '06-components', '07-numeric-components', '08-queries',
-    '09-tags', '10-multi-components', '11-relations-and-graphs', '12-resources',
-    '13-events', '14-systems', '15-features', '16-state', '17-detailed-state',
-    '18-snapshots', '19-errors-and-ownership', '20-storage-and-performance',
-    '21-recipes', '22-limits', '23-api-reference', '24-benchmarks',
-] as const;
-
 type Language = 'en' | 'es' | 'ru';
+const guideGroups = [
+    { key: 'start', files: ['index', '01-concepts', '02-installation', '03-quick-start', '04-descriptors-and-types'] },
+    { key: 'entities', files: ['05-world-and-entities', '06-components', '07-numeric-components', '09-tags', '10-multi-components'] },
+    { key: 'queries', files: ['08-queries', '11-relations-and-graphs'] },
+    { key: 'app', files: ['12-resources', '13-events', '14-systems', '15-features'] },
+    { key: 'state', files: ['16-state', '17-detailed-state', '18-snapshots'] },
+    { key: 'reference', files: ['19-errors-and-ownership', '20-storage-and-performance', '21-recipes', '22-limits', '23-api-reference', '24-benchmarks', 'ARCHITECTURE', 'FAST-QUERIES'] },
+] as const;
+const exampleGroups = [
+    { key: 'foundation', files: ['basics', 'components-tags'] },
+    { key: 'query', files: ['queries', 'numeric-columns', 'batch-copy', 'multi', 'relations-graphs'] },
+    { key: 'app', files: ['movement', 'resources', 'events', 'systems', 'features'] },
+    { key: 'state', files: ['state-events', 'detailed-state', 'destruction', 'snapshots', 'contracts'] },
+] as const;
+const labels = {
+    en: {
+        start: 'Getting started', entities: 'Entities and data', queries: 'Queries', app: 'Application logic', state: 'State and persistence', reference: 'Architecture and reference',
+        foundation: 'Foundations', query: 'Queries and data operations', examplesApp: 'Application logic', examplesState: 'State, persistence, and safety', guide: 'Guide', examples: 'Examples', references: 'References', language: 'Choose language',
+    },
+    es: {
+        start: 'Primeros pasos', entities: 'Entidades y datos', queries: 'Consultas', app: 'Organización de la lógica', state: 'Estado y persistencia', reference: 'Arquitectura y referencia',
+        foundation: 'Fundamentos', query: 'Consultas y operaciones de datos', examplesApp: 'Lógica de aplicación', examplesState: 'Estado, persistencia y seguridad', guide: 'Guía', examples: 'Ejemplos', references: 'Referencias', language: 'Elegir idioma',
+    },
+    ru: {
+        start: 'Начало работы', entities: 'Сущности и данные', queries: 'Запросы', app: 'Организация логики', state: 'Состояние и сохранение', reference: 'Архитектура и справка',
+        foundation: 'Основы и данные', query: 'Запросы и операции с данными', examplesApp: 'Логика приложения', examplesState: 'Состояние, сохранение и безопасность', guide: 'Руководство', examples: 'Примеры', references: 'Справка', language: 'Выбрать язык',
+    },
+} as const;
+const exampleTitles = {
+    en: { foundation: 'Foundations', query: 'Queries and data operations', examplesApp: 'Application logic', examplesState: 'State, persistence, and safety' },
+    es: { foundation: 'Fundamentos', query: 'Consultas y operaciones de datos', examplesApp: 'Lógica de aplicación', examplesState: 'Estado, persistencia y seguridad' },
+    ru: { foundation: 'Основы и данные', query: 'Запросы и операции с данными', examplesApp: 'Логика приложения', examplesState: 'Состояние, сохранение и безопасность' },
+} as const;
+const prefixFor: Record<Language, string> = { en: '/', es: '/es/', ru: '/ru/' };
 function pageTitle(language: Language, file: string): string {
     const source = readFileSync(new URL(`../../docs/${language}/${file}.md`, import.meta.url), 'utf8');
     return source.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? file;
 }
-
-function sidebar(language: Language, prefix: string, homePath: string, guideLabel: string, referencesLabel: string) {
+function sidebar(language: Language) {
+    const prefix = prefixFor[language];
+    const tr = labels[language];
     return [
         {
-            text: guideLabel,
+            text: tr.guide,
+            items: guideGroups.map((group) => ({
+                text: tr[group.key],
+                collapsed: true,
+                items: group.files.map((file) => ({ text: pageTitle(language, file), link: `${prefix}${file}` })),
+            })),
+        },
+        {
+            text: tr.examples,
+            collapsed: true,
             items: [
-                { text: pageTitle(language, 'index'), link: `${prefix}index` },
                 { text: pageTitle(language, 'examples'), link: `${prefix}examples` },
-                ...chapterFiles.map((name) => ({
-                    text: pageTitle(language, name),
-                    link: `${prefix}${name}`,
-                })),
+                ...exampleGroups.map((group) => {
+                    const titleKey = group.key === 'app' ? 'examplesApp' : group.key === 'state' ? 'examplesState' : group.key;
+                    return {
+                        text: exampleTitles[language][titleKey],
+                        collapsed: true,
+                        items: group.files.map((slug) => ({ text: pageTitle(language, `examples/${slug}`), link: `${prefix}examples/${slug}` })),
+                    };
+                }),
             ],
         },
         {
-            text: referencesLabel,
+            text: tr.references,
+            collapsed: true,
             items: [
                 { text: pageTitle(language, 'ARCHITECTURE'), link: `${prefix}ARCHITECTURE` },
                 { text: pageTitle(language, 'FAST-QUERIES'), link: `${prefix}FAST-QUERIES` },
@@ -38,29 +77,25 @@ function sidebar(language: Language, prefix: string, homePath: string, guideLabe
         },
     ];
 }
-
-const enSidebar = sidebar('en', '/', '/', 'Guide', 'References');
-const esSidebar = sidebar('es', '/es/', '/es/', 'Guía', 'Referencias');
-const ruSidebar = sidebar('ru', '/ru/', '/ru/', 'Руководство', 'Справочные материалы');
-
-function themeConfig(label: string, homePath: string, examplesLabel: string, sidebarItems: ReturnType<typeof sidebar>) {
+const enSidebar = sidebar('en');
+const esSidebar = sidebar('es');
+const ruSidebar = sidebar('ru');
+function themeConfig(guideLabel: string, homePath: string, examplesLabel: string, languageLabel: string, sidebarItems: ReturnType<typeof sidebar>) {
     return {
         nav: [
-            { text: label, link: homePath },
+            { text: guideLabel, link: homePath },
             { text: examplesLabel, link: `${homePath}examples` },
             { text: 'GitHub', link: 'https://github.com/VitProg/forge-ecs' },
         ],
+        langMenuLabel: languageLabel,
         sidebar: sidebarItems,
         search: { provider: 'local' as const },
-        outline: { label },
+        outline: { label: guideLabel },
         socialLinks: [{ icon: 'github', link: 'https://github.com/VitProg/forge-ecs' }],
-        editLink: {
-            pattern: 'https://github.com/VitProg/forge-ecs/edit/main/docs/:path',
-        },
-        lastUpdated: { text: label },
+        editLink: { pattern: 'https://github.com/VitProg/forge-ecs/edit/main/docs/:path' },
+        lastUpdated: { text: guideLabel },
     };
 }
-
 export default defineConfig({
     title: 'ForgeECS',
     description: 'Typed entity-component-system library for TypeScript',
@@ -70,31 +105,11 @@ export default defineConfig({
     markdown: { html: false },
     lastUpdated: true,
     sitemap: { hostname: 'https://vitprog.github.io/forge-ecs/' },
-    rewrites: (sourcePath) => {
-        return sourcePath.startsWith('en/') ? sourcePath.slice(3) : sourcePath;
-    },
-    themeConfig: themeConfig('Documentation', '/', 'Examples', enSidebar),
+    rewrites: (sourcePath) => sourcePath.startsWith('en/') ? sourcePath.slice(3) : sourcePath,
+    themeConfig: themeConfig('Guide', '/', 'Examples', labels.en.language, enSidebar),
     locales: {
-        root: {
-            label: 'English',
-            lang: 'en-US',
-            themeConfig: themeConfig('English', '/', 'Examples', enSidebar),
-        },
-        es: {
-            label: 'Español',
-            lang: 'es-ES',
-            link: '/es/',
-            title: 'ForgeECS',
-            description: 'Biblioteca ECS tipada para TypeScript',
-            themeConfig: themeConfig('Español', '/es/', 'Ejemplos', esSidebar),
-        },
-        ru: {
-            label: 'Русский',
-            lang: 'ru-RU',
-            link: '/ru/',
-            title: 'ForgeECS',
-            description: 'Типизированная ECS-библиотека для TypeScript',
-            themeConfig: themeConfig('Русский', '/ru/', 'Примеры', ruSidebar),
-        },
+        root: { label: 'English', lang: 'en-US', themeConfig: themeConfig('Guide', '/', 'Examples', labels.en.language, enSidebar) },
+        es: { label: 'Español', lang: 'es-ES', link: '/es/', title: 'ForgeECS', description: 'Biblioteca ECS tipada para TypeScript', themeConfig: themeConfig('Guía', '/es/', 'Ejemplos', labels.es.language, esSidebar) },
+        ru: { label: 'Русский', lang: 'ru-RU', link: '/ru/', title: 'ForgeECS', description: 'Типизированная ECS-библиотека для TypeScript', themeConfig: themeConfig('Руководство', '/ru/', 'Примеры', labels.ru.language, ruSidebar) },
     },
 });
