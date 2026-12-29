@@ -49,12 +49,7 @@ class PlayerState extends StateBase<PlayerDirty, { health: number }> {
     }
 }
 
-const player = state(
-    () => {
-        return new PlayerState();
-    },
-    { stableId: 'example.player' },
-);
+const player = state(PlayerState, { stableId: 'example.player' });
 const damage = event<{ amount: number }>();
 
 /** The feature connects state and events without directly calling another feature. */

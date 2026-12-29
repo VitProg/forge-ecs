@@ -27,6 +27,10 @@ ForgeECS предоставляет миры, сущности, компонен
 - Независимые event receivers, typed state и dirty notifications
 - Batch, clone, copy и JSON snapshots с явными schema ID и codecs
 
+## State descriptors
+
+Для класса состояния без аргументов используйте `state(PlayerState, { stableId: 'game.player' })`. Форма с factory остаётся доступной, если при создании нужны захваченные значения или дополнительная логика. Каждому state descriptor нужен непустой `stableId`, чтобы безопасно сопоставлять сохранённые данные между версиями.
+
 ## Установка
 
 После первой публикации в npm пакет будет устанавливаться под именем `forge-ecs`:

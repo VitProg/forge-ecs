@@ -29,12 +29,7 @@ class PlayerState extends StateBase<PlayerDirty, { health: number; fuel: number 
     }
 }
 
-const playerState = state(
-    () => {
-        return new PlayerState();
-    },
-    { stableId: 'game.player.v1' },
-);
+const playerState = state(PlayerState, { stableId: 'game.player.v1' });
 const ecs = createWorld();
 
 ecs.state.register(playerState);
@@ -103,7 +98,7 @@ changedEvent содержит `{ state, dirty }`. state — **живая ссы�
 
 ## Регистрация и безопасная мутация
 
-`state(factory, options?)` создаёт descriptor. `world.state.register(def)` вызывает factory один раз для этого world, привязывает state к world host и возвращает конкретный instance. Повторный register того же descriptor в registry завершается ошибкой. `world.state.get(def)` требует существующий узел, `tryGet(def)` возвращает `undefined`, если descriptor ещё не зарегистрирован. Выбирайте get внутри кода с гарантированным bootstrap, а tryGet — при необязательной интеграции.
+`state(StateClass, { stableId })` создаёт descriptor напрямую из класса состояния без аргументов. Форма с factory `state(() => new StateClass(), { stableId })` остаётся доступной для создания с замыканием или дополнительной логикой. Каждому state descriptor нужен непустой `stableId`, по которому данные сопоставляются при загрузке snapshot. `world.state.register(def)` вызывает factory один раз для этого world, привязывает state к world host и возвращает конкретный instance. Повторный register того же descriptor в registry завершается ошибкой. `world.state.get(def)` требует существующий узел, `tryGet(def)` возвращает `undefined`, если descriptor ещё не зарегистрирован. Выбирайте get внутри кода с гарантированным bootstrap, а tryGet — при необязательной интеграции.
 
 `read()` возвращает shallow-readonly view и живой объект данных. Это защита TypeScript от прямой записи на верхнем уровне, а не runtime freeze или deep immutable value. Изменять поля следует setter-ами StateBase или через `mutable()` с обязательным `markChanged(mask)` после ручной правки. Setter с `Object.is` не помечает повторное значение как изменённое; approximate setter также проверяет конечные числа и epsilon.
 

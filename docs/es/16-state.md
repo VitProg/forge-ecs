@@ -29,12 +29,7 @@ class PlayerState extends StateBase<PlayerDirty, { health: number; fuel: number 
     }
 }
 
-const playerState = state(
-    () => {
-        return new PlayerState();
-    },
-    { stableId: 'game.player.v1' },
-);
+const playerState = state(PlayerState, { stableId: 'game.player.v1' });
 const ecs = createWorld();
 
 ecs.state.register(playerState);
@@ -103,7 +98,7 @@ El CoreState de bajo nivel puede integrarse con un StateHost propio; el host pro
 
 ## Registro y mutación segura
 
-`state(factory, options?)` crea un descriptor. `world.state.register(def)` ejecuta la factory una vez para ese world, conecta state al host del mundo y devuelve la instancia concreta. Volver a registrar el mismo descriptor en el registry produce un error. `world.state.get(def)` exige un nodo existente, mientras que `tryGet(def)` devuelve `undefined` si el descriptor aún no está registrado. Usa `get` cuando el bootstrap garantice su existencia y `tryGet` para una integración opcional.
+`state(StateClass, { stableId })` crea un descriptor directamente a partir de una clase de estado sin argumentos. La forma con factory `state(() => new StateClass(), { stableId })` sigue disponible para crear instancias con lógica o valores capturados. Cada descriptor de estado requiere un `stableId` no vacío para asociar los datos al cargar un snapshot. `world.state.register(def)` ejecuta la factory una vez para ese world, conecta state al host del mundo y devuelve la instancia concreta. Volver a registrar el mismo descriptor en el registry produce un error. `world.state.get(def)` exige un nodo existente, mientras que `tryGet(def)` devuelve `undefined` si el descriptor aún no está registrado. Usa `get` cuando el bootstrap garantice su existencia y `tryGet` para una integración opcional.
 
 `read()` devuelve una vista shallow-readonly y el objeto de datos vivo. Protege con TypeScript frente a escrituras en el nivel superior, pero no congela el objeto en runtime ni vuelve inmutable el valor anidado. Modifica campos mediante setters de StateBase o a través de `mutable()`, llamando después obligatoriamente a `markChanged(mask)` si escribes manualmente. Un setter que usa `Object.is` no marca como cambiado el mismo valor; el setter aproximado también comprueba que los números sean finitos y que epsilon sea válido.
 

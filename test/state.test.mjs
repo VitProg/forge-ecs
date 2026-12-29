@@ -84,12 +84,51 @@ test('state setters compare values, validate masks and expose shallow readonly v
     }, /32 bits/);
 });
 
+test('state accepts class constructors and keeps factory overloads distinct', () => {
+    const descriptor = defineState(PlayerState, { stableId: 'state.constructor.player' });
+    const core = new CoreState(host());
+    const first = core.register(descriptor);
+    const second = new CoreState(host())
+        .register(descriptor);
+
+    assert.ok(first instanceof PlayerState);
+    assert.ok(second instanceof PlayerState);
+    assert.notEqual(first, second);
+
+    function makePlayerState() {
+        return new PlayerState();
+    }
+
+    const functionFactory = defineState(makePlayerState, {
+        stableId: 'state.constructor.function-factory',
+    });
+
+    assert.ok(
+        new CoreState(host())
+            .register(functionFactory) instanceof PlayerState,
+    );
+
+    let factoryCalls = 0;
+
+    assert.throws(() => {
+        return defineState(() => {
+            factoryCalls++;
+
+            return new PlayerState();
+        }, undefined);
+    }, /State requires a non-empty stableId/);
+    assert.equal(factoryCalls, 0);
+});
+
 test('state resource alias preserves identity and disposal is exactly once', () => {
     const env = host();
     const core = new CoreState(env);
-    const player = defineState(() => {
-        return new PlayerState();
-    });
+    const player = defineState(
+        () => {
+            return new PlayerState();
+        },
+        { stableId: 'state.resource.player' },
+    );
     const value = core.register(player);
 
     assert.equal(core.get(player), value);
@@ -100,9 +139,12 @@ test('state resource alias preserves identity and disposal is exactly once', () 
     }, /already registered/);
     assert.equal(
         core.tryGet(
-            defineState(() => {
-                return new PlayerState();
-            }),
+            defineState(
+                () => {
+                    return new PlayerState();
+                },
+                { stableId: 'state.resource.missing' },
+            ),
         ),
         undefined,
     );
@@ -118,9 +160,12 @@ test('state resource alias preserves identity and disposal is exactly once', () 
 test('state dispatch coalesces changes and both receivers observe the same batch', () => {
     const env = host();
     const core = new CoreState(env);
-    const player = defineState(() => {
-        return new PlayerState();
-    });
+    const player = defineState(
+        () => {
+            return new PlayerState();
+        },
+        { stableId: 'state.dispatch.player' },
+    );
     const value = core.register(player);
     const first = env.events.registerEventReceiver(player.changedEvent);
     const second = env.events.registerEventReceiver(player.changedEvent);
@@ -153,12 +198,18 @@ test('state dispatch coalesces changes and both receivers observe the same batch
 test('all state batches detach before sends; changes during dispatch survive for the next barrier', () => {
     const env = host();
     const core = new CoreState(env);
-    const one = defineState(() => {
-        return new PlayerState();
-    });
-    const two = defineState(() => {
-        return new PlayerState();
-    });
+    const one = defineState(
+        () => {
+            return new PlayerState();
+        },
+        { stableId: 'state.batch.one' },
+    );
+    const two = defineState(
+        () => {
+            return new PlayerState();
+        },
+        { stableId: 'state.batch.two' },
+    );
     const first = core.register(one);
     const second = core.register(two);
     const observations = [];
@@ -244,9 +295,12 @@ test('detailed batches replace general events and clear only detached data', () 
 
     const env = host();
     const core = new CoreState(env);
-    const descriptor = defineState(() => {
-        return new Storage();
-    });
+    const descriptor = defineState(
+        () => {
+            return new Storage();
+        },
+        { stableId: 'state.detailed.storage' },
+    );
     const storage = core.register(descriptor);
     const detailed = env.events.registerEventReceiver(detailEvent);
     const general = env.events.registerEventReceiver(descriptor.changedEvent);
@@ -272,9 +326,12 @@ test('detailed batches replace general events and clear only detached data', () 
 test('failed dispatch restores uncompleted masks without dropping new changes', () => {
     const env = host();
     const core = new CoreState(env);
-    const descriptor = defineState(() => {
-        return new PlayerState();
-    });
+    const descriptor = defineState(
+        () => {
+            return new PlayerState();
+        },
+        { stableId: 'state.failed.player' },
+    );
     const state = core.register(descriptor);
 
     state.setHealth(80);
@@ -304,12 +361,8 @@ test('flat state snapshot validates before apply and preserves state/resource id
         },
         { stableId: 'player' },
     );
-    const unsaved = defineState(() => {
-        return new PlayerState();
-    });
     const state = core.register(descriptor);
 
-    core.register(unsaved);
     state.setHealth(80);
 
     const snapshot = JSON.parse(JSON.stringify(core.save(context)));
@@ -434,6 +487,7 @@ test('dispose continues after failing state cleanup and stable IDs cannot collid
                 return new PlayerState();
             },
             {
+                stableId: 'two',
                 onDelete: () => {
                     return disposed++;
                 },

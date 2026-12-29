@@ -113,9 +113,12 @@ class Health extends StateBase<Dirty, { health: number }> {
     }
 }
 
-const healthDef = state(() => {
-    return new Health();
-});
+const healthDef = state(
+    () => {
+        return new Health();
+    },
+    { stableId: 'consumer.health' },
+);
 
 class Game extends FeatureBase {
     override registerTypes(w: ReturnType<typeof createWorld>): void {

@@ -415,9 +415,12 @@ test('real World integrates feature services, receiver-driven state, barriers an
         }
     }
 
-    const player = state(() => {
-        return new PlayerState();
-    });
+    const player = state(
+        () => {
+            return new PlayerState();
+        },
+        { stableId: 'state.feature.lifecycle.player' },
+    );
     const damage = event();
     const position = component(() => {
         return { x: 0 };
@@ -514,9 +517,12 @@ test('real World boot failure disposes feature services and state despite system
         }
     }
 
-    const player = state(() => {
-        return new PlayerState();
-    });
+    const player = state(
+        () => {
+            return new PlayerState();
+        },
+        { stableId: 'state.feature.failure.player' },
+    );
     const service = resource({
         onDelete: () => {
             resourceDestroyed++;

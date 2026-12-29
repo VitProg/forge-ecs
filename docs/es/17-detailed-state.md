@@ -60,9 +60,7 @@ class StorageState extends StateBase<1, { revision: number }> {
     }
 }
 
-const storageState = state(() => {
-    return new StorageState();
-});
+const storageState = state(StorageState, { stableId: 'game.storage.v1' });
 const ecs = createWorld();
 const storage = ecs.state.register(storageState);
 const receiver = ecs.registerEventReceiver(slotChanged);

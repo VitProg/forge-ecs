@@ -282,13 +282,23 @@ export interface StateChanged<S extends StateNode> {
     readonly dirty: Parameters<S['markChanged']>[0];
 }
 /** Save codec reads typed data; complex fields require explicit validation and restoration. */
-export interface StateOptions<S extends StateNode> extends DescriptorOptions {
+export interface StateOptions<S extends StateNode> extends Omit<
+    DescriptorOptions,
+    'stableId'
+> {
+    readonly stableId: string;
+
     readonly codec?: Codec<ReturnType<S['read']>>;
 
     readonly onDelete?: (state: S) => void;
 }
 /** State descriptor is the only key for access, changed events, and resource alias. */
-export interface StateDef<S extends StateNode> extends DescriptorOptions {
+export interface StateDef<S extends StateNode> extends Omit<
+    DescriptorOptions,
+    'stableId'
+> {
+    readonly stableId: string;
+
     readonly key: symbol;
 
     readonly create: () => S;
@@ -302,11 +312,35 @@ export interface StateDef<S extends StateNode> extends DescriptorOptions {
     readonly options: StateOptions<S>;
 }
 
-/** Creates a unique typed descriptor; the name is not used as a lookup key. */
+/** Constructor form avoids a wrapper; factories remain available for closure-based state. */
 export function state<S extends StateNode>(
     create: () => S,
-    options: StateOptions<S> = {},
+    options: StateOptions<S>,
+): StateDef<S>;
+export function state<S extends StateBase<any, any>>(
+    create: new () => S,
+    options: StateOptions<S>,
+): StateDef<S>;
+export function state<S extends StateNode>(
+    createOrConstructor: (() => S) | (new () => S),
+    options: StateOptions<S>,
 ): StateDef<S> {
+    if (
+        !options ||
+        typeof options.stableId !== 'string' ||
+        options.stableId.length === 0
+    ) {
+        throw new Error('State requires a non-empty stableId');
+    }
+
+    const candidate = createOrConstructor as (() => S) & { prototype?: object };
+    const prototype = candidate.prototype;
+    const create =
+        prototype && prototype instanceof StateBase
+            ? () => {
+                  return new (createOrConstructor as new () => S)();
+              }
+            : (createOrConstructor as () => S);
     const debug = options.name === undefined ? {} : { name: options.name };
 
     return Object.freeze({

@@ -95,9 +95,7 @@ class PointsState extends StateBase<1, { total: number }> {
     }
 }
 
-const pointsState = state(() => {
-    return new PointsState();
-});
+const pointsState = state(PointsState, { stableId: 'game.points' });
 
 class PointsFeature extends FeatureBase {
     override registerState(world: World): void {

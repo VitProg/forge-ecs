@@ -33,18 +33,30 @@ class Player extends StateBase<Dirty, { health: number; name: string }> {
     }
 }
 
+class PlayerWithSeed extends StateBase<Dirty, { health: number }> {
+    constructor(seed: number) {
+        super({ health: seed }, Dirty.Health);
+    }
+}
+
 declare const host: StateHost;
 const core = new CoreState(host);
-const descriptor = state(() => {
-    return new Player();
-});
+const descriptor = state(Player, { stableId: 'types.player.constructor' });
 const registered: Player = core.register(descriptor);
 const fromGet: Player = core.get(descriptor);
 const fromTry: Player | undefined = core.tryGet(descriptor);
+const factoryDescriptor = state(
+    () => {
+        return new Player();
+    },
+    { stableId: 'types.player.factory' },
+);
+const factoryRegistered: Player = core.register(factoryDescriptor);
 
 registered.setHealth(20);
 fromGet.setName('Pilot');
 fromTry?.setHealth(10);
+factoryRegistered.setName('Factory');
 // @ts-expect-error State absence cannot be ignored.
 core.tryGet(descriptor)
     .setHealth(50);
@@ -62,6 +74,12 @@ host.sendEvent(descriptor.changedEvent, { state: registered, dirty: 4 });
 host.sendEvent(descriptor.changedEvent, { state: { health: 10 }, dirty: 1 });
 // @ts-expect-error Resource alias preserves the state type.
 host.setResource(descriptor.resource, { name: 'Player' });
+// @ts-expect-error stableId is required for every state descriptor.
+state(() => {
+    return new Player();
+});
+// @ts-expect-error State constructors must be callable without arguments.
+state(PlayerWithSeed, { stableId: 'types.player.seeded' });
 
 state(
     () => {

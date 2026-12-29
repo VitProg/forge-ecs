@@ -29,12 +29,7 @@ class PlayerState extends StateBase<PlayerDirty, { health: number; fuel: number 
     }
 }
 
-const playerState = state(
-    () => {
-        return new PlayerState();
-    },
-    { stableId: 'game.player.v1' },
-);
+const playerState = state(PlayerState, { stableId: 'game.player.v1' });
 const ecs = createWorld();
 
 ecs.state.register(playerState);
@@ -103,7 +98,7 @@ Low-level CoreState can work with your StateHost. The host provides `sendEvent`,
 
 ## Registration and safe mutation
 
-`state(factory, options?)` creates a descriptor. `world.state.register(def)` calls the factory once for that world, binds the state to the world host, and returns the concrete instance. Registering the same descriptor again in the registry throws. `world.state.get(def)` requires an existing node. `tryGet(def)` returns `undefined` if the descriptor has not been registered. Use `get` where bootstrap is guaranteed and `tryGet` for optional integrations.
+`state(StateClass, { stableId })` creates a descriptor directly from a no-argument state class. The factory form `state(() => new StateClass(), { stableId })` remains available for closure-based creation. Every state descriptor requires a non-empty `stableId`, which is used to match state data across saved snapshots. `world.state.register(def)` calls the factory once for that world, binds the state to the world host, and returns the concrete instance. Registering the same descriptor again in the registry throws. `world.state.get(def)` requires an existing node. `tryGet(def)` returns `undefined` if the descriptor has not been registered. Use `get` where bootstrap is guaranteed and `tryGet` for optional integrations.
 
 `read()` returns a shallow-readonly view and a live data object. This is TypeScript protection against direct top-level writes, not a runtime freeze or deeply immutable value. Change fields through StateBase setters or use `mutable()` and call `markChanged(mask)` after manual edits. A setter using `Object.is` does not mark an unchanged value. The approximate setter also validates finite numbers and epsilon.
 

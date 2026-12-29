@@ -44,9 +44,7 @@ class StoreState extends StateBase<1, { revision: number }> {
         };
     }
 }
-const Store = state(() => {
-    return new StoreState();
-});
+const Store = state(StoreState, { stableId: 'example.detailed-store' });
 const ecs = createWorld();
 const store = ecs.state.register(Store);
 const changes = ecs.registerEventReceiver(SlotChanged);

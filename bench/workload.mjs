@@ -283,9 +283,12 @@ export function runWorkload({ entities = 10000, iterations = 100, warmup = 20 } 
                     }
                 }
 
-                const counterState = state(() => {
-                    return new Counter();
-                });
+                const counterState = state(
+                    () => {
+                        return new Counter();
+                    },
+                    { stableId: 'bench.workload.counter-state' },
+                );
                 const increment = event();
                 const world = createWorld();
                 const counterStateInstance = world.state.register(counterState);
