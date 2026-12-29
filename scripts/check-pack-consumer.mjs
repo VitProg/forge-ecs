@@ -93,7 +93,7 @@ try {
     );
     const listing = run(process.execPath, [cliPath, '--list'], consumerDirectory);
     const slugs = listing.stdout.trim()
-.split(/\r?\n/);
+        .split(/\r?\n/);
 
     if (slugs.length !== 17) {
         throw new Error(`Expected 17 installed examples, found ${slugs.length}`);
