@@ -1,6 +1,6 @@
 {
     "name": "@forge-ecs/core",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "type": "module",
     "private": false,
     "author": "VitProg",
@@ -14,7 +14,14 @@
         "url": "https://github.com/VitProg/forge-ecs/issues"
     },
     "packageManager": "pnpm@12.31.0",
-    "description": "Самостоятельная ForgeECS-библиотека для TypeScript со встроенными features, state и events",
+    "description": "Typed TypeScript entity component system for games, with numeric storage, queries, events, and state.",
+    "keywords": [
+        "ecs",
+        "entity-component-system",
+        "typescript",
+        "game-development",
+        "game-engine"
+    ],
     "exports": {
         ".": {
             "types": "./dist/src/index.d.ts",
