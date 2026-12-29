@@ -22,6 +22,7 @@ function sidebar(language: Language, prefix: string, homePath: string, guideLabe
             text: guideLabel,
             items: [
                 { text: pageTitle(language, 'index'), link: `${prefix}index` },
+                { text: pageTitle(language, 'examples'), link: `${prefix}examples` },
                 ...chapterFiles.map((name) => ({
                     text: pageTitle(language, name),
                     link: `${prefix}${name}`,
@@ -42,10 +43,11 @@ const enSidebar = sidebar('en', '/', '/', 'Guide', 'References');
 const esSidebar = sidebar('es', '/es/', '/es/', 'Guía', 'Referencias');
 const ruSidebar = sidebar('ru', '/ru/', '/ru/', 'Руководство', 'Справочные материалы');
 
-function themeConfig(label: string, homePath: string, sidebarItems: ReturnType<typeof sidebar>) {
+function themeConfig(label: string, homePath: string, examplesLabel: string, sidebarItems: ReturnType<typeof sidebar>) {
     return {
         nav: [
             { text: label, link: homePath },
+            { text: examplesLabel, link: `${homePath}examples` },
             { text: 'GitHub', link: 'https://github.com/VitProg/forge-ecs' },
         ],
         sidebar: sidebarItems,
@@ -71,12 +73,12 @@ export default defineConfig({
     rewrites: (sourcePath) => {
         return sourcePath.startsWith('en/') ? sourcePath.slice(3) : sourcePath;
     },
-    themeConfig: themeConfig('Documentation', '/', enSidebar),
+    themeConfig: themeConfig('Documentation', '/', 'Examples', enSidebar),
     locales: {
         root: {
             label: 'English',
             lang: 'en-US',
-            themeConfig: themeConfig('English', '/', enSidebar),
+            themeConfig: themeConfig('English', '/', 'Examples', enSidebar),
         },
         es: {
             label: 'Español',
@@ -84,7 +86,7 @@ export default defineConfig({
             link: '/es/',
             title: 'ForgeECS',
             description: 'Biblioteca ECS tipada para TypeScript',
-            themeConfig: themeConfig('Español', '/es/', esSidebar),
+            themeConfig: themeConfig('Español', '/es/', 'Ejemplos', esSidebar),
         },
         ru: {
             label: 'Русский',
@@ -92,7 +94,7 @@ export default defineConfig({
             link: '/ru/',
             title: 'ForgeECS',
             description: 'Типизированная ECS-библиотека для TypeScript',
-            themeConfig: themeConfig('Русский', '/ru/', ruSidebar),
+            themeConfig: themeConfig('Русский', '/ru/', 'Примеры', ruSidebar),
         },
     },
 });

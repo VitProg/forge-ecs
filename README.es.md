@@ -14,6 +14,7 @@ ForgeECS ofrece mundos, entidades, componentes, consultas, sistemas, features, e
 - [Arquitectura](docs/es/ARCHITECTURE.md)
 - [Límites](docs/es/22-limits.md)
 - [Benchmarks](docs/es/24-benchmarks.md)
+- [Catálogo de ejemplos](docs/es/examples.md)
 
 ## Funcionalidades
 

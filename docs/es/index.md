@@ -4,7 +4,7 @@ ECS tipado e independiente para TypeScript. Versión de la API **0.4.0**. Esta g
 
 ## Por dónde empezar
 
-Para una primera lectura, consulta [conceptos básicos](01-concepts.md), [instalación](02-installation.md) y [un ejemplo funcional](03-quick-start.md). Para organizar una feature de juego, continúa con [componentes](06-components.md), [consultas](08-queries.md), [sistemas](14-systems.md) y [features](15-features.md).
+Para una primera lectura, consulta [conceptos básicos](01-concepts.md), [instalación](02-installation.md) y [un ejemplo funcional](03-quick-start.md). El [catálogo de ejemplos ejecutables](examples.md) describe los 17 programas independientes, las API que muestran, sus comprobaciones y su código fuente. Para organizar una feature de juego, continúa con [componentes](06-components.md), [consultas](08-queries.md), [sistemas](14-systems.md) y [features](15-features.md).
 
 Si necesitas acceder a la entidad y a sus datos, empieza por `forEachEntityComponents` y `forEachStableEntityComponents` en el capítulo de consultas. Para usar `for...of`, puedes recorrer la consulta directamente o usar `iterate` y `iterateComponents`.
 

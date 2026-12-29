@@ -10,6 +10,8 @@ pnpm examples
 
 El comando compila el proyecto y ejecuta automáticamente cada archivo compilado `examples/*.ts` en un proceso Node.js independiente. Se requiere Node.js 22 o posterior y las dependencias instaladas del repositorio. Los ejemplos importan el código fuente local y pueden ejecutarse antes de la primera publicación en npm.
 
+Para consultar la descripción de cada programa, las API que cubre, sus comprobaciones y el enlace al código, ve al [catálogo de ejemplos ejecutables](../docs/es/examples.md).
+
 ## Programas
 
 | Archivo               | Enfoque                                                                          |

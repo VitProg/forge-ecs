@@ -10,6 +10,8 @@ pnpm examples
 
 The command compiles the project and automatically runs every compiled `examples/*.ts` file in a separate Node.js process. It requires Node.js 22 or newer and the repository's installed pnpm dependencies. The examples import the local source tree so they can be used before the first npm release.
 
+For descriptions of every program, its API coverage, runtime assertions, and source link, see the [runnable examples catalog](../docs/en/examples.md).
+
 ## Programs
 
 | File                  | Focus                                                                                 |

@@ -4,7 +4,7 @@ A standalone, typed ECS for TypeScript. This is the main documentation for API v
 
 ## Where to start
 
-For an introduction, read [core concepts](01-concepts.md), [installation](02-installation.md), and the [working quick start](03-quick-start.md). For a gameplay feature, continue with [components](06-components.md), [queries](08-queries.md), [systems](14-systems.md), and [features](15-features.md).
+For an introduction, read [core concepts](01-concepts.md), [installation](02-installation.md), and the [working quick start](03-quick-start.md). The [runnable examples catalog](examples.md) describes all 17 standalone programs, their API coverage, assertions, and source files. For a gameplay feature, continue with [components](06-components.md), [queries](08-queries.md), [systems](14-systems.md), and [features](15-features.md).
 
 If a callback needs both an entity and its data, start with `forEachEntityComponents` or `forEachStableEntityComponents` in the queries chapter. For `for...of`, use the query directly, `iterate`, or `iterateComponents`.
 

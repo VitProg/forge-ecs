@@ -4,7 +4,7 @@
 
 ## С чего начать
 
-Для первого знакомства пройдите [основные понятия](01-concepts.md), [установку](02-installation.md) и [работающий пример](03-quick-start.md). Для игровой feature затем прочитайте [компоненты](06-components.md), [запросы](08-queries.md), [системы](14-systems.md) и [features](15-features.md).
+Для первого знакомства пройдите [основные понятия](01-concepts.md), [установку](02-installation.md) и [работающий пример](03-quick-start.md). В [каталоге исполняемых примеров](examples.md) описаны все 17 программ, используемые API, проверки и ссылки на исходники. Для игровой feature затем прочитайте [компоненты](06-components.md), [запросы](08-queries.md), [системы](14-systems.md) и [features](15-features.md).
 
 Если нужен доступ к entity вместе с данными, начните с forEachEntityComponents/forEachStableEntityComponents в разделе запросов. Если нужен for...of — используйте query напрямую, iterate или iterateComponents.
 

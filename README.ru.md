@@ -14,6 +14,7 @@ ForgeECS предоставляет миры, сущности, компонен
 - [Архитектура](docs/ru/ARCHITECTURE.md)
 - [Ограничения](docs/ru/22-limits.md)
 - [Бенчмарки](docs/ru/24-benchmarks.md)
+- [Каталог примеров](docs/ru/examples.md)
 
 ## Возможности
 
