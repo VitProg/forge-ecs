@@ -77,6 +77,7 @@ const DroneAI = defineUtilityDomain({
 });
 
 const ecs = createWorld();
+
 ecs.types
     .component(Sensor)
     .component(Weapon);
