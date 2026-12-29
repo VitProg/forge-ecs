@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { brandSeoHead } from './brand-seo.mts';
 import { defineConfig } from 'vitepress';
 
 type Language = 'en' | 'es' | 'ru';
@@ -83,6 +85,7 @@ const esSidebar = sidebar('es');
 const ruSidebar = sidebar('ru');
 function themeConfig(guideLabel: string, homePath: string, examplesLabel: string, languageLabel: string, sidebarItems: ReturnType<typeof sidebar>) {
     return {
+        logo: { light: '/brand/logo-light.svg', dark: '/brand/logo.svg', alt: 'ForgeECS' },
         nav: [
             { text: guideLabel, link: homePath },
             { text: examplesLabel, link: `${homePath}examples` },
@@ -100,12 +103,14 @@ function themeConfig(guideLabel: string, homePath: string, examplesLabel: string
 export default defineConfig({
     title: 'ForgeECS',
     description: 'Typed entity-component-system library for TypeScript',
-    base: '/forge-ecs/',
+    base: process.env.VITEPRESS_BASE ?? '/forge-ecs/',
     srcDir: '../docs',
+    vite: { publicDir: fileURLToPath(new URL('../public/', import.meta.url)) },
+    transformHead: brandSeoHead,
     cleanUrls: true,
     markdown: { html: false },
     lastUpdated: true,
-    sitemap: { hostname: 'https://vitprog.github.io/forge-ecs/' },
+    sitemap: { hostname: process.env.VITEPRESS_SITE_ORIGIN ?? 'https://forge-ecs.vikbite.eu/' },
     rewrites: (sourcePath) => sourcePath.startsWith('en/') ? sourcePath.slice(3) : sourcePath,
     themeConfig: themeConfig('Guide', '/', 'Examples', labels.en.language, enSidebar),
     locales: {

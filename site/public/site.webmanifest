@@ -1,0 +1,22 @@
+{
+    "name": "ForgeECS",
+    "short_name": "ForgeECS",
+    "description": "Typed entity-component-system library for TypeScript",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#00382D",
+    "theme_color": "#00382D",
+    "icons": [
+        {
+            "src": "./brand/android-chrome-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "./brand/android-chrome-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

@@ -1,0 +1,4 @@
+forge-ecs.vikbite.eu {
+    import security_headers
+    reverse_proxy forge-ecs-docs:8080
+}

@@ -2,6 +2,7 @@
     "name": "@forge-ecs/eslint-plugin",
     "version": "0.1.0",
     "description": "ESLint rules for safe ForgeECS query and descriptor usage",
+    "homepage": "https://forge-ecs.vikbite.eu/eslint",
     "type": "module",
     "exports": {
         ".": {
