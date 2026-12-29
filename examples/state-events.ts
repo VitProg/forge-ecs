@@ -7,7 +7,7 @@ enum PlayerDirty {
     All = 1,
 }
 
-/** Доменные setters сохраняют типы и инкапсулируют dirty-маску. */
+/** Domain setters preserve types and encapsulate the dirty mask. */
 class PlayerState extends StateBase<PlayerDirty, { health: number }> {
     constructor() {
         super({ health: 100 }, PlayerDirty.All);
@@ -26,7 +26,7 @@ const player = state(
 );
 const damage = event<{ amount: number }>();
 
-/** Feature связывает state и события, не обращаясь к другой feature напрямую. */
+/** The feature connects state and events without directly calling another feature. */
 class PlayerFeature extends FeatureBase {
     override registerTypes(world: World): void {
         world.types.event(damage);
@@ -55,7 +55,7 @@ const second = world.registerEventReceiver(player.changedEvent);
 
 world.sendEvent(damage, { amount: 15 });
 world.sendEvent(damage, { amount: 10 });
-world.update(1 / 60); // Встроенный barrier объединит два изменения в один ChangedEvent.
+world.update(1 / 60); // The built-in barrier combines both mutations into one change event.
 
 let changes = 0;
 
@@ -83,5 +83,5 @@ if (changes !== 2 || world.state.hasChanges()) {
 
 world.dispose();
 console.log(
-    'state-events: feature → два damage → один state batch → два независимых receiver; cleanup OK',
+    'state-events: feature, batched damage, independent change receivers, cleanup',
 );

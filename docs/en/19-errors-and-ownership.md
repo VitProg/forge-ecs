@@ -1,7 +1,5 @@
 # Errors, ownership, and cleanup
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 The core model is synchronous. Exceptions propagate to the calling host. Query and stage guards are removed in `finally`. Changed gameplay values are not rolled back automatically.

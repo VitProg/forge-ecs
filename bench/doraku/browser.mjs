@@ -24,7 +24,7 @@ try {
                   return globalThis.gc();
               }
             : () => {
-                  // Дополнительных действий не требуется.
+                  // No additional action is required.
               },
     });
     const result = {

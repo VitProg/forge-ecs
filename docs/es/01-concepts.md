@@ -1,7 +1,5 @@
 # Conceptos básicos
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 **World** es un contenedor independiente de entidades, datos, sistemas y eventos. Los mundos no comparten entidades ni recursos. Un mundo no es un singleton global.

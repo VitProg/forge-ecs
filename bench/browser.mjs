@@ -1,6 +1,6 @@
 import { runWorkload } from './workload.mjs';
 
-// Синхронный запуск module до load работает и при headless --dump-dom без виртуального clock.
+// Synchronous module startup before load also works in headless --dump-dom without a virtual clock.
 {
     const output = document.querySelector('#result');
 

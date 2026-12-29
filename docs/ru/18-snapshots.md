@@ -1,7 +1,5 @@
 # Сохранение и загрузка
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 World.save возвращает JSON-строку логического snapshot версии 1. World.load принимает её и необязательный callback `(world) => void` для восстановления игровых caches.

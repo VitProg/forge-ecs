@@ -1,7 +1,5 @@
 # Cambios detallados de estado
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 Para inventarios y colecciones grandes, una marca de cambio general no es suficiente. Sobrescribe `captureDetailedChanges(): DetailedChangeBatch | undefined`. El batch ofrece:

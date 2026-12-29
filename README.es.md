@@ -73,7 +73,7 @@ ecs.update(0.5);
 ecs.dispose();
 ```
 
-El guard del callback estable impide cambios estructurales mientras se ejecuta el callback. Consulta el [contrato completo de consultas e iteración](docs/es/08-queries.md).
+El guard del callback estable impide cambios estructurales mientras se ejecuta el callback. Consulta el [contrato completo de consultas e iteración](docs/es/08-queries.md). Ejecuta la [suite ampliada de ejemplos](examples/README.es.md) con `pnpm examples`.
 
 ## Desarrollo
 

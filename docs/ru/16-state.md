@@ -1,7 +1,5 @@
 # Состояние
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 state предназначен для данных уровня feature: профиль игрока, хранилище, прогресс, настройки. Он не требует entity и не зависит от React.
@@ -79,7 +77,7 @@ state descriptor автоматически даёт `changedEvent` и `resource
 
 | Метод                                          | Поведение                                                               |
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
-| read()                                         | Shallow Readonly<Data>, живая ссылка                                    |
+| read()                                         | Shallow `Readonly<Data>`, живая ссылка                                  |
 | mutable()                                      | Явный mutable-доступ; после ручной записи нужен markChanged             |
 | setField(key, value, sections)                 | Protected typed setter; сравнение Object.is; возвращает факт изменения  |
 | setFieldApprox(key, value, sections, epsilon?) | Protected числовой setter; конечные значения, epsilon≥0; default 0.0001 |

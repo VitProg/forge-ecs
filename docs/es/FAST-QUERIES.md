@@ -1,7 +1,5 @@
 # Consultas rápidas y componentes numéricos
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 API **0.4.0**. Resultados, metodología y recomendaciones actuales: [benchmarks y elección de API](24-benchmarks.md).
 
 Los nuevos modos amplían el `Query.forEach` normal. Los tipos se infieren desde los descriptors; el código del juego no necesita búsquedas por cadenas, `any` ni conversiones de tipos obligatorias.

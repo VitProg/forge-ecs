@@ -26,11 +26,11 @@ const ecs = createWorld();
 const e = ecs.newEntity([P, { x: 1 }], [V, { speed: 2 }]);
 
 e.setMany([P, { x: 3 }], [V, { speed: 4 }]);
-// @ts-expect-error тип второй пары связан с её descriptor
+// @ts-expect-error The type of the second pair is linked to its descriptor.
 e.setMany([P, { x: 3 }], [V, { speed: '4' }]);
-// @ts-expect-error NewEntity не расширяет тип поля из неверного value
+// @ts-expect-error NewEntity does not widen the field type from an invalid value.
 ecs.newEntity([P, { x: '1' }]);
-// @ts-expect-error отсутствует обязательное поле
+// @ts-expect-error A required field is missing.
 e.setMany([P, {}]);
 ecs.query(and(all(P), or(all(V), all(N))))
     .forEachComponents((p) => {
@@ -43,12 +43,12 @@ ecs.query(and(all(P), and(all(V))), not(none(P)))
         p.x += v.speed;
     });
 ecs.query(or(all(P), all(V)))
-    // @ts-expect-error Or не гарантирует присутствие обоих компонентов
+    // @ts-expect-error Or does not guarantee both components are present.
     .forEachComponents((p: { x: number }) => {
         void p;
     });
 ecs.query(any(P, V))
-    // @ts-expect-error Any не передаёт необязательный компонент как обязательный callback argument
+    // @ts-expect-error Any does not pass an optional component as a required callback argument.
     .forEachComponents((p: { x: number }) => {
         void p;
     });
@@ -62,17 +62,17 @@ ecs.query(all(N), or(all(P), all(V)))
         void ids;
         void column;
     });
-// @ts-expect-error columns не выводятся из необязательной Or-ветки
+// @ts-expect-error Columns are not inferred from an optional Or branch.
 ecs.query(or(all(N), all(P)))
     .forEachColumns(() => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     });
 ecs.query(all(P))
-    // @ts-expect-error Where синхронный и boolean
+    // @ts-expect-error Where is synchronous and returns boolean.
     .where(async () => {
         return true;
     });
-// @ts-expect-error graph оператор требует RelationDef
+// @ts-expect-error Graph operator requires RelationDef.
 ecs.query(relatedTo(P, e));
 ecs.query(all(P), withTarget(R, any(V, N)))
     .forEachComponents((p) => {
@@ -81,17 +81,17 @@ ecs.query(all(P), withTarget(R, any(V, N)))
 ecs.query(all(P))
     .set(P, { x: 2 });
 ecs.query(all(P))
-    // @ts-expect-error batch Set сохраняет конкретный component data type
+    // @ts-expect-error Batch Set preserves the concrete component data type.
     .set(P, { x: '2' });
-// @ts-expect-error AddMany не принимает relation
+// @ts-expect-error AddMany does not accept a relation.
 e.addMany(R);
-// @ts-expect-error SetMany не принимает relation/value
+// @ts-expect-error SetMany does not accept a relation/value pair.
 e.setMany([R, {}]);
 
 const uncertain = Math.random() > 0.5 ? P : V;
 
-// @ts-expect-error union descriptor необходимо сузить до установки конкретного value
+// @ts-expect-error A union descriptor must be narrowed before setting a concrete value.
 e.setMany([uncertain, { x: 1 }]);
 ecs.query()
-    // @ts-expect-error Query.Set также не принимает несогласованную union пару
+    // @ts-expect-error Query.Set also rejects a mismatched union pair.
     .set(uncertain, { x: 1 });

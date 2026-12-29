@@ -1,7 +1,5 @@
 # Referencia de exports
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 | Módulo          | Exports principales                                                                                                                                                                                                                                                                                                                                                                  |
@@ -35,20 +33,20 @@ El punto de importación principal es `forge-ecs`. Importar archivos internos de
 
 ## Dónde consultar la implementación exacta
 
-- [world.ts](../../src/world.ts): World, Entity, Query, batches y orquestación de snapshots.
-- [query-filters.ts](../../src/query-filters.ts): descriptores de condiciones y tipos de opciones de grafo.
-- [descriptors.ts](../../src/descriptors.ts): tokens de datos e interfaces de codec.
-- [features.ts](../../src/features.ts): factories de sistemas, etapas y fases de bootstrap.
-- [events.ts](../../src/events.ts): receivers y límites de lectura.
-- [state.ts](../../src/state.ts): máscaras dirty, batches detached y restauración.
-- [numeric.ts](../../src/numeric.ts): esquemas y columnas físicas.
-- [multi.ts](../../src/multi.ts): entradas repetibles y limpieza.
+- [world.ts](https://github.com/VitProg/forge-ecs/blob/main/src/world.ts): World, Entity, Query, batches y orquestación de snapshots.
+- [query-filters.ts](https://github.com/VitProg/forge-ecs/blob/main/src/query-filters.ts): descriptores de condiciones y tipos de opciones de grafo.
+- [descriptors.ts](https://github.com/VitProg/forge-ecs/blob/main/src/descriptors.ts): tokens de datos e interfaces de codec.
+- [features.ts](https://github.com/VitProg/forge-ecs/blob/main/src/features.ts): factories de sistemas, etapas y fases de bootstrap.
+- [events.ts](https://github.com/VitProg/forge-ecs/blob/main/src/events.ts): receivers y límites de lectura.
+- [state.ts](https://github.com/VitProg/forge-ecs/blob/main/src/state.ts): máscaras dirty, batches detached y restauración.
+- [numeric.ts](https://github.com/VitProg/forge-ecs/blob/main/src/numeric.ts): esquemas y columnas físicas.
+- [multi.ts](https://github.com/VitProg/forge-ecs/blob/main/src/multi.ts): entradas repetibles y limpieza.
 
 World también expone métodos internos de bajo nivel como `registerValue`/`registerSimple`, `has`/`ref`/`setTag`/`delete` por ID, `runQuery`/`runColumns`, `makeGid`/`assertEntity` y `structuralVersion`. Los usan las fachadas Entity/Query y no son una API segura alternativa para consumidores. Usa Entity y Query: un ID sin más no contiene información de ciclo de vida ni ownership. Que un helper esté exportado no lo convierte en un contrato recomendado para el juego.
 
 También son helpers internos `MultiValue.addPrepared` y `World.checkBatch`/`testPredicate`/`selectQuery`/`applyQuery`. Se usan en la implementación y no sustituyen a las fachadas públicas `add`, `where`, los métodos terminales ni las operaciones batch.
 
-Para auditar las firmas exactas, consulta los fuentes `src/*.ts` y las declaraciones generadas `dist/src/*.d.ts`. Las comprobaciones de tipos están en `test/*.types.ts`, y los contratos ejecutables, en `test/*.test.mjs`. Ejemplos del proyecto: [movement](../../examples/movement.ts), [state-events](../../examples/state-events.ts) y [destruction mock](../../examples/destruction.ts).
+Para auditar las firmas exactas, consulta los fuentes `src/*.ts` y las declaraciones generadas `dist/src/*.d.ts`. Las comprobaciones de tipos están en `test/*.types.ts`, y los contratos ejecutables, en `test/*.test.mjs`. Ejemplos del proyecto: [movement](https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts), [state-events](https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts) y [destruction mock](https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts).
 
 ---
 

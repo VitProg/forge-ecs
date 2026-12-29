@@ -73,7 +73,7 @@ ecs.update(0.5);
 ecs.dispose();
 ```
 
-Stable callback guard запрещает структурные изменения во время callback. Полный контракт описан в разделе [запросов и способов обхода](docs/ru/08-queries.md).
+Stable callback guard запрещает структурные изменения во время callback. Полный контракт описан в разделе [запросов и способов обхода](docs/ru/08-queries.md). Запустить расширенный [набор примеров](examples/README.ru.md) можно командой `pnpm examples`.
 
 ## Разработка
 

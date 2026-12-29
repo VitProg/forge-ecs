@@ -1,7 +1,5 @@
 # First Working Example
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 This example creates a world with entities that have position and velocity, then updates them in a system.

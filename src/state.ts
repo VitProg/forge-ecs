@@ -10,7 +10,7 @@ import type {
 const takeBatch = Symbol('state.takeBatch');
 const restoreData = Symbol('state.restoreData');
 
-/** Минимальный host state-слоя; World реализует этот контракт без DI-container. */
+/** Minimal host state-layer; World implements this contract without a DI container. */
 export interface StateHost {
     sendEvent<T>(descriptor: EventDef<T>, value: NoInfer<T>): void;
 
@@ -19,13 +19,13 @@ export interface StateHost {
     deleteResource<T>(descriptor: ResourceDef<T>): void;
 }
 
-/** Отделённый от следующего кадра пакет detailed-изменений. */
+/** Detached batch of detailed changes, separate from the next frame. */
 export interface DetailedChangeBatch {
-    /** Отправляет специализированные события вместо общего ChangedEvent. */
+    /** Sends specialized events instead of a general ChangedEvent. */
     send(host: StateHost): void;
-    /** Очищает только этот отделённый пакет, не новые изменения узла. */
+    /** Clears only this detached batch, not new node changes. */
     clear(): void;
-    /** Возвращает отделённые изменения при ошибке dispatch. */
+    /** Returns detached changes when dispatch fails. */
     restore(): void;
 }
 
@@ -37,7 +37,7 @@ interface PendingBatch {
     rollback(): void;
 }
 
-/** Общий интерфейс узла; внутренние symbol-методы не служат mutable API потребителя. */
+/** Shared node interface; internal symbol methods are not a mutable consumer API. */
 export interface StateNode {
     read(): object;
 
@@ -62,7 +62,7 @@ export interface StateNode {
 
 type NumericKey<T> = { [K in keyof T]-?: T[K] extends number ? K : never }[keyof T];
 
-/** Проверяет 32-битную маску, разрешая signed-представление старшего бита из C#. */
+/** Checks a 32-bit mask while allowing the signed representation of the high bit from C#. */
 function mask32(value: number): number {
     if (!Number.isInteger(value) || value < -0x80000000 || value > 0xffffffff) {
         throw new RangeError('Dirty mask must fit 32 bits');
@@ -71,7 +71,7 @@ function mask32(value: number): number {
     return value >>> 0;
 }
 
-/** Typed data, явные setters и накопление dirty-секций без Proxy и codegen. */
+/** Typed data, explicit setters, and accumulated dirty sections without Proxy or codegen. */
 export abstract class StateBase<
     Dirty extends number,
     Data extends object,
@@ -84,58 +84,58 @@ export abstract class StateBase<
 
     private readonly all: number;
 
-    /** Factory каждого descriptor должна создавать отдельный экземпляр state. */
+    /** Each descriptor factory must create a separate state instance. */
     protected constructor(data: Data, all: Dirty) {
         this.data = data;
         this.all = mask32(all);
     }
 
-    /** Представление shallow readonly; вложенные коллекции не замораживаются. */
+    /** Shallow readonly view; nested collections are not frozen. */
     read(): Readonly<Data> {
         return this.data;
     }
 
-    /** Явный mutable escape hatch; после изменения нужен MarkChanged. */
+    /** Explicit mutable escape hatch; MarkChanged is required after changes. */
     mutable(): Data {
         return this.data;
     }
 
-    /** Количество пометок изменений, не сбрасываемое вместе с dirty. */
+    /** Number of change marks, not reset together with dirty state. */
     get debugVersion(): number {
         return this.version;
     }
 
-    /** Текущие dirty-секции в unsigned-представлении. */
+    /** Current dirty sections in unsigned representation. */
     get debugDirtyMask(): number {
         return this.dirty;
     }
 
-    /** Есть ли изменения для следующего library barrier. */
+    /** Whether there are changes for the next library barrier. */
     hasChanges(): boolean {
         return this.dirty !== 0;
     }
 
-    /** Сбрасывает pending dirty; detailed-данные управляются своим batch-hook. */
+    /** Resets pending dirty state; detailed data is managed by its own batch hook. */
     clearDirty(): void {
         this.dirty = 0;
     }
 
-    /** Помечает все объявленные секции. */
+    /** Marks all declared sections. */
     markAllDirty(): void {
         this.mark(this.all);
     }
 
-    /** Помечает секции, отклоняя биты за пределами All. */
+    /** Marks sections and rejects bits outside All. */
     markChanged(sections: Dirty): void {
         this.mark(this.check(sections));
     }
 
-    /** Освобождение пользовательских runtime-данных; вызывается CoreState однократно. */
+    /** Releases user runtime data; called once by CoreState. */
     dispose(): void {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Меняет поле только при отличии; имя и значение связаны типом Data. */
+    /** Changes a field only when it differs; name and value are linked by the Data type. */
     protected setField<K extends keyof Data>(
         key: K,
         value: NoInfer<Data[K]>,
@@ -153,7 +153,7 @@ export abstract class StateBase<
         return true;
     }
 
-    /** Числовой setter с epsilon; не принимает строковые/булевы поля. */
+    /** Numeric setter with epsilon; does not accept string/boolean fields. */
     protected setFieldApprox<K extends NumericKey<Data>>(
         key: K,
         value: NoInfer<Data[K]>,
@@ -187,20 +187,20 @@ export abstract class StateBase<
     }
 
     /**
-     * Переопределение должно ОТДЕЛИТЬ текущие detailed-данные от новых накоплений.
-     * Clear очищает лишь отделённый batch; Restore сливает его обратно при ошибке.
-     * Наличие batch заменяет общий ChangedEvent, не дублирует его.
+     * An override must DETACH current detailed data from new accumulations. Clear clears only
+     * the detached batch; Restore merges it back on error. Having a batch replaces the general
+     * ChangedEvent instead of duplicating it.
      */
     protected captureDetailedChanges(): DetailedChangeBatch | undefined {
         return undefined;
     }
 
-    /** После load можно восстановить derived caches и подготовить detailed full-refresh. */
+    /** After load, derived caches can be restored and a detailed full refresh prepared. */
     protected onRestored(): void {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Забирает текущую маску до callbacks: новые MarkChanged останутся следующему batch. */
+    /** Takes the current mask before callbacks; new MarkChanged calls remain for the next batch. */
     [takeBatch](
         send: (dirty: number) => void,
         host: StateHost,
@@ -241,9 +241,9 @@ export abstract class StateBase<
         };
     }
 
-    /** Codec уже проверил объект; восстанавливаем data, сохраняя identity state-узла. */
+    /** Codec has already validated the object; restores data while preserving state-node identity. */
     [restoreData](value: object): void {
-        // Старые адресные изменения не должны пережить загрузку другого состояния мира.
+        // Old address changes must not survive loading a different world state.
         const detailed = this.captureDetailedChanges();
 
         detailed?.clear();
@@ -253,7 +253,7 @@ export abstract class StateBase<
         this.markAllDirty();
     }
 
-    /** Проверяет соответствие секций маске All до мутации данных. */
+    /** Checks sections against the All mask before mutating data. */
     private check(sections: number): number {
         const mask = mask32(sections);
 
@@ -264,7 +264,7 @@ export abstract class StateBase<
         return mask;
     }
 
-    /** Общая запись маски и монотонного debug-счётчика. */
+    /** Shared mask record and monotonic debug counter. */
     private mark(mask: number): void {
         if (mask === 0) {
             return;
@@ -275,19 +275,19 @@ export abstract class StateBase<
     }
 }
 
-/** Payload автоматически созданного changed-event сохраняет конкретный тип узла. */
+/** Payload of the automatically created changed event preserves the concrete node type. */
 export interface StateChanged<S extends StateNode> {
     readonly state: S;
 
     readonly dirty: Parameters<S['markChanged']>[0];
 }
-/** Save-codec читает typed data; сложные поля требуют явной проверки и восстановления. */
+/** Save codec reads typed data; complex fields require explicit validation and restoration. */
 export interface StateOptions<S extends StateNode> extends DescriptorOptions {
     readonly codec?: Codec<ReturnType<S['read']>>;
 
     readonly onDelete?: (state: S) => void;
 }
-/** Descriptor состояния — единственный ключ для access, changed-events и resource alias. */
+/** State descriptor is the only key for access, changed events, and resource alias. */
 export interface StateDef<S extends StateNode> extends DescriptorOptions {
     readonly key: symbol;
 
@@ -302,7 +302,7 @@ export interface StateDef<S extends StateNode> extends DescriptorOptions {
     readonly options: StateOptions<S>;
 }
 
-/** Создаёт уникальный typed descriptor; имя не используется как lookup key. */
+/** Creates a unique typed descriptor; the name is not used as a lookup key. */
 export function state<S extends StateNode>(
     create: () => S,
     options: StateOptions<S> = {},
@@ -336,7 +336,7 @@ interface StateEntry {
     dispose(): void;
 }
 
-/** JSON по умолчанию поддерживает только плоскую запись известных primitive-полей. */
+/** Default JSON supports only flat records of known primitive fields. */
 function flatRecord(value: unknown, template: object): object {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
         throw new TypeError('State data must be a record');
@@ -389,7 +389,7 @@ function flatRecord(value: unknown, template: object): object {
     return result;
 }
 
-/** Реестр состояний, library dirty barrier и логический snapshot. */
+/** State registry, library dirty barrier, and logical snapshot. */
 export class CoreState {
     private readonly nodes = new Map<symbol, StateEntry>();
 
@@ -397,17 +397,17 @@ export class CoreState {
 
     private dispatching = false;
 
-    /** Safe-point guard мира запрещает load/dispose внутри state callbacks. */
+    /** World safe-point guard prohibits load/dispose inside state callbacks. */
     get isDispatching(): boolean {
         return this.dispatching;
     }
 
-    /** Host остаётся владельцем event channels и общей resource-таблицы. */
+    /** Host remains owner of event channels and the shared resource table. */
     constructor(private readonly host: StateHost) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Регистрирует state и не владеющий alias того же instance в resources. */
+    /** Registers state and a non-owning alias of the same instance in resources. */
     register<S extends StateNode>(descriptor: StateDef<S>): S {
         this.assertOpen();
 
@@ -500,7 +500,7 @@ export class CoreState {
         return value;
     }
 
-    /** Возвращает узел конкретного descriptor без пользовательского cast. */
+    /** Returns the node for a specific descriptor without a user cast. */
     get<S extends StateNode>(descriptor: StateDef<S>): S {
         const value = this.tryGet(descriptor);
 
@@ -511,14 +511,14 @@ export class CoreState {
         return value;
     }
 
-    /** Отсутствие state выражено явно в типе результата. */
+    /** State absence is explicit in the result type. */
     tryGet<S extends StateNode>(descriptor: StateDef<S>): S | undefined {
         this.assertOpen();
 
         return this.nodes.get(descriptor.key)?.value as S | undefined;
     }
 
-    /** Помечает все состояния для следующего dispatch. */
+    /** Marks all states for the next dispatch. */
     markAllDirty(): void {
         this.assertOpen();
 
@@ -527,7 +527,7 @@ export class CoreState {
         }
     }
 
-    /** Проверяет наличие pending изменений во всём state-слое. */
+    /** Checks for pending changes across the state layer. */
     hasChanges(): boolean {
         this.assertOpen();
 
@@ -541,8 +541,8 @@ export class CoreState {
     }
 
     /**
-     * Сначала отделяет все batch, потом отправляет их: новые изменения идут в следующий barrier.
-     * При ошибке незавершённые batch возвращаются; повторная отправка может дать дубликат.
+     * First detaches all batches, then sends them so new changes go to the next barrier. On
+     * error, unfinished batches are returned; retrying may produce duplicates.
      */
     dispatch(): void {
         this.assertOpen();
@@ -589,7 +589,7 @@ export class CoreState {
         }
     }
 
-    /** Сохраняет только узлы с явным stableId; dirty/events/runtime handles не записываются. */
+    /** Saves only nodes with an explicit stableId; dirty state, events, and runtime handles are not written. */
     save(context: CodecContext): unknown {
         this.assertOpen();
 
@@ -608,7 +608,7 @@ export class CoreState {
         return records;
     }
 
-    /** Валидирует весь state snapshot до мутации; возвращает одноразовое применение в тот же registry. */
+    /** Validates the entire state snapshot before mutation; returns a one-shot application for the same registry. */
     prepareLoad(raw: unknown, context: CodecContext): () => void {
         this.assertOpen();
 
@@ -673,7 +673,7 @@ export class CoreState {
         };
     }
 
-    /** Однократно освобождает все state; ошибка одного узла не прерывает очистку остальных. */
+    /** Releases every state once; an error in one node does not interrupt cleanup of the others. */
     dispose(): void {
         if (this.disposed) {
             return;
@@ -704,7 +704,7 @@ export class CoreState {
         }
     }
 
-    /** Не позволяет обращаться к закрытому registry. */
+    /** Prevents access to a closed registry. */
     private assertOpen(): void {
         if (this.disposed) {
             throw new Error('State registry is disposed');

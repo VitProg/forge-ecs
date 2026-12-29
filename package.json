@@ -45,7 +45,10 @@
         "build": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json",
         "test": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node scripts/test.mjs",
         "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p tsconfig.types.json --noEmit && node node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
-        "examples": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node dist/examples/movement.js && node dist/examples/state-events.js && node dist/examples/destruction.js",
+        "examples": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node scripts/run-examples.mjs",
+        "site:dev": "vitepress dev site",
+        "site:build": "vitepress build site",
+        "site:preview": "vitepress preview site",
         "pack:consumer": "node scripts/check-pack-consumer.mjs",
         "bench": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node bench/node.mjs",
         "bench:allocations": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node bench/allocations.mjs",
@@ -62,15 +65,16 @@
         "plugin:test": "pnpm --filter eslint-plugin-forge-ecs test"
     },
     "devDependencies": {
-        "@typescript/native": "npm:typescript@7.1.2",
-        "typescript": "npm:@typescript/typescript6@6.0.2",
         "@eslint/markdown": "9.1.0",
         "@stylistic/eslint-plugin": "6.1.2",
+        "@typescript/native": "npm:typescript@7.1.2",
         "@yikes2000/prettier-plugin-merge-extras": "0.7.3-extras.2",
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
         "prettier": "3.10.3",
-        "typescript-eslint": "8.79.0"
+        "typescript": "npm:@typescript/typescript6@6.0.2",
+        "typescript-eslint": "8.79.0",
+        "vitepress": "1.6.4"
     },
     "engines": {
         "node": ">=22"

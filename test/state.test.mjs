@@ -465,7 +465,7 @@ test('load discards old detailed changes, preserves instance and invokes a full-
 
             return {
                 send: () => {
-                    // Дополнительных действий не требуется.
+                    // No additional action is required.
                 },
                 clear: () => {
                     captured.length = 0;

@@ -1,7 +1,5 @@
 # Descriptors y tipado
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 Un descriptor es un objeto único que contiene a la vez identidad en runtime y el tipo de datos de TypeScript:

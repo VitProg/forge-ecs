@@ -1,7 +1,5 @@
 # Componentes ordinarios
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 Un componente se define con una factory que crea datos independientes:

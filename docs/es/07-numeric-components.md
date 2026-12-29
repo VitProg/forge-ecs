@@ -1,7 +1,5 @@
 # Componentes numéricos
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 `numericComponent` almacena sus campos en columnas TypedArray indexadas por **Entity.id**. Es una modalidad de almacenamiento, no otra clase de entidad:

@@ -19,7 +19,7 @@ const mime = {
     '.css': 'text/css; charset=utf-8',
 };
 
-/** Статический loopback-сервер ограничен корнем TS-пакета, а не Unity-репозитория. */
+/** The static loopback server is restricted to the TS package root, not the Unity repository. */
 const server = createServer(async (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
         response.writeHead(405, { Allow: 'GET, HEAD' });

@@ -43,6 +43,6 @@ bus.registerEventReceiver(
 bus.sendEvent('Damage', { amount: 10, target: 1 });
 // @ts-expect-error receiver callback keeps numeric payload fields
 receiver.forEach((event: { value: { amount: string; target: number } }) => {
-    // Дополнительных действий не требуется.
+    // No additional action is required.
 });
 bus.deleteEventReceiver(receiver);

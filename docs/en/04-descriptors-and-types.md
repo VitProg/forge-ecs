@@ -1,7 +1,5 @@
 # Descriptors and Types
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 A descriptor is a unique object that carries both runtime identity and a TypeScript data type:

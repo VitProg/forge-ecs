@@ -1,7 +1,5 @@
 # Sistemas y etapas
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 Un sistema es una función `(dt, world) => void` o un objeto con ciclo de vida. Para declararlo como constante independiente, usa `createSystem`: los parámetros se infieren y el contrato se comprueba al crearlo.

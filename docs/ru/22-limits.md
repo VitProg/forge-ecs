@@ -1,7 +1,5 @@
 # Архитектура и ограничения
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 Библиотека использует уникальные runtime descriptors и обычные экземпляры World. Типы данных выводятся из descriptors.

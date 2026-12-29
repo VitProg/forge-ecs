@@ -1,7 +1,5 @@
 # Components
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 A component is defined by a factory that creates independent data:

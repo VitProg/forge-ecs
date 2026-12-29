@@ -34,5 +34,5 @@ if (entity.read(Position).x !== 11) {
     throw new Error('Movement failed');
 }
 
-console.log('Movement: OK', entity.read(Position));
+console.log('movement: system update and component mutation');
 ecs.dispose();

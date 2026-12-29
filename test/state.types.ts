@@ -22,13 +22,13 @@ class Player extends StateBase<Dirty, { health: number; name: string }> {
     }
 
     checkSetters(): void {
-        // @ts-expect-error имя обязано быть ключом data
+        // @ts-expect-error The name must be a key of data.
         this.setField('heath', 10, Dirty.Health);
-        // @ts-expect-error тип значения определяется выбранным полем
+        // @ts-expect-error The value type is determined by the selected field.
         this.setField('health', '10', Dirty.Health);
-        // @ts-expect-error approx доступен только числовым полям
+        // @ts-expect-error approx is available only for numeric fields.
         this.setFieldApprox('name', 'test', Dirty.Name);
-        // @ts-expect-error dirty section сохраняет тип enum
+        // @ts-expect-error The dirty section preserves the enum type.
         this.setField('health', 10, 4);
     }
 }
@@ -45,22 +45,22 @@ const fromTry: Player | undefined = core.tryGet(descriptor);
 registered.setHealth(20);
 fromGet.setName('Pilot');
 fromTry?.setHealth(10);
-// @ts-expect-error отсутствие state нельзя игнорировать
+// @ts-expect-error State absence cannot be ignored.
 core.tryGet(descriptor)
     .setHealth(50);
 core.get(descriptor)
-    // @ts-expect-error getter сохраняет конкретные методы state
+    // @ts-expect-error The getter preserves concrete state methods.
     .SetUnknown(1);
 core
     .get(descriptor)
-    // @ts-expect-error readonly view не разрешает запись верхнего поля
+    // @ts-expect-error A readonly view does not allow writing the top-level field.
     .read().health = 10;
 host.sendEvent(descriptor.changedEvent, { state: registered, dirty: Dirty.Health });
-// @ts-expect-error ChangedEvent сохраняет enum секций исходного state
+// @ts-expect-error ChangedEvent preserves the section enum of the original state.
 host.sendEvent(descriptor.changedEvent, { state: registered, dirty: 4 });
-// @ts-expect-error ChangedEvent требует конкретный state instance
+// @ts-expect-error ChangedEvent requires a concrete state instance.
 host.sendEvent(descriptor.changedEvent, { state: { health: 10 }, dirty: 1 });
-// @ts-expect-error resource alias сохраняет тип state
+// @ts-expect-error Resource alias preserves the state type.
 host.setResource(descriptor.resource, { name: 'Player' });
 
 state(

@@ -1,7 +1,5 @@
 # Architecture and limits
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 The library uses unique runtime descriptors and ordinary World instances. Data types are inferred from descriptors.

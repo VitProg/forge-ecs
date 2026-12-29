@@ -16,7 +16,7 @@ import {
     I32,
 } from '../dist/src/index.js';
 
-/** Один набор проверяет старый Entity API и прямые typed component callbacks. */
+/** One suite checks both the legacy Entity API and direct typed component callbacks. */
 for (const mode of ['forEach', 'forEachComponents']) {
     test(`${mode}: cached outer snapshot survives nested same-query rebuild and structural changes`, () => {
         const P = component(() => {

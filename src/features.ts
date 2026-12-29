@@ -2,7 +2,7 @@ import type { EventDef } from './descriptors.js';
 import type { EventReceiver } from './events.js';
 import type { World } from './world.js';
 
-/** Система получает явный мир и dt; singleton и скрытого игрового clock нет. */
+/** The system receives an explicit world and dt; there is no singleton or hidden game clock. */
 export interface System {
     init?(world: World): void;
 
@@ -11,17 +11,17 @@ export interface System {
     destroy?(world: World): void;
 }
 
-/** Короткую систему можно объявить функцией без lifecycle-обвязки. */
+/** A short system can be declared as a function without lifecycle wrappers. */
 export type SystemInput = System | ((dt: number, world: World) => void);
 
-/** Одноразовая работа выполняется при Init и освобождается при Dispose. */
+/** One-time work runs during Init and is released during Dispose. */
 export interface CallOnceSystem {
     init(world: World): void;
 
     destroy?(world: World): void;
 }
 
-/** Тип payload обработчика определяется descriptor события. */
+/** Handler payload type is determined by the event descriptor. */
 export interface EventSystem<T> {
     readonly handle: (value: T, world: World) => void;
 
@@ -32,10 +32,10 @@ export interface EventSystem<T> {
 
 export type EventHandler<T> = (value: T, world: World) => void;
 
-/** Не позволяет опечатке в lifecycle-методе превратиться в незадействованное поле. */
+/** Prevents a typo in a lifecycle method from becoming an unused field. */
 type ExactSystem<S, Contract> = S & Record<Exclude<keyof S, keyof Contract>, never>;
 
-/** Типизирует отдельную функцию или lifecycle-объект при объявлении, сохраняя исходную ссылку. */
+/** Types a standalone function or lifecycle object at declaration while preserving the original reference. */
 export function createSystem<S extends System>(system: ExactSystem<S, System>): S;
 
 export function createSystem(
@@ -46,7 +46,7 @@ export function createSystem(system: SystemInput): SystemInput {
     return system;
 }
 
-/** Типизирует одноразовую систему; обязательный Init и заданный Destroy сохраняются в результате. */
+/** Types a one-shot system; required Init and the declared Destroy are preserved in the result. */
 export function createCallOnceSystem<S extends CallOnceSystem>(
     system: ExactSystem<S, CallOnceSystem>,
 ): S;
@@ -61,7 +61,7 @@ export function createCallOnceSystem(
     return system;
 }
 
-/** Выводит payload из event descriptor и проверяет обработчик уже при объявлении системы. */
+/** Infers payload from the event descriptor and checks the handler when the system is declared. */
 export function createEventSystem<T, S extends EventSystem<NoInfer<T>>>(
     def: EventDef<T>,
     system: ExactSystem<S, EventSystem<NoInfer<T>>>,
@@ -81,7 +81,7 @@ export function createEventSystem<T>(
 
 type Phase = 'update' | 'fixed' | 'late' | 'render' | 'once';
 
-/** Внутренняя запись хранит единую обвязку lifecycle и стабильный порядок. */
+/** Internal record stores the unified lifecycle wrapper and stable order. */
 interface SystemEntry {
     readonly phase: Phase;
 
@@ -96,7 +96,7 @@ interface SystemEntry {
     destroyed: boolean;
 }
 
-/** Группы систем: числовой order, затем порядок регистрации. */
+/** System groups use numeric order, then registration order. */
 export class SystemRegistry {
     private readonly entries: SystemEntry[] = [];
 
@@ -113,35 +113,35 @@ export class SystemRegistry {
     private lifecycleDepth = 0;
 
     constructor(private readonly world: World) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Позволяет World отклонить reset/load/dispose внутри Init, Update или Destroy callbacks. */
+    /** Allows World to reject reset/load/dispose inside Init, Update, or Destroy callbacks. */
     get isExecuting(): boolean {
         return this.running.size > 0 || this.lifecycleDepth > 0;
     }
 
-    /** Добавляет обычную кадровую систему до Initialize. */
+    /** Adds a regular frame system before Initialize. */
     addUpdate(system: SystemInput, order = 0): this {
         return this.add('update', system, order);
     }
 
-    /** Добавляет систему явного физического шага host. */
+    /** Adds a system for the host's explicit physics step. */
     addFixed(system: SystemInput, order = 0): this {
         return this.add('fixed', system, order);
     }
 
-    /** Добавляет систему позднего кадрового шага. */
+    /** Adds a system for the late frame step. */
     addLate(system: SystemInput, order = 0): this {
         return this.add('late', system, order);
     }
 
-    /** Добавляет render-стадию без зависимости от графической библиотеки. */
+    /** Adds a render stage without depending on a graphics library. */
     addRender(system: SystemInput, order = 0): this {
         return this.add('render', system, order);
     }
 
-    /** Выполняет одноразовую работу только при инициализации систем. */
+    /** Runs one-time work only when systems are initialized. */
     addCallOnce(system: CallOnceSystem | ((world: World) => void), order = 0): this {
         const lifecycle = typeof system === 'function' ? { init: system } : system;
 
@@ -152,7 +152,7 @@ export class SystemRegistry {
                     return lifecycle.init(world);
                 },
                 update: () => {
-                    // Дополнительных действий не требуется.
+                    // No additional action is required.
                 },
                 destroy: (world) => {
                     return lifecycle.destroy?.(world);
@@ -162,7 +162,7 @@ export class SystemRegistry {
         );
     }
 
-    /** Копит elapsed и передаёт всё время одним вызовом, без catch-up цикла. */
+    /** Accumulates elapsed time and passes it in one call, without a catch-up loop. */
     addRateLimitedUpdate(hz: number, system: SystemInput, order = 0): this {
         if (!Number.isFinite(hz)) {
             throw new Error('Частота системы должна быть конечной');
@@ -202,7 +202,7 @@ export class SystemRegistry {
         );
     }
 
-    /** Создаёт receiver при Init и гарантирует его закрытие даже при ошибке Destroy. */
+    /** Creates a receiver during Init and guarantees its closure even if Destroy fails. */
     addEventReceiver<T>(
         def: EventDef<T>,
         handler: EventHandler<NoInfer<T>> | EventSystem<NoInfer<T>>,
@@ -237,7 +237,7 @@ export class SystemRegistry {
         );
     }
 
-    /** Инициализирует в общем стабильном порядке, при ошибке закрывает начатые системы. */
+    /** Initializes in common stable order and closes started systems on failure. */
     initialize(): void {
         this.assertOpen();
 
@@ -281,27 +281,27 @@ export class SystemRegistry {
         }
     }
 
-    /** Выполняет Update-группу; state barrier управляется World. */
+    /** Runs the Update group; the state barrier is managed by World. */
     update(dt: number): void {
         this.run('update', dt);
     }
 
-    /** Выполняет фиксированный шаг, не пытаясь синхронизировать host clock. */
+    /** Runs a fixed step without trying to synchronize with the host clock. */
     fixed(dt: number): void {
         this.run('fixed', dt);
     }
 
-    /** Выполняет позднюю группу; state barrier управляется World. */
+    /** Runs the late group; the state barrier is managed by World. */
     late(dt: number): void {
         this.run('late', dt);
     }
 
-    /** Выполняет render-группу. */
+    /** Runs the render group. */
     render(dt: number): void {
         this.run('render', dt);
     }
 
-    /** Закрывает все начатые системы в обратном порядке, собирая ошибки cleanup. */
+    /** Closes all started systems in reverse order, collecting cleanup errors. */
     dispose(): void {
         if (this.disposed) {
             return;
@@ -338,7 +338,7 @@ export class SystemRegistry {
         }
     }
 
-    /** Запрещает регистрацию после старта и нечисловой порядок. */
+    /** Prohibits registration after startup and non-numeric order values. */
     private add(phase: Phase, system: SystemInput, order: number): this {
         this.assertOpen();
 
@@ -362,12 +362,12 @@ export class SystemRegistry {
         return this;
     }
 
-    /** Приводит короткую функцию к единому внутреннему контракту без any/casts. */
+    /** Adapts a short function to the unified internal contract without any or casts. */
     private normalize(system: SystemInput): System {
         return typeof system === 'function' ? { update: system } : system;
     }
 
-    /** Проход имеет фиксированный состав; вложенный запуск той же стадии запрещён. */
+    /** A pass has a fixed composition; nested execution of the same stage is prohibited. */
     private run(phase: Phase, dt: number): void {
         this.assertOpen();
 
@@ -400,7 +400,7 @@ export class SystemRegistry {
         }
     }
 
-    /** Все операции после Dispose завершаются явной ошибкой. */
+    /** All operations after Dispose fail explicitly. */
     private assertOpen(): void {
         if (this.disposed) {
             throw new Error('Реестр систем закрыт');
@@ -408,32 +408,32 @@ export class SystemRegistry {
     }
 }
 
-/** База feature: тип класса является ID по умолчанию, строки для связей не нужны. */
+/** Base feature: the class type is the default ID; string links are unnecessary. */
 export abstract class FeatureBase {
     readonly id: object = this.constructor;
 
-    /** Регистрирует descriptors до создания state/services. */
+    /** Registers descriptors before creating state/services. */
     registerTypes(_world: World): void {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Создаёт state и автоматически связанные event descriptors. */
+    /** Creates state and automatically linked event descriptors. */
     registerState(_world: World): void {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Создаёт сервисы после регистрации state всех features. */
+    /** Creates services after registering state for all features. */
     registerServices(_world: World): void {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Добавляет системы после подготовки всех сервисов. */
+    /** Adds systems after all services are prepared. */
     registerSystems(_world: World): void {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 }
 
-/** Выполняет bootstrap passes для всех features перед Init систем. */
+/** Runs bootstrap passes for all features before system Init. */
 export class FeatureRegistry {
     private readonly features: FeatureBase[] = [];
 
@@ -444,10 +444,10 @@ export class FeatureRegistry {
     private disposed = false;
 
     constructor(private readonly world: World) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
-    /** Один класс feature регистрируется однократно; ID при необходимости переопределяется token. */
+    /** A feature class is registered once; its ID can be overridden with a token if needed. */
     add(feature: FeatureBase): this {
         if (this.disposed || this.started) {
             throw new Error('Features регистрируются до Initialize');
@@ -463,7 +463,7 @@ export class FeatureRegistry {
         return this;
     }
 
-    /** Сначала types всех features, затем state, services, systems и system Init. */
+    /** Types for all features are registered first, followed by state, services, systems, and system Init. */
     initialize(): void {
         if (this.disposed || this.started) {
             throw new Error('Features уже инициализировались или закрыты');
@@ -490,7 +490,7 @@ export class FeatureRegistry {
         this.world.systems.initialize();
     }
 
-    /** Освобождает registry; lifecycle state/services/systems закрывается в World.Dispose. */
+    /** Releases the registry; state/service/system lifecycle is closed by World.Dispose. */
     dispose(): void {
         if (this.disposed) {
             return;

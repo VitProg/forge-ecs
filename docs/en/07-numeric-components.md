@@ -1,7 +1,5 @@
 # Numeric Components
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 `numericComponent` stores fields in TypedArray columns indexed by **`Entity.id`**. This is a storage choice, not a different kind of entity:

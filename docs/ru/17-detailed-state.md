@@ -1,7 +1,5 @@
 # Адресные изменения state
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 Для хранилищ и больших коллекций общего dirty недостаточно. Переопределите protected `captureDetailedChanges(): DetailedChangeBatch | undefined`. Batch предоставляет:

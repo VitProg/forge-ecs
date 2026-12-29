@@ -56,34 +56,34 @@ w.query(all(position))
             health[id] = Math.trunc(x[id]);
         }
 
-        // @ts-expect-error неизвестного numeric поля нет
+        // @ts-expect-error There is no unknown numeric field.
         position.velocity;
-        // @ts-expect-error borrowed ID список readonly
+        // @ts-expect-error The borrowed ID list is readonly.
         ids[0] = 3;
     });
-// @ts-expect-error неизвестного поля нет
+// @ts-expect-error There is no unknown field.
 slots.columns.velocity;
-// @ts-expect-error числовой record не принимает строку
+// @ts-expect-error A numeric record does not accept a string.
 slots.set(0, { x: '1', mass: 2, health: 3, mask: 4 });
-// @ts-expect-error отсутствует поле
+// @ts-expect-error A field is missing.
 slots.set(0, { x: 1, mass: 2, health: 3 });
-// @ts-expect-error columns не позволяет заменить массив
+// @ts-expect-error columns does not allow replacing the array.
 slots.columns.x = new Float32Array(4);
-// @ts-expect-error Uint32Array не является Float32Array
+// @ts-expect-error Uint32Array is not Float32Array.
 const wrong: Float32Array = columns.mask;
 
 void wrong;
-// @ts-expect-error schema требует runtime numeric descriptor
+// @ts-expect-error schema requires a runtime numeric descriptor.
 numericComponent({ x: 'f32' });
 numericComponent(
     { x: F32 },
     {
-        // @ts-expect-error options не должны расширять numeric record
+        // @ts-expect-error Options must not widen the numeric record.
         clone: (_value: { x: string }) => {
             return { x: '1' };
         },
     },
 );
 w.newEntity()
-    // @ts-expect-error descriptor не даёт Set расширить тип вторым аргументом
+    // @ts-expect-error The descriptor does not let Set widen the type through a second argument.
     .set(position, { x: '1', mass: 2, health: 3, mask: 4 });

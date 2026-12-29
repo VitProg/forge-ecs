@@ -1,7 +1,5 @@
 # Ресурсы и зависимости
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 Ресурс принадлежит миру целиком, не entity:
@@ -48,7 +46,7 @@ Resource descriptor — типизированный ключ. Значение 
 | -------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |
 | `ecs.setResource`    | `setResource<T>(def, value, owned = true): void` | Устанавливает точный instance и вызывает lifecycle для owned-перехода |
 | `ecs.getResource`    | `getResource<T>(def): T`                         | Возвращает значение или бросает при отсутствии                        |
-| `ecs.tryGetResource` | `tryGetResource<T>(def): T                       | undefined`                                                            | Возвращает значение или undefined |
+| `ecs.tryGetResource` | `tryGetResource<T>(def): T \| undefined`         | Возвращает значение или `undefined`                                   |
 | `ecs.deleteResource` | `deleteResource<T>(def): boolean`                | Удаляет ключ и освобождает owned instance                             |
 
 При замене ресурса прежний owned instance проходит `onDelete`, новый — `onAdd`. Повторная

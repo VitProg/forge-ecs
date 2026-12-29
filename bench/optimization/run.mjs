@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { runOptimizationSuite } from '../../dist/bench/optimization/scenarios.js';
 
-/** CLI запускает ровно один режим: разные modes/runtime измеряются последовательно. */
+/** The CLI runs exactly one mode; different modes and runtimes are measured sequentially. */
 const options = { mode: 'entity' };
 let output;
 const names = {

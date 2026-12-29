@@ -165,7 +165,7 @@ test('snapshot generation limits reject unsafe counters and retire exhausted uin
     world.dispose();
 });
 
-/** Все разрушительные операции должны отклоняться до изменения lifetime и native ownership. */
+/** All destructive operations must be rejected before changing lifetime or native ownership. */
 function assertUnsafeOperationsRejected(world, snapshot) {
     assert.throws(
         () => {
@@ -190,7 +190,7 @@ function assertUnsafeOperationsRejected(world, snapshot) {
     );
 }
 
-/** Реальный lifecycle-счётчик подтверждает отсутствие раннего/double cleanup после rejected operations. */
+/** A real lifecycle counter confirms there is no early/double cleanup after rejected operations. */
 function auditFixture() {
     const world = createWorld();
     const counters = { created: 0, deleted: 0 };
@@ -214,7 +214,7 @@ function auditFixture() {
     return { world, counters, handle };
 }
 
-/** Проверяет продолжение работы после ошибок и ровно одно освобождение настоящего handle. */
+/** Checks continued operation after errors and exactly one release of a real handle. */
 function finishAudit(fixture, entity) {
     const { world, counters, handle } = fixture;
 

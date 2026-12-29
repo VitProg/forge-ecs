@@ -24,17 +24,17 @@ e.set(position, { x: 1, y: 2 });
 const x: number = e.ref(position).x;
 
 void x;
-// @ts-expect-error тип нельзя расширить неверным value
+// @ts-expect-error The type cannot be widened with an invalid value.
 e.set(position, { x: 'x', y: 2 });
-// @ts-expect-error отсутствует обязательное поле
+// @ts-expect-error A required field is missing.
 e.set(position, { x: 1 });
 // @ts-expect-error readonly view
 e.read(position).x = 2;
-// @ts-expect-error произвольного поля нет
+// @ts-expect-error There is no arbitrary field.
 e.ref(position).health = 100;
-// @ts-expect-error descriptor не строка
+// @ts-expect-error Descriptor is not a string.
 e.ref('Position');
-// @ts-expect-error отсутствующий компонент выражен undefined
+// @ts-expect-error Missing component is represented as undefined.
 const required: { x: number; y: number } = e.tryGet(position);
 
 void required;
@@ -44,7 +44,7 @@ const hit = multiComponent(() => {
 });
 
 e.multi(hit)
-    // @ts-expect-error нельзя передать неправильный тип в Multi.Add
+    // @ts-expect-error An incorrect type cannot be passed to Multi.Add.
     .add({ radius: 'large' });
 
 const clock = resource<{ dt: number }>();
@@ -52,9 +52,9 @@ const clock = resource<{ dt: number }>();
 ecs.setResource(clock, { dt: 1 });
 // @ts-expect-error wrong resource type
 ecs.setResource(clock, { dt: '1' });
-// @ts-expect-error tag не хранит данные компонента
+// @ts-expect-error A tag does not store component data.
 e.set(tag(), {});
-// @ts-expect-error event не допускается как query component
+// @ts-expect-error An event is not allowed as a query component.
 all(event<number>());
-// @ts-expect-error ссылка принимает только Entity/GID
+// @ts-expect-error A reference accepts only Entity/GID.
 e.link(relation(), { id: 1 });

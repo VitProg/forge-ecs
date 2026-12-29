@@ -1,7 +1,7 @@
 import { all, component, createWorld } from '../../src/index.js';
 import type { Entity, Query, World } from '../../src/index.js';
 
-/** Источник сценариев зафиксирован; адаптация выравнивает arithmetic и padding всех frameworks. */
+/** Scenario sources are fixed; the adapter aligns arithmetic and padding across all frameworks. */
 export const upstreamCommit = 'e04b02726a8332015ee02efa8d1287cefe418c8a';
 
 export type Scenario =
@@ -168,7 +168,7 @@ cases.push({
     multiple: true,
 });
 
-/** Fixture не создаёт wrappers/queries внутри measured system loop. */
+/** The fixture creates no wrappers or queries inside the measured system loop. */
 class Fixture {
     readonly world: World = createWorld();
 
@@ -226,7 +226,7 @@ class Fixture {
         }
     }
 
-    /** Entity creation + добавление default компонентов целиком находятся в таймере create case. */
+    /** Entity creation and adding default components are fully included in the create-case timer. */
     create(): void {
         const components = this.testCase.components;
 
@@ -249,7 +249,7 @@ class Fixture {
         this.query.forEach(this.update);
     }
 
-    /** Структура padding следует DefaultEcs scalar adapter upstream; значения активных c2/c3 равны 1. */
+    /** Padding structure follows the upstream DefaultEcs scalar adapter; active c2/c3 values are 1. */
     private populate(): void {
         const { components, entityPadding, multiple } = this.testCase;
 

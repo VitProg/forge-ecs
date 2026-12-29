@@ -1,7 +1,7 @@
 import { Session } from 'node:inspector';
 import { runWorkload } from './workload.mjs';
 
-/** Sampling оценивает накопленные allocations, включая собранные GC; это не retained heap. */
+/** Sampling measures accumulated allocations, including garbage collected by GC. It is not retained heap. */
 const session = new Session();
 
 session.connect();

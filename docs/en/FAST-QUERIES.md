@@ -1,7 +1,5 @@
 # Fast Queries and Numeric Components
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 API version **0.4.0**. Current results, methodology, and recommendations are in [benchmarks and API guidance](24-benchmarks.md).
 
 The new modes extend the regular `Query.forEach` API. Types are inferred from descriptors. Game code does not need string lookups, `any`, or required type casts.

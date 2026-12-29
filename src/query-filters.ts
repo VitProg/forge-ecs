@@ -6,16 +6,16 @@ import type {
 } from './descriptors.js';
 import type { Entity } from './world.js';
 
-/** Тип, наличие которого можно проверить у сущности. */
+/** A type whose presence can be checked on an entity. */
 export type EntityTypeDef = DescriptorBase & {
     readonly kind: 'component' | 'tag' | 'multi' | 'relation';
 };
-/** Общий component token сохраняет concrete generic при выводе tuple SetMany. */
+/** Shared component token preserves the concrete generic when inferring the SetMany tuple. */
 export type ComponentToken = DescriptorBase & {
     readonly kind: 'component';
     readonly create: () => object;
 };
-/** Не распределяет union descriptors: caller сначала сужает конкретный token. */
+/** Does not distribute union descriptors; the caller must first narrow to a concrete token. */
 export type ComponentData<D> = [D] extends [ComponentDef<infer V>] ? V : never;
 
 export type ComponentEntries<D extends readonly ComponentToken[]> = {
@@ -81,37 +81,37 @@ export interface NeighborFilter {
 export type QueryFilter =
     PresenceFilter | LogicalFilter | NotFilter | RelationFilter | NeighborFilter;
 
-/** Все перечисленные типы; пустой All истинен. */
+/** All listed types; empty All is true. */
 export function all<const T extends readonly EntityTypeDef[]>(
     ...types: T
 ): PresenceFilter<T, 'all'> {
     return Object.freeze({ mode: 'all', types: Object.freeze(types) });
 }
-/** Ни одного перечисленного типа; пустой None истинен. */
+/** None of the listed types; empty None is true. */
 export function none<const T extends readonly EntityTypeDef[]>(
     ...types: T
 ): PresenceFilter<T, 'none'> {
     return Object.freeze({ mode: 'none', types: Object.freeze(types) });
 }
-/** Хотя бы один тип; пустой Any ложен. */
+/** At least one type; empty Any is false. */
 export function any<const T extends readonly EntityTypeDef[]>(
     ...types: T
 ): PresenceFilter<T, 'any'> {
     return Object.freeze({ mode: 'any', types: Object.freeze(types) });
 }
-/** Конъюнкция фильтров; сохраняет обязательные All-компоненты callback. */
+/** Conjunction of filters; preserves required All components in the callback. */
 export function and<const F extends readonly QueryFilter[]>(
     ...filters: F
 ): LogicalFilter<F, 'and'> {
     return Object.freeze({ mode: 'and', filters: Object.freeze(filters) });
 }
-/** Дизъюнкция без дублей entities; пустой Or ложен. */
+/** Disjunction without duplicate entities; empty Or is false. */
 export function or<const F extends readonly QueryFilter[]>(
     ...filters: F
 ): LogicalFilter<F, 'or'> {
     return Object.freeze({ mode: 'or', filters: Object.freeze(filters) });
 }
-/** Отрицание относительно живых сущностей текущего мира. */
+/** Negation over live entities in the current world. */
 export function not(filter: QueryFilter): NotFilter {
     return Object.freeze({ mode: 'not', filter });
 }
@@ -129,15 +129,15 @@ function relationFilter(
         options: Object.freeze({ ...options }),
     });
 }
-/** Есть прямое исходящее ребро к target. */
+/** A direct outgoing edge to target exists. */
 export function relatedTo(relation: RelationDef, target: EntityRef): RelationFilter {
     return relationFilter('related-to', relation, target);
 }
-/** Есть прямое входящее ребро от source. */
+/** A direct incoming edge from source exists. */
 export function relatedFrom(relation: RelationDef, source: EntityRef): RelationFilter {
     return relationFilter('related-from', relation, source);
 }
-/** Существует исходящий путь к target; includeStart разрешает путь длины ноль. */
+/** An outgoing path to target exists; includeStart allows a zero-length path. */
 export function reachableTo(
     relation: RelationDef,
     target: EntityRef,
@@ -145,7 +145,7 @@ export function reachableTo(
 ): RelationFilter {
     return relationFilter('reachable-to', relation, target, options);
 }
-/** Существует исходящий путь от source к выбранной сущности. */
+/** An outgoing path from source to the selected entity exists. */
 export function reachableFrom(
     relation: RelationDef,
     source: EntityRef,
@@ -153,7 +153,7 @@ export function reachableFrom(
 ): RelationFilter {
     return relationFilter('reachable-from', relation, source, options);
 }
-/** Хотя бы одна непосредственная цель удовлетворяет всем filters. */
+/** At least one immediate target satisfies all filters. */
 export function withTarget(
     relation: RelationDef,
     ...filters: readonly QueryFilter[]
@@ -164,7 +164,7 @@ export function withTarget(
         filters: Object.freeze(filters),
     });
 }
-/** Хотя бы один непосредственный источник удовлетворяет всем filters. */
+/** At least one immediate source satisfies all filters. */
 export function withSource(
     relation: RelationDef,
     ...filters: readonly QueryFilter[]

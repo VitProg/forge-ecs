@@ -4,7 +4,7 @@ import { relative } from 'node:path';
 import { run } from 'node:test';
 import prettier from 'prettier';
 
-/** Собирает единый отчёт из проверенных функциональных и benchmark-результатов. */
+/** Builds a unified report from verified functional and benchmark results. */
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const load = async (path) => {
     return JSON.parse(

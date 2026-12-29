@@ -1,7 +1,5 @@
 # Arquitectura, límites y extensiones de ForgeECS
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 Vigente para la API **0.4.0**, 2026-12-29. Las ideas de StaticECS influyeron en la arquitectura.
 
 ## Contratos principales

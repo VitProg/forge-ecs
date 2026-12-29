@@ -1,7 +1,5 @@
 # Multi Components
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 Repeated records work well for hits, accumulated commands, and small collections attached to an entity:

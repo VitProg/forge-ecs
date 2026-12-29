@@ -35,6 +35,8 @@ jobs:
         run: corepack pnpm docs:check
       - name: Check documentation links
         run: corepack pnpm docs:links
+      - name: Build documentation site
+        run: corepack pnpm site:build
       - name: Run examples
         run: corepack pnpm examples
       - name: Check packed external consumer

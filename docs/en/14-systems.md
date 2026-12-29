@@ -1,7 +1,5 @@
 # Systems and Stages
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 A system is a function `(dt, world) => void` or a lifecycle object. Use `createSystem` for a named constant. Its parameters are inferred automatically, and the contract is checked as soon as it is created.

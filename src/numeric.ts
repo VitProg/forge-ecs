@@ -1,9 +1,9 @@
 import { component } from './descriptors.js';
 import type { ComponentDef, ValueOptions } from './descriptors.js';
 
-/** Поддерживаемые физические представления числового поля. */
+/** Supported physical representations of a numeric field. */
 export type NumericKind = 'f32' | 'f64' | 'i32' | 'u32';
-/** Runtime-схема одного поля; тип данных пользовательского record остаётся number. */
+/** Runtime schema for one field; the user's record data type remains number. */
 export interface NumericField<K extends NumericKind = NumericKind> {
     readonly kind: K;
 }
@@ -12,7 +12,7 @@ export const F32: NumericField<'f32'> = Object.freeze({ kind: 'f32' });
 export const F64: NumericField<'f64'> = Object.freeze({ kind: 'f64' });
 export const I32: NumericField<'i32'> = Object.freeze({ kind: 'i32' });
 export const U32: NumericField<'u32'> = Object.freeze({ kind: 'u32' });
-/** Имена полей принадлежат конкретной typed-схеме, lookup по произвольной строке не нужен. */
+/** Field names belong to a specific typed schema; lookup by arbitrary string is unnecessary. */
 export type NumericSchema = Readonly<Record<string, NumericField>>;
 
 export type NumericRecord<S extends NumericSchema> = { -readonly [K in keyof S]: number };
@@ -28,19 +28,19 @@ export type NumericArray<K extends NumericKind> = K extends 'f32'
 export type NumericColumns<S extends NumericSchema> = {
     readonly [K in keyof S]: NumericArray<S[K]['kind']>;
 };
-/** Индекс заимствованного ForColumns callback; произвольный number не является доказанным индексом. */
+/** Index borrowed by a ForColumns callback; an arbitrary number is not a proven index. */
 declare const columnScope: unique symbol;
 
 export type ColumnIndex<Scope> = Scope &
     number & { readonly [columnScope]: (scope: Scope) => Scope };
-/** Настоящий TypedArray с гарантированными элементами для индексов своего callback. */
+/** A real TypedArray with guaranteed elements for indices in its callback. */
 export type QueryNumericArray<K extends NumericKind, Scope> = NumericArray<K> &
     Record<ColumnIndex<Scope>, number>;
-/** Типизированные колонки, связанные с областью текущего ForColumns callback. */
+/** Typed columns bound to the scope of the current ForColumns callback. */
 export type QueryNumericColumns<S extends NumericSchema, Scope> = {
     readonly [K in keyof S]: QueryNumericArray<S[K]['kind'], Scope>;
 };
-/** Numeric descriptor совместим с обычным component API, но хранит данные колонками. */
+/** Numeric descriptor is compatible with the regular component API but stores data in columns. */
 export interface NumericDef<S extends NumericSchema> extends ComponentDef<
     NumericRecord<S>
 > {
@@ -57,7 +57,7 @@ interface Column {
     array: AnyNumericArray;
 }
 
-/** Проверяет и отделяет runtime-схему от последующих мутаций caller-owned объекта. */
+/** Validates and detaches the runtime schema from subsequent mutations of the caller-owned object. */
 function prepareSchema<S extends NumericSchema>(schema: S): S {
     if (typeof schema !== 'object' || schema === null || Array.isArray(schema)) {
         throw new TypeError('Numeric schema must be a record');
@@ -107,7 +107,7 @@ function prepareSchema<S extends NumericSchema>(schema: S): S {
     return Object.freeze(result) as S;
 }
 
-/** Создаёт typed numeric component; factory по-прежнему возвращает обычный default record. */
+/** Creates a typed numeric component; the factory still returns an ordinary default record. */
 export function numericComponent<const S extends NumericSchema>(
     schema: S,
     options: ValueOptions<NoInfer<NumericRecord<S>>> = {},
@@ -140,7 +140,7 @@ export function numericComponent<const S extends NumericSchema>(
     return Object.freeze({ ...component(create, { ...options, codec }), numeric });
 }
 
-/** Аллоцирует строго указанный тип массива, не по значению первого записанного числа. */
+/** Allocates the strictly specified array type, not one inferred from the first number written. */
 function allocate(kind: NumericKind, capacity: number): AnyNumericArray {
     switch (kind) {
         case 'f32':
@@ -154,7 +154,7 @@ function allocate(kind: NumericKind, capacity: number): AnyNumericArray {
     }
 }
 
-/** Проверяет числовой домен до записи; Float32 округляется так же, как физическая колонка. */
+/** Validates the numeric domain before writing; Float32 rounds as the physical column does. */
 function normalized(value: unknown, field: NumericField): number {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
         throw new TypeError('Numeric value must be finite');
@@ -183,7 +183,7 @@ function normalized(value: unknown, field: NumericField): number {
     return result;
 }
 
-/** Явная numeric-схема валидирует cold-world snapshot без создания component factory. */
+/** Explicit numeric schema validates a cold-world snapshot without creating a component factory. */
 function normalizedRecord<S extends NumericSchema>(
     schema: S,
     keys: readonly string[],
@@ -225,9 +225,10 @@ function normalizedRecord<S extends NumericSchema>(
 }
 
 /**
- * Колонки индексируются entity ID. get создаёт view только при первом Ref данного lifetime.
- * Для горячего прохода columns даёт TypedArrays без per-entity wrappers. Старый извлечённый
- * TypedArray после grow не меняет размер; стабильный объект columns возвращает новые массивы.
+ * Columns are indexed by entity ID. get creates a view only for the first Ref in that
+ * lifetime. For hot passes, columns exposes TypedArrays without per-entity wrappers. A
+ * previously extracted TypedArray does not change size after grow; the stable columns
+ * object returns new arrays.
  */
 export class NumericSlots<S extends NumericSchema> {
     readonly schema: S;
@@ -250,7 +251,7 @@ export class NumericSlots<S extends NumericSchema> {
 
     private writing = false;
 
-    /** Initial capacity необязательна; рост происходит вне пользовательского column-loop. */
+    /** Initial capacity is optional; growth happens outside the user column loop. */
     constructor(schema: S, initialCapacity = 0) {
         this.schema = prepareSchema(schema);
 
@@ -298,7 +299,7 @@ export class NumericSlots<S extends NumericSchema> {
         return this.presentCount;
     }
 
-    /** Presence отдельно от значения: ноль является полноценным компонентом. */
+    /** Presence is separate from value: zero is a valid component. */
     has(id: number): boolean {
         return (
             Number.isSafeInteger(id) &&
@@ -308,7 +309,7 @@ export class NumericSlots<S extends NumericSchema> {
         );
     }
 
-    /** Возвращает стабильный mutable view либо undefined для отсутствующего компонента. */
+    /** Returns a stable mutable view, or undefined when the component is absent. */
     get(id: number): NumericRecord<S> | undefined {
         if (!this.has(id)) {
             return undefined;
@@ -347,7 +348,7 @@ export class NumericSlots<S extends NumericSchema> {
         return typed;
     }
 
-    /** Plain record для snapshot/onDelete; не аллоцирует и не раскрывает cached Ref-view. */
+    /** Plain record for snapshot/onDelete; does not allocate or expose the cached Ref view. */
     snapshot(id: number): NumericRecord<S> | undefined {
         if (!this.has(id)) {
             return undefined;
@@ -367,7 +368,7 @@ export class NumericSlots<S extends NumericSchema> {
         return value as NumericRecord<S>;
     }
 
-    /** Валидирует полный record до любых записей, включая отсутствие лишних полей. */
+    /** Validates the full record before any writes, including rejecting extra fields. */
     validate(value: NoInfer<NumericRecord<S>>): void {
         this.assertMutable();
         this.writing = true;
@@ -379,7 +380,7 @@ export class NumericSlots<S extends NumericSchema> {
         }
     }
 
-    /** Копирует значения в колонки без создания Ref-view; невалидный record не меняет строку. */
+    /** Copies values into columns without creating a Ref view; an invalid record leaves the row unchanged. */
     set(id: number, value: NoInfer<NumericRecord<S>>): void {
         this.assertMutable();
 
@@ -414,7 +415,7 @@ export class NumericSlots<S extends NumericSchema> {
         }
     }
 
-    /** Добавляет zero-default строку без создания record/view; существующие данные сохраняются. */
+    /** Adds a zero-default row without creating a record/view; existing data is preserved. */
     ensure(id: number): void {
         this.assertMutable();
 
@@ -441,7 +442,7 @@ export class NumericSlots<S extends NumericSchema> {
         this.presentCount++;
     }
 
-    /** Удаление немедленно инвалидирует старый view, даже если ID затем снова используется. */
+    /** Removal immediately invalidates the old view, even if the ID is later reused. */
     delete(id: number): boolean {
         this.assertMutable();
 
@@ -459,7 +460,7 @@ export class NumericSlots<S extends NumericSchema> {
         return true;
     }
 
-    /** Сбрасывает presence и view-кэш; счётчик lifetime остаётся монотонным. */
+    /** Resets presence and the view cache; the lifetime counter remains monotonic. */
     clear(): void {
         this.assertMutable();
         this.present.fill(0);
@@ -467,7 +468,7 @@ export class NumericSlots<S extends NumericSchema> {
         this.presentCount = 0;
     }
 
-    /** Освобождает backing buffers, сохраняя columns/view closures и монотонный lifetime counter. */
+    /** Releases backing buffers while preserving columns/view closures and the monotonic lifetime counter. */
     release(): void {
         this.assertMutable();
         this.present = new Uint8Array(0);
@@ -490,7 +491,7 @@ export class NumericSlots<S extends NumericSchema> {
         }
     }
 
-    /** Невалидный второй field не должен оставлять частично обновлённый первый field. */
+    /** An invalid second field must not leave the first field partially updated. */
     private prepare(value: NumericRecord<S>): void {
         if (typeof value !== 'object' || value === null || Array.isArray(value)) {
             throw new TypeError('Numeric data must be a record');
@@ -521,21 +522,21 @@ export class NumericSlots<S extends NumericSchema> {
         }
     }
 
-    /** Защищает scratch-buffer от реентерабельных caller-owned getters. */
+    /** Protects the scratch buffer from reentrant caller-owned getters. */
     private assertMutable(): void {
         if (this.writing) {
             throw new Error('Numeric write is already in progress');
         }
     }
 
-    /** Проверяет lifetime при доступе через ранее выданный Ref. */
+    /** Checks lifetime when accessing through a previously issued Ref. */
     private assertView(id: number, revision: number): void {
         if (this.present[id] !== 1 || this.revisions[id] !== revision) {
             throw new Error('Numeric view is stale');
         }
     }
 
-    /** Grow заменяет массивы, но не Column-объекты, захваченные getters существующих view. */
+    /** Grow replaces arrays, but not Column objects captured by getters of existing views. */
     private ensureCapacity(required: number): void {
         if (required <= this.present.length) {
             return;

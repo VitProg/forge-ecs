@@ -2,7 +2,7 @@ import type { NumericSchema } from './numeric.js';
 
 let nextRuntimeType = 0;
 
-/** Непрозрачная ссылка: identity мира и epoch защищают от повторного использования слотов. */
+/** Opaque reference: world identity and epoch prevent slot reuse. */
 export interface EntityGID {
     readonly world: symbol;
 
@@ -13,7 +13,7 @@ export interface EntityGID {
     readonly generation: number;
 }
 
-/** Необязательные имена служат отладке, stableId — только формату сохранения. */
+/** Optional names are for debugging; stableId is used only by the save format. */
 export interface DescriptorOptions {
     readonly name?: string;
 
@@ -22,27 +22,27 @@ export interface DescriptorOptions {
 
 export type DescriptorKind =
     'component' | 'tag' | 'multi' | 'relation' | 'event' | 'resource';
-/** Общий нетипизированный ключ внутренних heterogeneous-таблиц. */
+/** Shared untyped key for internal heterogeneous tables. */
 export interface DescriptorBase extends DescriptorOptions {
     readonly key: symbol;
 
     readonly kind: DescriptorKind;
-    /** Внутренний быстрый индекс; identity по token по-прежнему проверяется миром. */
+    /** Internal fast index; identity by token is still checked by the world. */
     readonly runtimeId?: number;
 }
-/** Контекст кодека восстанавливает ссылки в текущий экземпляр мира. */
+/** The codec context restores references into the current world instance. */
 export interface CodecContext {
     encodeGid(value: EntityGID): unknown;
 
     decodeGid(value: unknown): EntityGID;
 }
-/** Явный валидирующий codec для нетривиальных данных и внешнего JSON. */
+/** Explicit validating codec for nontrivial data and external JSON. */
 export interface Codec<T> {
     write(value: T, context: CodecContext): unknown;
 
     read(value: unknown, context: CodecContext): T;
 }
-/** Lifecycle и владение вложенными данными задаются descriptor, а не эвристикой deep clone. */
+/** Lifecycle and ownership of nested data are defined by the descriptor, not by a deep-clone heuristic. */
 export interface ValueOptions<T> extends DescriptorOptions {
     readonly clone?: (value: T) => T;
 
@@ -52,7 +52,7 @@ export interface ValueOptions<T> extends DescriptorOptions {
 
     readonly codec?: Codec<T>;
 }
-/** Инвариантный token не позволяет Set расширить T неверным вторым аргументом. */
+/** Invariant token prevents Set from widening T through an incorrect second argument. */
 export interface ValueDef<T> extends DescriptorBase, ValueOptions<T> {
     readonly type: (value: T) => T;
 }
@@ -93,7 +93,7 @@ export interface RelationDef extends DescriptorBase, RelationOptions {
     readonly kind: 'relation';
 }
 
-/** Создаёт уникальный descriptor компонента с выводом типа factory. */
+/** Creates a unique component descriptor and infers the factory type. */
 export function component<T extends object>(
     create: () => T,
     options: ValueOptions<T> = {},
@@ -109,7 +109,7 @@ export function component<T extends object>(
         },
     });
 }
-/** Создаёт descriptor повторяемых записей сущности. */
+/** Creates a descriptor for repeatable entity records. */
 export function multiComponent<T extends object>(
     create: () => T,
     options: ValueOptions<T> = {},
@@ -125,7 +125,7 @@ export function multiComponent<T extends object>(
         },
     });
 }
-/** Создаёт уникальный tag без данных. */
+/** Creates a unique data-free tag. */
 export function tag(options: DescriptorOptions = {}): TagDef {
     return Object.freeze({
         ...options,
@@ -134,7 +134,7 @@ export function tag(options: DescriptorOptions = {}): TagDef {
         runtimeId: nextRuntimeType++,
     });
 }
-/** Создаёт типизированный канал; строка для доступа не требуется. */
+/** Creates a typed channel; no access string is required. */
 export function event<T>(options: ValueOptions<T> = {}): EventDef<T> {
     return Object.freeze({
         ...options,
@@ -146,7 +146,7 @@ export function event<T>(options: ValueOptions<T> = {}): EventDef<T> {
         },
     });
 }
-/** Создаёт типизированный ключ сервиса, ресурса или alias состояния. */
+/** Creates a typed key for a service, resource, or state alias. */
 export function resource<T>(options: ValueOptions<T> = {}): ResourceDef<T> {
     return Object.freeze({
         ...options,
@@ -158,7 +158,7 @@ export function resource<T>(options: ValueOptions<T> = {}): ResourceDef<T> {
         },
     });
 }
-/** Single/many связь хранит только проверенные GID. */
+/** Single/many relation stores only validated GIDs. */
 export function relation(options: RelationOptions = {}): RelationDef {
     return Object.freeze({
         ...options,

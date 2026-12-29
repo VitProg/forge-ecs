@@ -1,7 +1,5 @@
 # Architecture, Limits, and Extensions
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 Current for API **0.4.0**, 2026-12-29. Ideas from StaticECS influenced the architecture.
 
 ## Core contracts

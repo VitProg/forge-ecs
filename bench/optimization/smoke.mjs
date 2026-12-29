@@ -4,7 +4,7 @@ import {
     runOptimizationSuite,
 } from '../../dist/bench/optimization/scenarios.js';
 
-/** Малый прогон проверяет workloads; это не timing evidence. */
+/** A small run checks workloads and is not timing evidence. */
 for (const mode of executionModes) {
     const suite = runOptimizationSuite({
         mode,

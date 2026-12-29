@@ -17,3 +17,9 @@ bench/doraku/chromium.log
 bench/optimization/chromium-dom.html
 bench/optimization/chromium.log
 .idea/
+
+site/.vitepress/dist/
+site/.vitepress/cache/
+docs/.vitepress/
+
+.vitepress/cache/

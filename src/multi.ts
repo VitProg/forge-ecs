@@ -1,6 +1,6 @@
 import type { MultiDef } from './descriptors.js';
 
-/** Повторяемые записи; view связан с lifetime сущности, массив переиспользуется. */
+/** Repeatable records; the view is bound to the entity lifetime and the array is reused. */
 export class MultiValue<T extends object> {
     private readonly slots: (T | undefined)[] = [];
 
@@ -12,13 +12,13 @@ export class MultiValue<T extends object> {
         private readonly def: MultiDef<T>,
         private readonly assertAlive: () => void,
         private readonly observe: (value: T) => void = () => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         },
         private readonly invoke: <R>(action: () => R) => R = (action) => {
             return action();
         },
     ) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
     private check(): void {
@@ -58,7 +58,7 @@ export class MultiValue<T extends object> {
         return true;
     }
 
-    /** Добавляет собственную копию данных, используя clone hook для вложенных объектов. */
+    /** Adds its own data copy, using the clone hook for nested objects. */
     add(value?: NoInfer<T>): T {
         this.check();
         value ??= this.invoke(this.def.create);
@@ -85,7 +85,7 @@ export class MultiValue<T extends object> {
         return this.append(copy);
     }
 
-    /** @internal Копия уже подготовлена World.Copy через descriptor.clone ровно один раз. */
+    /** @internal The copy has already been prepared once by World.Copy using descriptor.clone. */
     addPrepared(value: T): T {
         this.check();
 
@@ -137,7 +137,7 @@ export class MultiValue<T extends object> {
         return value;
     }
 
-    /** Ordered remove по умолчанию; unordered заменяет удалённую запись последней. */
+    /** Ordered remove by default; unordered replaces the removed record with the last one. */
     remove(index: number, ordered = true): void {
         const value = this.get(index);
 
@@ -165,7 +165,7 @@ export class MultiValue<T extends object> {
         this.release();
     }
 
-    /** Внутренний teardown разрешён после удаления сущности; callbacks выполняются ровно один раз. */
+    /** Internal teardown is allowed after entity removal; callbacks run exactly once. */
     release(): void {
         if (this.releasing) {
             throw new Error('Recursive Multi cleanup');
@@ -206,7 +206,7 @@ export class MultiValue<T extends object> {
         }
     }
 
-    /** Snapshot не раскрывает mutable backing array вызывающему коду. */
+    /** Snapshot does not expose a mutable backing array to callers. */
     values(): readonly T[] {
         this.check();
 

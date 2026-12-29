@@ -1,7 +1,5 @@
 # Componentes Multi
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 Los registros repetibles sirven para impactos, comandos acumulados y conjuntos pequeños de datos asociados a una entidad:

@@ -44,11 +44,11 @@ query.forEachComponents((position, velocity) => {
     void typedVelocity;
     void noAnyPosition;
     position.x += velocity.speed;
-    // @ts-expect-error известные fields не расширяются до произвольных ключей
+    // @ts-expect-error Known fields are not widened to arbitrary keys.
     position.missing = 1;
-    // @ts-expect-error числовое поле остаётся числовым
+    // @ts-expect-error A numeric field remains numeric.
     position.x = '1';
-    // @ts-expect-error компоненты не смешиваются по форме
+    // @ts-expect-error Components cannot be mixed by shape.
     velocity.x = 1;
 });
 query.forEachStableComponents((position, velocity) => {
@@ -66,19 +66,19 @@ const ensuredEntity = ecs.newEntity()
 const ensuredPosition: number = ensuredEntity.ref(P).x;
 
 void ensuredPosition;
-// @ts-expect-error Ensure принимает descriptor компонента, а не строку
+// @ts-expect-error Ensure accepts a component descriptor, not a string.
 ensuredEntity.ensure('P');
-// @ts-expect-error Ensure не принимает tag вместо компонента
+// @ts-expect-error Ensure does not accept a tag instead of a component.
 ensuredEntity.ensure(dead);
 query.forEachComponents(
-    // @ts-expect-error callback не может требовать третий компонент
+    // @ts-expect-error The callback cannot require a third component.
     (position: { x: number }, velocity: { speed: number }, extra: { y: number }) => {
         void position;
         void velocity;
         void extra;
     },
 );
-// @ts-expect-error неверная форма первого компонента
+// @ts-expect-error The first component has the wrong shape.
 query.forEachComponents((position: { x: string }) => {
     void position;
 });
@@ -93,10 +93,10 @@ ecs.query(all(dead, hits, P, owner), all(V))
     });
 ecs.query(none(dead))
     .forEachComponents(() => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     });
 ecs.query(none(dead))
-    // @ts-expect-error None-only query не объявляет data-аргументов
+    // @ts-expect-error A None-only query declares no data arguments.
     .forEachComponents((position: { x: number }) => {
         void position;
     });
@@ -122,29 +122,29 @@ ecs.query(all(numericP, numericV), none(dead))
             position.x[id] = position.x[id] + velocity.speed[id];
         }
 
-        // @ts-expect-error borrowed IDs имеют readonly numeric index
+        // @ts-expect-error Borrowed IDs have a readonly numeric index.
         ids[0] = 999;
-        // @ts-expect-error mutating TypedArray.set не раскрывается в IDs interface
+        // @ts-expect-error Mutating TypedArray.set is not exposed on the IDs interface.
         ids.set(new Uint32Array([1]));
-        // @ts-expect-error схема сохраняет точные имена колонок
+        // @ts-expect-error The schema preserves the exact column names.
         position.missing[0] = 1;
-        // @ts-expect-error схема сохраняет конкретный TypedArray type
+        // @ts-expect-error The schema preserves the specific TypedArray type.
         const wrong: Float64Array = position.value;
 
         void wrong;
     });
-// @ts-expect-error объектные компоненты не являются numeric columns
+// @ts-expect-error Object components are not numeric columns.
 ecs.query(all(P))
     .forEachColumns(() => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     });
-// @ts-expect-error смешанная object/numeric selection не даёт column API
+// @ts-expect-error Mixed object/numeric selection does not provide the column API.
 ecs.query(all(numericP, P))
     .forEachColumns(() => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     });
-// @ts-expect-error None-only query не содержит numeric компонентов
+// @ts-expect-error A None-only query contains no numeric components.
 ecs.query(none(dead))
     .forEachColumns(() => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     });

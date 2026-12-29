@@ -225,7 +225,7 @@ test('Where reevaluates field changes on warm cache, short-circuits terminals an
                 .count()
         );
     }, /boolean/i);
-    entities[0].set(P, { x: 0 }); // guard снят после ошибки.
+    entities[0].set(P, { x: 0 }); // Guard is released after an error.
     assert.equal(
         w
             .query(all(P))

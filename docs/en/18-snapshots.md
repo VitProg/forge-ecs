@@ -1,7 +1,5 @@
 # Snapshots and loading
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 `World.save` returns a JSON string containing a logical snapshot, version 1. `World.load` accepts the string and an optional `(world) => void` callback for restoring game caches.

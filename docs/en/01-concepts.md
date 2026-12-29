@@ -1,7 +1,5 @@
 # Core Concepts
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 **World** is an independent container for entities, data, systems, and events. Multiple worlds do not share entities or resources. A world is not a global singleton.

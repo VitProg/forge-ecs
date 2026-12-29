@@ -2,7 +2,7 @@ using DefaultEcs;
 
 namespace ForgeEcs.Bench.Doraku.CSharp;
 
-/// <summary>Адаптер DefaultEcs 0.17.2, использующий scalar EntitySet iteration.</summary>
+/// <summary>DefaultEcs 0.17.2 adapter using scalar EntitySet iteration.</summary>
 internal sealed class DefaultFixture : IFixture
 {
     private readonly World world = new();
@@ -12,7 +12,7 @@ internal sealed class DefaultFixture : IFixture
     private readonly Entity[] padding;
     private readonly EntitySet? query;
 
-    /// <summary>Регистрирует query и подготавливает entities вне таймера.</summary>
+    /// <summary>Registers the query and prepares entities outside the timer.</summary>
     public DefaultFixture(Scenario scenario, int count)
     {
         this.scenario = scenario;
@@ -37,7 +37,7 @@ internal sealed class DefaultFixture : IFixture
         }
     }
 
-    /// <summary>Создаёт тот же порядок и состав padding, что остальные адаптеры.</summary>
+    /// <summary>Creates the same padding order and composition as the other adapters.</summary>
     private void Setup()
     {
         for (var i = 0; i < count; i++)
@@ -96,7 +96,7 @@ internal sealed class DefaultFixture : IFixture
         }
     }
 
-    /// <summary>Выполняет одно создание N entities или query-update без parallel runners.</summary>
+    /// <summary>Performs one creation of N entities or query-update without parallel runners.</summary>
     public void Step()
     {
         if (scenario.IsCreation)
@@ -143,7 +143,7 @@ internal sealed class DefaultFixture : IFixture
         }
     }
 
-    /// <summary>Проверяет каждый компонент, невмешательство в padding и total count.</summary>
+    /// <summary>Checks every component, verifies padding is untouched, and checks the total count.</summary>
     public long Verify(int steps)
     {
         long checksum = 0;
@@ -212,7 +212,7 @@ internal sealed class DefaultFixture : IFixture
         return checksum + count;
     }
 
-    /// <summary>Закрывает query и мир после проверки.</summary>
+    /// <summary>Closes the query and world after validation.</summary>
     public void Dispose()
     {
         query?.Dispose();

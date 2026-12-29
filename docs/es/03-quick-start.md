@@ -1,7 +1,5 @@
 # Primer ejemplo funcional
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 En este ejemplo creamos un mundo con entidades que tienen posición y velocidad, y las actualizamos mediante un sistema.

@@ -1,7 +1,5 @@
 # ForgeECS Full Documentation
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 A standalone, typed ECS for TypeScript. This is the main documentation for API version **0.4.0**, with one Markdown chapter for each topic, including examples, contracts, and limitations.
 
 ## Where to start

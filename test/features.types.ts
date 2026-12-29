@@ -29,21 +29,21 @@ systems.addEventReceiver(damage, (value, w) => {
 });
 // @ts-expect-error Handler cannot redefine descriptor payload.
 systems.addEventReceiver(damage, (value: { amount: string }) => {
-    // Дополнительных действий не требуется.
+    // No additional action is required.
 });
 systems.addEventReceiver(damage, {
     // @ts-expect-error Object handlers are contravariant and cannot narrow the payload.
     handle: (value: { amount: 1 }) => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
 // @ts-expect-error dt is numeric, not a string.
 systems.addUpdate((dt: string) => {
-    // Дополнительных действий не требуется.
+    // No additional action is required.
 });
 // @ts-expect-error Hz is numeric.
 systems.addRateLimitedUpdate('10', () => {
-    // Дополнительных действий не требуется.
+    // No additional action is required.
 });
 
 class MovementFeature extends FeatureBase {

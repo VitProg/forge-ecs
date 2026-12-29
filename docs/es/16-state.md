@@ -1,7 +1,5 @@
 # Estado
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 state sirve para datos a nivel de feature, como el perfil del jugador, el inventario, el progreso o la configuración. No necesita una entity ni depende de React.

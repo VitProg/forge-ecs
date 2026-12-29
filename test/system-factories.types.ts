@@ -18,11 +18,11 @@ const movement = createSystem({
         const elapsed: number = dt;
 
         world.sendEvent(damage, { amount: elapsed });
-        // @ts-expect-error параметры выведены, а не any
+        // @ts-expect-error Parameters are inferred, not any.
         const bad: string = dt;
 
         void bad;
-        // @ts-expect-error мир сохраняет проверку payload
+        // @ts-expect-error The world preserves payload checking.
         world.sendEvent(damage, { amount: '1' });
     },
     destroy(world) {
@@ -33,7 +33,7 @@ const movement = createSystem({
 });
 const w = createWorld();
 
-// Фабрика сохраняет заданные lifecycle-методы обязательными: optional chaining не требуется.
+// The factory preserves the specified lifecycle methods as required; optional chaining is unnecessary.
 movement.init(w);
 movement.update(1, w);
 movement.destroy(w);
@@ -52,7 +52,7 @@ const updateOnly = createSystem({
     },
 });
 
-// @ts-expect-error отсутствующий lifecycle-метод не появляется в результате
+// @ts-expect-error A missing lifecycle method does not appear in the result.
 updateOnly.init(w);
 
 const once = createCallOnceSystem({
@@ -89,7 +89,7 @@ const receiver = createEventSystem(damage, {
         const amount: number = value.amount;
 
         world.sendEvent(damage, { amount });
-        // @ts-expect-error payload выведен из descriptor
+        // @ts-expect-error Payload is inferred from the descriptor.
         value.missing;
     },
     destroy(world) {
@@ -107,7 +107,7 @@ const receiverFunction = createEventSystem(damage, (value, world) => {
     const amount: number = value.amount;
 
     world.sendEvent(damage, { amount });
-    // @ts-expect-error payload не any
+    // @ts-expect-error Payload is not any.
     const bad: string = value.amount;
 
     void bad;
@@ -123,61 +123,61 @@ w.systems.addUpdate(movement)
     .addEventReceiver(damage, receiver)
     .addEventReceiver(damage, receiverFunction);
 createSystem({
-    // @ts-expect-error Update обязателен
+    // @ts-expect-error Update is required.
     init(world: World) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
-// @ts-expect-error неверная сигнатура dt
+// @ts-expect-error Incorrect dt signature.
 createSystem((dt: string) => {
-    // Дополнительных действий не требуется.
+    // No additional action is required.
 });
 createSystem({
-    // @ts-expect-error опечатка lifecycle-имени
+    // @ts-expect-error Misspelled lifecycle name.
     update() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
     destory() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
 createCallOnceSystem({
-    // @ts-expect-error Init обязателен для once
+    // @ts-expect-error Init is required for once.
     destroy(world: World) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
 createCallOnceSystem({
-    // @ts-expect-error неизвестный метод
+    // @ts-expect-error Unknown method.
     init() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
     update() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
-// @ts-expect-error обработчик не может переопределить payload descriptor
+// @ts-expect-error The handler cannot override the descriptor payload.
 createEventSystem(damage, (value: { amount: string }) => {
-    // Дополнительных действий не требуется.
+    // No additional action is required.
 });
 createEventSystem(damage, {
-    // @ts-expect-error обработчик не может сузить payload descriptor
+    // @ts-expect-error The handler cannot narrow the descriptor payload.
     handle: (value: { amount: 1 }) => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
 createEventSystem(damage, {
-    // @ts-expect-error Handle обязателен
+    // @ts-expect-error Handle is required.
     init(world: World) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
 createEventSystem(damage, {
-    // @ts-expect-error опечатка lifecycle-имени
+    // @ts-expect-error Misspelled lifecycle name.
     handle() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
     destory() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });

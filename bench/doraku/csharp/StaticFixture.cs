@@ -2,16 +2,16 @@ using FFS.Libraries.StaticEcs;
 
 namespace ForgeEcs.Bench.Doraku.CSharp;
 
-/// <summary>Отдельный статический тип мира benchmark, не мир Unity-игры.</summary>
+/// <summary>Separate static benchmark world type, not the Unity game world.</summary>
 internal struct BenchWorld : IWorldType
 {
 }
-/// <summary>Короткий alias существующего C# World API.</summary>
+/// <summary>Short alias for the existing C# World API.</summary>
 internal abstract class W : World<BenchWorld>
 {
 }
 
-/// <summary>Адаптер реального StaticECS 2.2.9, с generic foreach API и проверкой padding.</summary>
+/// <summary>Adapter for real StaticECS 2.2.9, with generic foreach API and padding validation.</summary>
 internal sealed class StaticFixture : IFixture
 {
     private readonly Scenario scenario;
@@ -19,7 +19,7 @@ internal sealed class StaticFixture : IFixture
     private readonly W.Entity[] active;
     private readonly W.Entity[] padding;
 
-    /// <summary>Создаёт мир и системные entities вне измеряемого прохода.</summary>
+    /// <summary>Creates the world and system entities outside the measured pass.</summary>
     public StaticFixture(Scenario scenario, int count)
     {
         this.scenario = scenario;
@@ -50,7 +50,7 @@ internal sealed class StaticFixture : IFixture
         }
     }
 
-    /// <summary>Располагает padding непосредственно перед каждой активной entity.</summary>
+    /// <summary>Places padding immediately before each active entity.</summary>
     private void Setup()
     {
         for (var i = 0; i < count; i++)
@@ -109,7 +109,7 @@ internal sealed class StaticFixture : IFixture
         }
     }
 
-    /// <summary>Измеряет одиночное создание или scalar query проход; SIMD и workers не используются.</summary>
+    /// <summary>Measures single creation or a scalar query pass; SIMD and workers are not used.</summary>
     public void Step()
     {
         if (scenario.IsCreation)
@@ -156,7 +156,7 @@ internal sealed class StaticFixture : IFixture
         }
     }
 
-    /// <summary>Проверяет все payload и padding, а не только итоговую сумму.</summary>
+    /// <summary>Checks every payload and padding entry, not only the final sum.</summary>
     public long Verify(int steps)
     {
         long checksum = 0;
@@ -224,7 +224,7 @@ internal sealed class StaticFixture : IFixture
         return checksum + count;
     }
 
-    /// <summary>Закрывает статический мир до создания следующего независимого fixture.</summary>
+    /// <summary>Closes the static world before creating the next independent fixture.</summary>
     public void Dispose()
     {
         W.Destroy();

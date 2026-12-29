@@ -1,7 +1,5 @@
 # Справочник экспортов
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 | Модуль        | Основные экспорты                                                                                                                                                                                                                                                                                                                |
@@ -35,20 +33,20 @@ Registry-конструкторы экспортируются, но штатн�
 
 ## Где проверить точную реализацию
 
-- [world.ts](../../src/world.ts) — World, Entity, Query, batches и snapshot orchestration.
-- [query-filters.ts](../../src/query-filters.ts) — descriptors условий и типы graph options.
-- [descriptors.ts](../../src/descriptors.ts) — data tokens и codec interfaces.
-- [features.ts](../../src/features.ts) — factories систем, стадии и bootstrap passes.
-- [events.ts](../../src/events.ts) — receivers и границы чтения.
-- [state.ts](../../src/state.ts) — dirty masks, detached batches и restore.
-- [numeric.ts](../../src/numeric.ts) — схемы и физические колонки.
-- [multi.ts](../../src/multi.ts) — повторяемые записи и cleanup.
+- [world.ts](https://github.com/VitProg/forge-ecs/blob/main/src/world.ts) — World, Entity, Query, batches и snapshot orchestration.
+- [query-filters.ts](https://github.com/VitProg/forge-ecs/blob/main/src/query-filters.ts) — descriptors условий и типы graph options.
+- [descriptors.ts](https://github.com/VitProg/forge-ecs/blob/main/src/descriptors.ts) — data tokens и codec interfaces.
+- [features.ts](https://github.com/VitProg/forge-ecs/blob/main/src/features.ts) — factories систем, стадии и bootstrap passes.
+- [events.ts](https://github.com/VitProg/forge-ecs/blob/main/src/events.ts) — receivers и границы чтения.
+- [state.ts](https://github.com/VitProg/forge-ecs/blob/main/src/state.ts) — dirty masks, detached batches и restore.
+- [numeric.ts](https://github.com/VitProg/forge-ecs/blob/main/src/numeric.ts) — схемы и физические колонки.
+- [multi.ts](https://github.com/VitProg/forge-ecs/blob/main/src/multi.ts) — повторяемые записи и cleanup.
 
 У World видны также служебные методы низкого уровня — registerValue/registerSimple, has/ref/setTag/delete по id, runQuery/runColumns, makeGid/assertEntity и structuralVersion. Они используются фасадом Entity/Query и не являются альтернативным безопасным пользовательским API. Работайте через Entity и Query: голый id не несёт lifetime/ownership. Наличие export не превращает внутренний helper в рекомендуемый игровой контракт.
 
 К служебным helpers также относятся MultiValue.addPrepared и World checkBatch/testPredicate/selectQuery/applyQuery. Они нужны внутренней реализации и не заменяют публичные add, where, terminals и batch-фасады.
 
-Для аудита точных сигнатур используйте исходники `src/*.ts` и сгенерированные `dist/src/*.d.ts`. Проверки типов находятся в `test/*.types.ts`, исполняемые contracts — в `test/*.test.mjs`. Примеры проекта: [movement](../../examples/movement.ts), [state-events](../../examples/state-events.ts), [destruction mock](../../examples/destruction.ts).
+Для аудита точных сигнатур используйте исходники `src/*.ts` и сгенерированные `dist/src/*.d.ts`. Проверки типов находятся в `test/*.types.ts`, исполняемые contracts — в `test/*.test.mjs`. Примеры проекта: [movement](https://github.com/VitProg/forge-ecs/blob/main/examples/movement.ts), [state-events](https://github.com/VitProg/forge-ecs/blob/main/examples/state-events.ts), [destruction mock](https://github.com/VitProg/forge-ecs/blob/main/examples/destruction.ts).
 
 ---
 

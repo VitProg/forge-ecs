@@ -5,10 +5,10 @@ using System.Text.Json.Serialization;
 
 namespace ForgeEcs.Bench.Doraku.CSharp;
 
-/// <summary>Точка входа одинакового скалярного протокола для реальных C# ECS.</summary>
+/// <summary>Entry point for the same scalar protocol across real C# ECS implementations.</summary>
 internal static class Program
 {
-    /// <summary>Читает параметры, проверяет каждый sample вне таймера и сохраняет JSON.</summary>
+    /// <summary>Reads parameters, validates each sample outside the timer, and saves JSON.</summary>
     private static void Main(string[] args)
     {
         var options = Options.Parse(args);
@@ -93,7 +93,7 @@ internal static class Program
         }
     }
 
-    /// <summary>Создаёт независимые fixtures; измеряет только создание или системный проход.</summary>
+    /// <summary>Creates independent fixtures; measures only creation or the system pass.</summary>
     private static CaseResult Measure(string framework, Scenario scenario, Options options)
     {
         if (scenario.IsCreation)
@@ -156,7 +156,7 @@ internal static class Program
             samples, mean, median, stddev, median * 1_000_000 / options.Entities);
     }
 
-    /// <summary>Выбирает реальную ECS без подмены C# массивным baseline.</summary>
+    /// <summary>Selects a real ECS without replacing it with a C# array baseline.</summary>
     private static IFixture CreateFixture(string framework, Scenario scenario, int count)
     {
         switch (framework)
@@ -175,7 +175,7 @@ internal static class Program
         }
     }
 
-    /// <summary>Принудительный GC выполняется только между fixtures, вне измеряемых действий.</summary>
+    /// <summary>Forced GC runs only between fixtures, outside measured operations.</summary>
     private static void Collect()
     {
         GC.Collect();
@@ -184,11 +184,11 @@ internal static class Program
     }
 }
 
-/// <summary>Конфигурация командной строки; small-count smoke не заменяет финальный замер.</summary>
+/// <summary>Command-line configuration; the small-count smoke run does not replace the final measurement.</summary>
 internal sealed record Options(int Entities = 100000, int Warmup = 10, int Iterations = 20, int Samples = 5, int CreateWarmup = 2,
     string? Output = null, string? Framework = null, string? Scenario = null)
 {
-    /// <summary>Принимает только именованные параметры и проверяет положительные размеры.</summary>
+    /// <summary>Accepts only named parameters and validates positive sizes.</summary>
     public static Options Parse(string[] args)
     {
         var values = new Dictionary<string, string>();
@@ -216,22 +216,22 @@ internal sealed record Options(int Entities = 100000, int Warmup = 10, int Itera
     }
 }
 
-/// <summary>Один независимый fixture поддерживает замер, валидацию и освобождение.</summary>
+/// <summary>One independent fixture supports measurement, validation, and disposal.</summary>
 internal interface IFixture : IDisposable
 {
-    /// <summary>Выполняет один полный измеряемый проход.</summary>
+    /// <summary>Runs one complete measured pass.</summary>
     void Step();
-    /// <summary>Проверяет значения, padding и количество сущностей вне таймера.</summary>
+    /// <summary>Checks values, padding, and entity count outside the timer.</summary>
     long Verify(int steps);
 }
 
-/// <summary>Сценарий задаёт число компонентов, характер прохода и actual padding.</summary>
+/// <summary>Scenario defines component count, pass type, and actual padding.</summary>
 internal sealed record Scenario(string Name, int Components, int Padding = 0, bool IsCreation = false, bool MultipleComposition = false);
 
-/// <summary>Семь upstream-сценариев развёрнуты в десять наборов параметров.</summary>
+/// <summary>Seven upstream scenarios are expanded into ten parameter sets.</summary>
 internal static class Scenarios
 {
-    /// <summary>Padding не добавляется в MultipleComposition, где меняется только composition.</summary>
+    /// <summary>Padding is not added in MultipleComposition, where only composition changes.</summary>
     public static readonly Scenario[] All = [
         new("CreateEntityWithOneComponent", 1, IsCreation: true),
         new("CreateEntityWithTwoComponents", 2, IsCreation: true),
@@ -243,8 +243,8 @@ internal static class Scenarios
     ];
 }
 
-/// <summary>Сырые данные sample: elapsedMs/allocatedBytes нормализованы к одному проходу.</summary>
+/// <summary>Raw sample data: elapsedMs/allocatedBytes normalized to one pass.</summary>
 internal sealed record Sample(double ElapsedMs, double TotalElapsedMs, double AllocatedBytes, long TotalAllocatedBytes, long Checksum);
-/// <summary>Агрегаты используют одинаковые единицы с TypeScript-стендом.</summary>
+/// <summary>Aggregates use the same units as the TypeScript harness.</summary>
 internal sealed record CaseResult(string Framework, string Scenario, int EntityCount, int EntityPadding, int TotalEntities,
     int IterationsPerSample, IReadOnlyList<Sample> Samples, double MeanMs, double MedianMs, double StdDevMs, double NsPerEntity);

@@ -1,7 +1,5 @@
 # Recipes
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 ## Detect → event → Apply

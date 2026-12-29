@@ -1,7 +1,5 @@
 # Установка и запуск
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 ForgeECS — ESM-пакет `forge-ecs` с TypeScript declarations. Он работает в Node.js и в браузерных приложениях со сборщиком. Сам пакет не создаёт окно, рендерер или игровой цикл.

@@ -3,7 +3,7 @@ using Arch.Core.Utils;
 
 namespace ForgeEcs.Bench.Doraku.CSharp;
 
-/// <summary>Arch scalar inline query, с нормализованными C2/C3 и actual padding.</summary>
+/// <summary>Arch scalar inline query with normalized C2/C3 and actual padding.</summary>
 internal sealed class ArchFixture : IFixture
 {
     private readonly World world = World.Create();
@@ -17,7 +17,7 @@ internal sealed class ArchFixture : IFixture
     private Increment2 update2;
     private Increment3 update3;
 
-    /// <summary>Скалярная структура без delegate, как upstream Arch_MonoThread.</summary>
+    /// <summary>Scalar structure without a delegate, matching upstream Arch_MonoThread.</summary>
     private struct Increment1 : IForEach<C1>
     {
         public void Update(ref C1 c1)
@@ -25,7 +25,7 @@ internal sealed class ArchFixture : IFixture
             ++c1.Value;
         }
     }
-    /// <summary>Скалярное сложение двух компонентов.</summary>
+    /// <summary>Scalar addition of two components.</summary>
     private struct Increment2 : IForEach<C1, C2>
     {
         public void Update(ref C1 c1, ref C2 c2)
@@ -33,7 +33,7 @@ internal sealed class ArchFixture : IFixture
             c1.Value += c2.Value;
         }
     }
-    /// <summary>Скалярное сложение трёх компонентов.</summary>
+    /// <summary>Scalar addition of three components.</summary>
     private struct Increment3 : IForEach<C1, C2, C3>
     {
         public void Update(ref C1 c1, ref C2 c2, ref C3 c3)
@@ -42,7 +42,7 @@ internal sealed class ArchFixture : IFixture
         }
     }
 
-    /// <summary>Archetype соответствует фильтру; системный reserve/setup вне таймера.</summary>
+    /// <summary>Archetype matches the filter; system reserve/setup is outside the timer.</summary>
     public ArchFixture(Scenario scenario, int count)
     {
         this.scenario = scenario;
@@ -63,7 +63,7 @@ internal sealed class ArchFixture : IFixture
         }
     }
 
-    /// <summary>Создаёт padding того же состава и четыре composition через components.</summary>
+    /// <summary>Creates padding with the same composition and four compositions through components.</summary>
     private void Setup()
     {
         for (var i = 0; i < count; i++)
@@ -111,7 +111,7 @@ internal sealed class ArchFixture : IFixture
         }
     }
 
-    /// <summary>Reserve в creation включён в таймер, как в исходном Arch benchmark.</summary>
+    /// <summary>Reserve during creation is included in the timer, as in the original Arch benchmark.</summary>
     public void Step()
     {
         if (scenario.IsCreation)
@@ -138,7 +138,7 @@ internal sealed class ArchFixture : IFixture
         }
     }
 
-    /// <summary>Проверяет активные entities, untouched padding и total entity count.</summary>
+    /// <summary>Checks active entities, untouched padding, and total entity count.</summary>
     public long Verify(int steps)
     {
         long checksum = 0;
@@ -200,7 +200,7 @@ internal sealed class ArchFixture : IFixture
         return checksum + count;
     }
 
-    /// <summary>Закрывает мир после каждого sample.</summary>
+    /// <summary>Closes the world after each sample.</summary>
     public void Dispose()
     {
         World.Destroy(world);

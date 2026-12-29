@@ -80,13 +80,13 @@ type AllNumeric<T extends readonly EntityTypeDef[]> = T extends readonly []
     : Exclude<T[number], { readonly numeric: NumericSchema }> extends never
       ? true
       : false;
-/** Borrowed список matching IDs не раскрывает mutating TypedArray методы. */
+/** Borrowed list of matching IDs does not expose mutating TypedArray methods. */
 export interface EntityIds extends Iterable<number> {
     readonly length: number;
 
     readonly [index: number]: number;
 }
-/** Подтверждённые matching индексы конкретного ForColumns callback. */
+/** Confirmed matching indices for a specific ForColumns callback. */
 export interface QueryEntityIds<Scope> extends EntityIds {
     readonly [index: number]: ColumnIndex<Scope>;
 
@@ -210,7 +210,7 @@ interface Snapshot {
 
     resources: SavedEntry[];
 }
-/** Индексированное хранилище без Map lookup на каждое чтение компонента. */
+/** Indexed storage without a Map lookup on each component read. */
 class IdStore {
     private readonly slots: unknown[] = [];
 
@@ -299,7 +299,7 @@ function checkFlat(value: unknown, schema: FlatSchema): object {
 
     return { ...value };
 }
-/** Явная схема flat records позволяет загружать snapshot в совершенно новый world без вызова factory. */
+/** Explicit flat-record schema allows loading a snapshot into a completely new world without calling the factory. */
 export function flatCodec<T extends object>(template: T): Codec<T> {
     const schema = schemaOf(template);
 
@@ -313,10 +313,10 @@ export function flatCodec<T extends object>(template: T): Codec<T> {
     };
 }
 
-/** Регистрация типов отделена от создания сущностей и возвращает fluent registry. */
+/** Type registration is separate from entity creation and returns a fluent registry. */
 export class TypeRegistry {
     constructor(private readonly world: World) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
     component<T extends object>(def: ComponentDef<T>): this {
@@ -358,7 +358,7 @@ export class TypeRegistry {
     }
 }
 
-/** Wrapper никогда не переиспользуется для другого lifetime. */
+/** A wrapper is never reused for another lifetime. */
 export class Entity {
     readonly id: number;
 
@@ -370,7 +370,7 @@ export class Entity {
 
     private validatedVersion = -1;
 
-    /** Числовой внутренний constructor не создаёт GID до первого внешнего обращения. */
+    /** Numeric internal constructor does not create a GID before the first external access. */
     constructor(
         private readonly world: World,
         gidOrId: EntityGID | number,
@@ -395,7 +395,7 @@ export class Entity {
         return this.world.isEntityAlive(this);
     }
 
-    /** @internal Проверка identity без materialization GID. */
+    /** @internal Checks identity without GID materialization. */
     belongsTo(world: World): boolean {
         return this.world === world;
     }
@@ -431,7 +431,7 @@ export class Entity {
         return this;
     }
 
-    /** Устанавливает несколько typed пар descriptor/value после общей проверки данных. */
+    /** Sets multiple typed descriptor/value pairs after shared data validation. */
     setMany<const D extends readonly ComponentToken[]>(
         ...entries: ComponentEntries<D>
     ): this {
@@ -440,14 +440,14 @@ export class Entity {
         return this;
     }
 
-    /** Добавляет defaults сразу нескольких компонентов, не заменяя существующие. */
+    /** Adds defaults for several components at once without replacing existing ones. */
     addMany(...defs: readonly ComponentToken[]): this {
         this.world.addMany(this, defs);
 
         return this;
     }
 
-    /** Удаляет перечисленные типы, продолжая cleanup после ошибки одного hook. */
+    /** Removes the listed types and continues cleanup after an error in one hook. */
     deleteMany(...defs: readonly EntityTypeDef[]): number {
         return this.world.deleteMany(this, defs);
     }
@@ -468,7 +468,7 @@ export class Entity {
         });
     }
 
-    /** Копирует все присутствующие либо перечисленные типы в другую сущность. */
+    /** Copies all present or specified types to another entity. */
     copyTo(target: EntityRef, ...types: readonly EntityTypeDef[]): Entity {
         return this.world.copy(this, target, ...types);
     }
@@ -479,7 +479,7 @@ export class Entity {
         return this;
     }
 
-    /** Создаёт новую сущность, копируя данные через clone/lifecycle descriptors. */
+    /** Creates a new entity, copying data through clone/lifecycle descriptors. */
     clone(...types: readonly EntityTypeDef[]): Entity {
         return this.world.clone(this, ...types);
     }
@@ -541,21 +541,21 @@ export class Entity {
     }
 }
 
-/** Snapshot кандидатов хранится в reusable буфере своей глубины. */
+/** Snapshot candidates are stored in a reusable buffer for their nesting depth. */
 export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]> {
     constructor(
         private readonly world: World,
         private readonly binding: QueryBinding,
         private readonly predicate?: EntityPredicate,
     ) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
     forEach(callback: (entity: Entity) => void): void {
         this.world.runQuery(this.binding, callback, false, false, this.predicate);
     }
 
-    /** Typed данные напрямую, с прежней snapshot-семантикой структурных изменений. */
+    /** Direct typed data with the previous snapshot semantics for structural changes. */
     forEachComponents(callback: (...values: ComponentValues<T>) => void): void {
         this.world.runQuery(
             this.binding,
@@ -566,7 +566,7 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
         );
     }
 
-    /** Entity и обязательные компоненты одного lifetime; обычный snapshot с live recheck. */
+    /** Entity and required components from one lifetime; ordinary snapshot with live recheck. */
     forEachEntityComponents(
         callback: (entity: Entity, ...values: ComponentValues<T>) => void,
     ): void {
@@ -578,7 +578,7 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
         );
     }
 
-    /** Entity вместе с компонентами под общей structural-защитой мира. */
+    /** Entity together with components under the world's shared structural guard. */
     forEachStableEntityComponents(
         callback: (entity: Entity, ...values: ComponentValues<T>) => void,
     ): void {
@@ -590,17 +590,17 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
         );
     }
 
-    /** Ленивый snapshot на первом next; каждый кандидат проверяется перед yield. */
+    /** Lazy snapshot on the first next; each candidate is checked before yield. */
     iterate(): IterableIterator<Entity, undefined, unknown> {
         return this.world.iterateQuery(this.binding, this.predicate);
     }
 
-    /** Независимый iterable для for...of; разрыв прохода не оставляет guard. */
+    /** Independent iterable for for...of; breaking the pass does not leave a guard behind. */
     [Symbol.iterator](): IterableIterator<Entity, undefined, unknown> {
         return this.iterate();
     }
 
-    /** Отдельный tuple на запись: entity и обязательные компоненты, без повторных Ref/Read. */
+    /** Separate tuple per record: entity and required components, without repeated Ref/Read calls. */
     *iterateComponents(): IterableIterator<
         readonly [Entity, ...ComponentValues<T>],
         undefined,
@@ -618,7 +618,7 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
         }
     }
 
-    /** Стабильный состав сущностей: field updates разрешены, structural calls отклоняются. */
+    /** Stable entity composition: field updates are allowed, structural calls are rejected. */
     forEachStable(callback: (entity: Entity) => void): void {
         this.world.runQuery(this.binding, callback, false, true, this.predicate);
     }
@@ -633,7 +633,7 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
         );
     }
 
-    /** Numeric columns и matching IDs за один callback; borrowed buffers только на время прохода. */
+    /** Numeric columns and matching IDs in one callback; borrowed buffers are valid only during the pass. */
     forEachColumns(
         this: AllNumeric<T> extends true ? Query<T> : never,
         callback: <Scope>(
@@ -648,7 +648,7 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
         );
     }
 
-    /** Живой data-предикат: проверяется на каждом проходе и не попадает в membership cache. */
+    /** Live data predicate: checked on every pass and excluded from the membership cache. */
     where(predicate: EntityPredicate): Query<T> {
         if (typeof predicate !== 'function') {
             throw new TypeError('Where requires a predicate');
@@ -715,7 +715,7 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
         return this.toArray();
     }
 
-    /** Batch использует snapshot обычного For, вновь созданные entities не добавляются. */
+    /** Batch uses a snapshot of ordinary For; newly created entities are not added. */
     add(...defs: readonly ComponentToken[]): number {
         this.world.checkBatch(defs, 'component');
 
@@ -768,7 +768,7 @@ export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]
     }
 }
 
-/** Самостоятельный мир без Unity/React, с компонентными Uint32 presence masks. */
+/** Standalone world without Unity/React, with component Uint32 presence masks. */
 export class World {
     readonly types = new TypeRegistry(this);
 
@@ -834,7 +834,7 @@ export class World {
         return n;
     }
 
-    /** @internal Версия lifetime/composition для безопасного validation/cache fast path. */
+    /** @internal Lifetime/composition version for safe validation/cache fast path. */
     get structuralVersion(): number {
         return this.structureVersion;
     }
@@ -1006,12 +1006,12 @@ export class World {
         return entity;
     }
 
-    /** @internal Stable-блокировка проверяется даже для пустой batch-операции. */
+    /** @internal Stable lock is checked even for an empty batch operation. */
     assertStructural(): void {
         this.assertMutable();
     }
 
-    /** @internal Проверяет batch descriptors до обхода и до вызова data predicates. */
+    /** @internal Validates batch descriptors before iteration and before invoking data predicates. */
     checkBatch(types: readonly EntityTypeDef[], kind?: 'component' | 'tag'): void {
         this.assertMutable();
 

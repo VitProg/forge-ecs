@@ -1,7 +1,5 @@
 # Guardar y cargar
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 `World.save` devuelve una cadena JSON con el snapshot lógico versión 1. `World.load` la acepta y puede recibir un callback opcional `(world) => void` para reconstruir cachés del juego.

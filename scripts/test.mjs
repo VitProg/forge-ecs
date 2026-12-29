@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-// Протокол benchmark запускается отдельно и только явно; общий unit-набор его не выполняет.
+// The benchmark protocol runs separately and only when explicitly requested; the general unit suite does not run it.
 const files = (await readdir(new URL('../test/', import.meta.url)))
     .filter((name) => {
         return name.endsWith('.test.mjs') && name !== 'doraku.test.mjs';

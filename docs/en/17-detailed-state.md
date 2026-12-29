@@ -1,7 +1,5 @@
 # Detailed state changes
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Full guide](index.md) · API **0.4.0**
 
 A single dirty flag is not enough for stores and large collections. Override the protected `captureDetailedChanges(): DetailedChangeBatch | undefined`. A batch provides:

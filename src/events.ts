@@ -1,15 +1,15 @@
 import type { DescriptorBase, EventDef } from './descriptors.js';
 
-/** Служебные методы недоступны потребителю через экспортируемые строковые имена. */
+/** Internal methods are unavailable to consumers through exported string names. */
 const beginRead = Symbol('EventBus.BeginRead');
 const endRead = Symbol('EventBus.EndRead');
 
-/** Конверт события; payload общий для получателей и не должен ими изменяться. */
+/** Event envelope; payload is shared by recipients and must not be modified by them. */
 export interface EventRecord<T> {
     readonly value: T;
 }
 
-/** Независимый курсор канала. Освобождение повторно безопасно. */
+/** Independent channel cursor. Release is safe to repeat. */
 export interface EventReceiver<T> {
     readonly isDisposed: boolean;
 
@@ -18,7 +18,7 @@ export interface EventReceiver<T> {
     dispose(): void;
 }
 
-/** Стирание payload-типа ограничено внутренней таблицей каналов. */
+/** Erasing the payload type is limited to the internal channel table. */
 interface ChannelBase {
     readonly definition: DescriptorBase;
 
@@ -31,7 +31,7 @@ interface ChannelBase {
     dispose(): void;
 }
 
-/** Реализация получателя не экспортируется, владение проверяется шиной. */
+/** Recipient implementation is not exported; ownership is checked by the bus. */
 class Receiver<T> implements EventReceiver<T> {
     #disposed = false;
 
@@ -55,12 +55,12 @@ class Receiver<T> implements EventReceiver<T> {
         return this.#cursor;
     }
 
-    /** Сбрасывает позицию при Clear, сохраняя защиту от вложенного чтения. */
+    /** Resets the position on Clear while preserving protection from nested reads. */
     reset(cursor: number): void {
         this.#cursor = cursor;
     }
 
-    /** Читает только batch, существовавший до входа; текущая запись потребляется до callback. */
+    /** Reads only the batch that existed on entry; the current record is consumed before the callback. */
     forEach(callback: (event: EventRecord<T>) => void): void {
         if (this.owner.isDisposed) {
             throw new Error('Event bus is disposed');
@@ -98,7 +98,7 @@ class Receiver<T> implements EventReceiver<T> {
         }
     }
 
-    /** Удаляет только собственный cursor; другие получатели сохраняют непрочитанные записи. */
+    /** Removes only its own cursor; other recipients keep their unread records. */
     dispose(): void {
         if (this.#disposed) {
             return;
@@ -109,7 +109,7 @@ class Receiver<T> implements EventReceiver<T> {
     }
 }
 
-/** Один массив канала и абсолютные cursors; префикс освобождается по самому медленному receiver. */
+/** One channel array and absolute cursors; the prefix is released up to the slowest receiver. */
 class Channel<T> implements ChannelBase {
     readonly #receivers = new Set<Receiver<T>>();
 
@@ -120,7 +120,7 @@ class Channel<T> implements ChannelBase {
     #revision = 0;
 
     constructor(readonly definition: EventDef<T>) {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     }
 
     get revision(): number {
@@ -139,7 +139,7 @@ class Channel<T> implements ChannelBase {
         return this.#receivers.size;
     }
 
-    /** Поздний receiver начинает после уже отправленных событий. */
+    /** A late receiver starts after events already sent. */
     register(owner: EventBus): EventReceiver<T> {
         const receiver = new Receiver(owner, this, this.end);
 
@@ -148,7 +148,7 @@ class Channel<T> implements ChannelBase {
         return receiver;
     }
 
-    /** Копирование определяется clone descriptor; без него payload заимствован до чтения. */
+    /** Copying is determined by the clone descriptor; without one, payload is borrowed until read. */
     send(value: T): void {
         if (this.#receivers.size === 0) {
             return;
@@ -159,7 +159,7 @@ class Channel<T> implements ChannelBase {
         this.#records.push(Object.freeze({ value: payload }));
     }
 
-    /** Возвращает запись только в пределах удерживаемого диапазона. */
+    /** Returns a record only within the retained range. */
     at(sequence: number): EventRecord<T> {
         const record = this.#records[sequence - this.#base];
 
@@ -175,7 +175,7 @@ class Channel<T> implements ChannelBase {
         this.reclaim();
     }
 
-    /** Удаляет прочитанный всеми префикс; медленный receiver намеренно удерживает очередь. */
+    /** Removes the prefix read by everyone; a slow receiver intentionally retains the queue. */
     reclaim(): void {
         let minimum = this.end;
 
@@ -198,7 +198,7 @@ class Channel<T> implements ChannelBase {
         this.#base = minimum;
     }
 
-    /** События не сохраняются при reset/load; подписки остаются рабочими. */
+    /** Events are not preserved across reset/load; subscriptions remain active. */
     clear(): void {
         this.#records.length = 0;
         this.#base = 0;
@@ -209,7 +209,7 @@ class Channel<T> implements ChannelBase {
         }
     }
 
-    /** Инвалидирует receivers и освобождает все удерживаемые payload references. */
+    /** Invalidates receivers and releases all retained payload references. */
     dispose(): void {
         this.clear();
 
@@ -221,7 +221,7 @@ class Channel<T> implements ChannelBase {
     }
 }
 
-/** Типизированная шина без глобального состояния, replay и скрытого владения payload resources. */
+/** Typed bus without global state, replay, or hidden ownership of payload resources. */
 export class EventBus {
     readonly #channels = new Map<symbol, ChannelBase>();
 
@@ -229,23 +229,23 @@ export class EventBus {
 
     #readingDepth = 0;
 
-    /** True до выхода из всех ForEach, даже если активный receiver уже удалён. */
+    /** True until all ForEach calls have exited, even if the active receiver has already been removed. */
     get isReading(): boolean {
         return this.#readingDepth !== 0;
     }
 
-    /** @internal Начало чтения учитывается шиной независимо от lifetime receiver. */
+    /** @internal The bus tracks the start of reading independently of receiver lifetime. */
     [beginRead](): void {
         this.assertActive();
         this.#readingDepth++;
     }
 
-    /** @internal Наконец выполняется даже после исключения, Dispose receiver или шины. */
+    /** @internal Always runs even after an exception or disposal of the receiver or bus. */
     [endRead](): void {
         this.#readingDepth--;
     }
 
-    /** Суммарное число записей, удерживаемых всеми каналами; полезно для проверки churn. */
+    /** Total number of records retained by all channels; useful for checking churn. */
     get bufferedEventCount(): number {
         let count = 0;
 
@@ -256,7 +256,7 @@ export class EventBus {
         return count;
     }
 
-    /** Число действующих подписок всех каналов. */
+    /** Number of active subscriptions across all channels. */
     get receiverCount(): number {
         let count = 0;
 
@@ -267,12 +267,12 @@ export class EventBus {
         return count;
     }
 
-    /** После Dispose шина не может использоваться повторно. */
+    /** The bus cannot be reused after Dispose. */
     get isDisposed(): boolean {
         return this.#disposed;
     }
 
-    /** Создаёт независимый receiver, который видит только последующие SendEvent. */
+    /** Creates an independent receiver that sees only subsequent SendEvent calls. */
     registerEventReceiver<T>(definition: EventDef<T>): EventReceiver<T> {
         return (
             this.getChannel(definition)
@@ -280,13 +280,13 @@ export class EventBus {
         );
     }
 
-    /** Без receivers запись не сохраняется; onAdd/onDelete компонента для событий не вызываются. */
+    /** Without receivers, records are not retained; component onAdd/onDelete callbacks are not invoked for events. */
     sendEvent<T>(definition: EventDef<T>, value: NoInfer<T>): void {
         this.getChannel(definition)
             .send(value);
     }
 
-    /** Запрещает удалять receiver другой шины или произвольную структурную имитацию. */
+    /** Prevents removing a receiver owned by another bus or an arbitrary structural imitation. */
     deleteEventReceiver<T>(receiver: EventReceiver<T>): void {
         this.assertActive();
 
@@ -297,7 +297,7 @@ export class EventBus {
         receiver.dispose();
     }
 
-    /** Удаляет очереди без потери действующих подписок. */
+    /** Removes queues without losing active subscriptions. */
     clear(): void {
         this.assertActive();
 
@@ -306,7 +306,7 @@ export class EventBus {
         }
     }
 
-    /** Повторный Dispose безопасен; после него send/register/read запрещены. */
+    /** Repeated Dispose is safe; send/register/read are prohibited afterward. */
     dispose(): void {
         if (this.#disposed) {
             return;
@@ -321,14 +321,14 @@ export class EventBus {
         this.#channels.clear();
     }
 
-    /** Проверяет жизненный цикл перед изменениями каналов. */
+    /** Checks lifecycle before changing channels. */
     private assertActive(): void {
         if (this.#disposed) {
             throw new Error('Event bus is disposed');
         }
     }
 
-    /** Единственный cast снимает стирание T после проверки идентичности descriptor. */
+    /** The only cast removes T erasure after checking descriptor identity. */
     private getChannel<T>(definition: EventDef<T>): Channel<T> {
         this.assertActive();
 

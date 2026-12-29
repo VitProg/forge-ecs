@@ -7,7 +7,7 @@ const packageMetadata = JSON.parse(
 import { all, none, component, tag, createWorld } from '../../dist/src/index.js';
 import { numericComponent, I32 } from '../../dist/src/numeric.js';
 
-/** Вспомогательный workload: tag membership меняется перед каждым Query-pass. */
+/** Helper workload where tag membership changes before each Query pass. */
 const options = { entities: 10000, mutate: 100, frames: 100, warmup: 10, samples: 5 };
 let output;
 

@@ -1,4 +1,4 @@
-// Self-reference импорт проверяет package exports и dist/*.d.ts без импорта исходников.
+// Self-reference import checks package exports and dist/*.d.ts without importing source files.
 import {
     all,
     any,
@@ -42,7 +42,7 @@ const movement = createSystem({
         const numeric: number = dt;
 
         world.sendEvent(damage, { amount: numeric });
-        // @ts-expect-error declarations выводят настоящий number, не any
+        // @ts-expect-error Declarations infer a real number, not any.
         const bad: string = dt;
 
         void bad;
@@ -73,7 +73,7 @@ createCallOnceSystem({
 createEventSystem(damage, {
     handle(value, world) {
         world.sendEvent(damage, { amount: value.amount });
-        // @ts-expect-error declarations сохраняют payload
+        // @ts-expect-error Declarations preserve the payload.
         value.missing;
     },
 });
@@ -81,17 +81,17 @@ createEventSystem(damage, (value, world) => {
     world.sendEvent(damage, { amount: value.amount });
 });
 createSystem({
-    // @ts-expect-error опечатки проверяются и через package exports
+    // @ts-expect-error Typos are checked through package exports as well.
     update() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
     destory() {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     },
 });
-// @ts-expect-error фабрика не расширяет тип descriptor обработчиком
+// @ts-expect-error The factory does not widen the descriptor type through the handler.
 createEventSystem(damage, (value: { amount: string }) => {
-    // Дополнительных действий не требуется.
+    // No additional action is required.
 });
 
 const hits = multiComponent(() => {
@@ -146,19 +146,19 @@ w.registerEventReceiver(damage)
 
         void n;
     });
-// @ts-expect-error exported descriptor сохраняет строгий тип полей
+// @ts-expect-error The exported descriptor preserves strict field types.
 entity.set(Position, { x: 'x', y: 0 });
 entity
     .multi(hits)
-    // @ts-expect-error exported Multi не принимает неверное значение
+    // @ts-expect-error Exported Multi does not accept an invalid value.
     .add({ radius: false });
-// @ts-expect-error exported Event сохраняет payload type
+// @ts-expect-error Exported Event preserves the payload type.
 w.sendEvent(damage, { amount: '10' });
-// @ts-expect-error resource generic нельзя расширить вторым аргументом
+// @ts-expect-error A resource generic cannot be widened by a second argument.
 w.setResource(clock, { dt: '1' });
 w.state
     .get(healthDef)
-    // @ts-expect-error конкретный state method сохраняет тип аргумента
+    // @ts-expect-error A concrete state method preserves its argument type.
     .setHealth('10');
 
 const NumericPosition = numericComponent({ x: F32, flags: I32 });
@@ -182,15 +182,15 @@ w.query(all(NumericPosition))
             p.x[id] = p.x[id] + 1;
         }
 
-        // @ts-expect-error ID buffer нельзя менять через public declarations
+        // @ts-expect-error The ID buffer cannot be changed through public declarations.
         ids[0] = 0;
         // @ts-expect-error schema fields inferred through package exports
         p.unknown[0] = 1;
     });
-// @ts-expect-error object components не дают numeric API
+// @ts-expect-error Object components do not provide the numeric API.
 w.query(all(Position))
     .forEachColumns(() => {
-        // Дополнительных действий не требуется.
+        // No additional action is required.
     });
 
 const owner = relation({ many: true });
@@ -222,7 +222,7 @@ w.query(or(all(Position), all(NumericPosition)))
 
 const ambiguous = Math.random() > 0.5 ? Position : NumericPosition;
 
-// @ts-expect-error union descriptor не может потерять корреляцию с tuple value через package declarations
+// @ts-expect-error A union descriptor cannot lose its correlation with the tuple value through package declarations.
 entity.setMany([ambiguous, { x: 1, y: 2 }]);
 w.query(all(NumericPosition))
     .forEachColumns((ids, p) => {
@@ -232,7 +232,7 @@ w.query(all(NumericPosition))
             const value: number = x[id];
 
             x[id] += value;
-            // @ts-expect-error произвольный индекс не получает scoped гарантию через declarations
+            // @ts-expect-error An arbitrary index does not get a scoped guarantee through declarations.
             const unchecked: number = x[id + 1];
 
             void unchecked;
@@ -281,5 +281,5 @@ if (!consumerNext.done) {
 consumerWorld.NewEntity();
 // @ts-expect-error no old callback alias
 consumerQuery.For(() => {
-    // Проверка отсутствия старого метода.
+    // Checks that the old method is absent.
 });

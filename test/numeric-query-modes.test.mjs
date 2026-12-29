@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { all, createWorld, I32, numericComponent } from '../dist/src/index.js';
 
-/** Объектные callbacks должны менять те же numeric columns и обновляться после Set. */
+/** Object callbacks must change the same numeric columns and update after Set. */
 for (const mode of [
     'forEach',
     'forEachStable',

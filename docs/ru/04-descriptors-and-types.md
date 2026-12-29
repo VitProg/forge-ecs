@@ -1,7 +1,5 @@
 # Descriptors и типизация
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Полное руководство](index.md) · API **0.4.0**
 
 Descriptor — уникальный объект, одновременно содержащий runtime identity и TypeScript-тип данных:

@@ -167,7 +167,7 @@ test('system groups remain separate and CallOnce runs Init only once', () => {
     }, /уже инициализировались/);
     assert.throws(() => {
         return w.systems.addUpdate(() => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         });
     }, /до Initialize/);
     w.systems.dispose();
@@ -251,7 +251,7 @@ test('receiver acquired before failing Init is closed during failed bootstrap', 
             throw new Error('partial init');
         },
         handle: () => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         },
         destroy: () => {
             return calls.push('destroy');
@@ -274,7 +274,7 @@ test('failed Init cleans attempted systems in reverse, errors do not skip cleanu
             return calls.push('first.init');
         },
         update: () => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         },
         destroy: () => {
             calls.push('first.destroy');
@@ -289,7 +289,7 @@ test('failed Init cleans attempted systems in reverse, errors do not skip cleanu
             throw new Error('bad.init');
         },
         update: () => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         },
         destroy: () => {
             calls.push('bad.destroy');
@@ -302,7 +302,7 @@ test('failed Init cleans attempted systems in reverse, errors do not skip cleanu
             return calls.push('never.init');
         },
         update: () => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         },
         destroy: () => {
             return calls.push('never.destroy');
@@ -385,7 +385,7 @@ test('IsExecuting covers Init, stage callbacks and Destroy, including failure cl
             throw new Error('init');
         },
         update: () => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         },
         destroy: () => {
             return assert.equal(failed.systems.isExecuting, true);
@@ -539,7 +539,7 @@ test('real World boot failure disposes feature services and state despite system
                     throw new Error('system init');
                 },
                 update: () => {
-                    // Дополнительных действий не требуется.
+                    // No additional action is required.
                 },
                 destroy: () => {
                     throw new Error('system destroy');

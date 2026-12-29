@@ -1,7 +1,5 @@
 # Consultas y modos de iteración
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 [Guía completa](index.md) · API **0.4.0**
 
 Crear una consulta:

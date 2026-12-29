@@ -34,7 +34,7 @@ const asteroid = ecs.newEntity()
 
 asteroid.multi(hit)
     .add({ radius: 1 });
-// Mock split проверяет ECS lifetime; геометрический Boolean/физика остаются в адаптере игры.
+// This mock split exercises ECS lifetimes; geometry and physics belong to a host adapter.
 ecs.query(all(Body, hit))
     .forEach((entity) => {
         const fragment = ecs.newEntity()
@@ -61,4 +61,6 @@ if (Number(nativeHandles) !== 0) {
     throw new Error('Native handle leak');
 }
 
-console.log('Hits / split mock / links / snapshot: OK');
+console.log(
+    'destruction: repeated hits, split mock, links, snapshots and ownership cleanup',
+);

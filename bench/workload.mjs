@@ -12,7 +12,7 @@ import {
 
 const samples = 3;
 
-/** Не позволяет случайно замерить пустой цикл или нецелое число операций. */
+/** Prevents accidentally measuring an empty loop or a fractional operation count. */
 function whole(value, name, minimum) {
     if (!Number.isSafeInteger(value) || value < minimum) {
         throw new RangeError(`${name} must be an integer >= ${minimum}`);

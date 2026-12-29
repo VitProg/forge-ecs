@@ -87,7 +87,7 @@ test('handler sends are deferred for the reading receiver and nested reads are r
         bus.sendEvent(signal, e.value + 1);
         assert.throws(() => {
             return receiver.forEach(() => {
-                // Дополнительных действий не требуется.
+                // No additional action is required.
             });
         }, /Nested/);
     });
@@ -142,7 +142,7 @@ test('receiver disposal from a handler stops its batch without affecting another
     assert.deepEqual(values, [1]);
     assert.throws(() => {
         return first.forEach(() => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         });
     }, /disposed/);
     second.forEach((e) => {
@@ -191,10 +191,10 @@ test('world ownership and teardown prevent cross-bus or stale access', () => {
     assert.throws(() => {
         return second.deleteEventReceiver({
             dispose() {
-                // Дополнительных действий не требуется.
+                // No additional action is required.
             },
             forEach() {
-                // Дополнительных действий не требуется.
+                // No additional action is required.
             },
             isDisposed: false,
         });
@@ -224,7 +224,7 @@ test('world ownership and teardown prevent cross-bus or stale access', () => {
     }, /disposed/);
     assert.throws(() => {
         return receiver.forEach(() => {
-            // Дополнительных действий не требуется.
+            // No additional action is required.
         });
     }, /disposed/);
 });

@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { all, component, createWorld } from '../../dist/src/index.js';
 
-/** Измеряет CPU только warmed system loop; setup/verification/dispose вне профиля. */
+/** Measures CPU only in the warmed system loop; setup, verification, and disposal are outside the profile. */
 const packageMetadata = JSON.parse(
     await readFile(new URL('../../package.json', import.meta.url), 'utf8'),
 );

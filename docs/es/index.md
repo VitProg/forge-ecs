@@ -1,7 +1,5 @@
 # Guía completa de ForgeECS
 
-[English](../en/index.md) · [Español](../es/index.md) · [Русский](../ru/index.md)
-
 ECS tipado e independiente para TypeScript. Versión de la API **0.4.0**. Esta guía describe los mecanismos, contratos y límites de la biblioteca en capítulos separados.
 
 ## Por dónde empezar
