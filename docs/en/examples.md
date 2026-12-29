@@ -1,5 +1,7 @@
 # Runnable examples
 
+These pages are small, self-contained programs focused on one ForgeECS concept at a time. For a larger integrated browser project, see the [Showcase](showcase.md).
+
 ## Contents
 
 ### Foundations and data

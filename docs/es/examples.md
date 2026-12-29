@@ -1,5 +1,7 @@
 # Ejemplos ejecutables
 
+Estas páginas son programas pequeños y autocontenidos, cada uno centrado en un concepto de ForgeECS. Para ver un proyecto de navegador más amplio e integrado, consulta [Proyectos destacados](showcase.md).
+
 ## Contenido
 
 ### Fundamentos y datos
