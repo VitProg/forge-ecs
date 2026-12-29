@@ -1,6 +1,6 @@
-# Ejemplos ejecutables
+# Ejemplos
 
-Esta página reúne una demostración amplia para navegador y pequeños programas autocontenidos centrados en conceptos individuales de ForgeECS.
+Explora demostraciones amplias para navegador y pequeños programas autocontenidos sobre conceptos individuales de ForgeECS.
 
 ## Proyectos grandes
 
@@ -11,6 +11,14 @@ Esta página reúne una demostración amplia para navegador y pequeños programa
 Una simulación numérica integrada con ForgeECS envía transformaciones compactas a un renderizador por lotes de PixiJS 3D. La demo incluye controles de 1.000 a 10.000 cubos, pausa y reinicio, órbita de cámara y métricas de CPU. No se mide el tiempo de ejecución de la GPU.
 
 [Abrir demo en vivo](https://forge-ecs.vikbite.eu/demos/cubes/) · [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-cubes/) · [Repositorio del código](https://github.com/VitProg/forge-ecs-cubes) · [Detalles del proyecto](showcase.md)
+
+### N-body
+
+![Simulación de una galaxia N-body en el navegador con métricas de CPU en directo](/showcase/nbody.jpg)
+
+Una galaxia 2D pequeña usa columnas numéricas de ForgeECS y fuerzas por pares suavizadas, calculadas en la CPU. Incluye reinicio con semilla, pausa y escala temporal, desplazamiento y zoom, y métricas de tiempo de CPU.
+
+[Abrir demo N-body](https://forge-ecs.vikbite.eu/demos/nbody/) · [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-nbody/) · [Código fuente](https://github.com/VitProg/forge-ecs-nbody) · [Detalles del proyecto](showcase.md)
 
 ## Ejemplos pequeños y ejecutables
 

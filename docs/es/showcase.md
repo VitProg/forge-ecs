@@ -29,3 +29,22 @@ El renderizador es experimental y usa APIs beta de PixiJS 3D. Prefiere WebGPU cu
 - [Abrir demo en vivo](https://forge-ecs.vikbite.eu/demos/cubes/)
 - [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-cubes/)
 - [Ver el repositorio del código fuente](https://github.com/VitProg/forge-ecs-cubes)
+
+## N-body
+
+![Simulación de una galaxia N-body en el navegador con métricas de CPU en directo](/showcase/nbody.jpg)
+
+N-body es una simulación compacta de una galaxia 2D. Usa columnas numéricas de ForgeECS para el estado de los cuerpos y calcula gravedad por pares con suavizado en la CPU. PixiJS dibuja la instantánea con un contenedor de partículas y una textura compartida. El modelo es ilustrativo y no pretende ofrecer precisión astrofísica.
+
+### Controles y métricas
+
+- Elige 256, 512, 1.024 o 2.048 cuerpos.
+- Pausa, restablece la galaxia con la misma semilla o cambia la escala temporal de 0× a 3×.
+- Arrastra para desplazar la vista y usa la rueda para acercar o alejar.
+- El panel muestra frecuencia de fotogramas, CPU de simulación, CPU de actualización del renderizador y CPU de la llamada de renderizado. No se mide el tiempo de ejecución de la GPU.
+
+### Enlaces
+
+- [Abrir demo N-body](https://forge-ecs.vikbite.eu/demos/nbody/)
+- [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-nbody/)
+- [Repositorio del código fuente](https://github.com/VitProg/forge-ecs-nbody)

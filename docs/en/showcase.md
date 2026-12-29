@@ -29,3 +29,22 @@ The renderer is experimental and uses PixiJS 3D beta APIs. It prefers WebGPU whe
 - [Open the live demo](https://forge-ecs.vikbite.eu/demos/cubes/)
 - [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-cubes/)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-cubes)
+
+## N-body
+
+![N-body galaxy simulation running in the browser with live CPU metrics](/showcase/nbody.jpg)
+
+N-body is a compact 2D galaxy simulation using ForgeECS numeric columns for body state and pairwise softened gravity on the CPU. PixiJS draws the snapshot with a shared-texture particle container. The gravity model is illustrative and does not claim astrophysical accuracy.
+
+### Controls and metrics
+
+- Choose 256, 512, 1,024, or 2,048 bodies.
+- Pause, reset the seeded galaxy, or change time scale from 0× to 3×.
+- Drag to pan and scroll to zoom.
+- The overlay shows frame rate, simulation CPU, renderer-update CPU, and render-call CPU. GPU execution time is not measured.
+
+### Links
+
+- [Open the live N-body demo](https://forge-ecs.vikbite.eu/demos/nbody/)
+- [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-nbody/)
+- [Source repository](https://github.com/VitProg/forge-ecs-nbody)
