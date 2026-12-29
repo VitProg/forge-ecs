@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Optimize>true</Optimize>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <MSBuildEnableWorkloadResolver>false</MSBuildEnableWorkloadResolver>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Arch" Version="1.2.8.1-alpha" />
+    <PackageReference Include="DefaultEcs" Version="0.17.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <ProjectReference Include="StaticEcsSource/StaticEcsSource.csproj" AdditionalProperties="StaticEcsSource=$(StaticEcsSource)" />
+  </ItemGroup>
+  <Target Name="ValidateStaticEcsSource" BeforeTargets="CoreCompile" Condition="'$(StaticEcsSource)' == '' Or !Exists('$(StaticEcsSource)/World.API.cs')">
+    <Error Text="StaticECS 2.2.9 source missing. Pass -p:StaticEcsSource=path/to/StaticEcs/Src; use commit 5f89bb6485c952ac702c89f4ac5a891971fb8cb6." />
+  </Target>
+</Project>

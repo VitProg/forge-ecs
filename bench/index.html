@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>StaticECS TS — одинаковый workload для Node и Chromium</title>
+        <style>
+            body {
+                margin: 32px auto;
+                padding: 0 24px;
+                max-width: 1100px;
+                font:
+                    16px system-ui,
+                    sans-serif;
+                color: #ddd;
+                background: #17191d;
+            }
+            pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                padding: 20px;
+                background: #242831;
+                border-radius: 8px;
+                font-size: 13px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>StaticECS TS: headless workload</h1>
+        <p>
+            Три независимых sample, median. Setup, warm-up, проверки и cleanup вне
+            таймера. Это замер ECS, а не FPS игры.
+        </p>
+        <pre id="result">Выполняется…</pre>
+        <script type="module" src="./browser.mjs"></script>
+    </body>
+</html>

@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T10:14:23.950Z",
+  "configuration": {
+    "entityCount": 100000,
+    "warmup": 10,
+    "iterations": 20,
+    "samples": 5,
+    "creationWarmup": 2
+  },
+  "upstreamCommit": "e04b02726a8332015ee02efa8d1287cefe418c8a",
+  "measuredAt": {
+    "node": "2026-12-29T09:56:10.339Z",
+    "chromium": "2026-12-29T09:56:26.888Z",
+    "csharp": "2026-12-29T09:05:59.4127335Z"
+  },
+  "libraries": {
+    "staticECS": "2.2.9",
+    "arch": "1.2.8.1-alpha",
+    "defaultEcs": "0.17.2"
+  },
+  "rows": [
+    {
+      "scenario": "CreateEntityWithOneComponent",
+      "entityPadding": 0,
+      "mediansMs": {
+        "StaticECS C#": 1.4637,
+        "Arch C#": 5.2302,
+        "DefaultEcs C#": 11.7919,
+        "TS / Node": 10.043499999999995,
+        "TS / Chromium": 8
+      },
+      "nodeVsStatic": 6.861720297875244,
+      "chromiumVsStatic": 5.46560087449614,
+      "nodeVsArch": 1.9202898550724627,
+      "chromiumVsArch": 1.5295782188061642,
+      "nodeVsDefaultEcs": 0.851728729042817,
+      "chromiumVsDefaultEcs": 0.6784318048830129
+    },
+    {
+      "scenario": "CreateEntityWithTwoComponents",
+      "entityPadding": 0,
+      "mediansMs": {
+        "StaticECS C#": 1.6655,
+        "Arch C#": 5.4745,
+        "DefaultEcs C#": 26.4808,
+        "TS / Node": 16.178099999999972,
+        "TS / Chromium": 11.600000023841858
+      },
+      "nodeVsStatic": 9.713659561693168,
+      "chromiumVsStatic": 6.964875427104087,
+      "nodeVsArch": 2.9551739884920947,
+      "chromiumVsArch": 2.1189149737586734,
+      "nodeVsDefaultEcs": 0.6109369807558673,
+      "chromiumVsDefaultEcs": 0.43805323192055595
+    },
+    {
+      "scenario": "CreateEntityWithThreeComponents",
+      "entityPadding": 0,
+      "mediansMs": {
+        "StaticECS C#": 2.8265,
+        "Arch C#": 5.8269,
+        "DefaultEcs C#": 15.3347,
+        "TS / Node": 18.230600000000095,
+        "TS / Chromium": 14.199999928474426
+      },
+      "nodeVsStatic": 6.44988501680527,
+      "chromiumVsStatic": 5.023881099760986,
+      "nodeVsArch": 3.1286962192589702,
+      "chromiumVsArch": 2.436973335474167,
+      "nodeVsDefaultEcs": 1.188846211533326,
+      "chromiumVsDefaultEcs": 0.9260044166807584
+    },
+    {
+      "scenario": "SystemWithOneComponent",
+      "entityPadding": 0,
+      "mediansMs": {
+        "StaticECS C#": 0.22557999999999997,
+        "Arch C#": 0.033465,
+        "DefaultEcs C#": 0.24689,
+        "TS / Node": 1.7923650000000066,
+        "TS / Chromium": 1.5900000035762787
+      },
+      "nodeVsStatic": 7.94558471495703,
+      "chromiumVsStatic": 7.048497223052925,
+      "nodeVsArch": 53.55939040788903,
+      "chromiumVsArch": 47.51232641793751,
+      "nodeVsDefaultEcs": 7.259771558183833,
+      "chromiumVsDefaultEcs": 6.440115045470771
+    },
+    {
+      "scenario": "SystemWithOneComponent",
+      "entityPadding": 10,
+      "mediansMs": {
+        "StaticECS C#": 0.77919,
+        "Arch C#": 0.054125,
+        "DefaultEcs C#": 0.291485,
+        "TS / Node": 6.296845000000007,
+        "TS / Chromium": 7.665000003576279
+      },
+      "nodeVsStatic": 8.081270293509936,
+      "chromiumVsStatic": 9.837138571563134,
+      "nodeVsArch": 116.33893764434194,
+      "chromiumVsArch": 141.61662824159407,
+      "nodeVsDefaultEcs": 21.602638214659443,
+      "chromiumVsDefaultEcs": 26.296378899690477
+    },
+    {
+      "scenario": "SystemWithTwoComponents",
+      "entityPadding": 0,
+      "mediansMs": {
+        "StaticECS C#": 0.291105,
+        "Arch C#": 0.06841,
+        "DefaultEcs C#": 0.409645,
+        "TS / Node": 2.712969999999996,
+        "TS / Chromium": 2.275
+      },
+      "nodeVsStatic": 9.319558235001102,
+      "chromiumVsStatic": 7.815049552566943,
+      "nodeVsArch": 39.65750621254197,
+      "chromiumVsArch": 33.255372021634265,
+      "nodeVsDefaultEcs": 6.622734318739386,
+      "chromiumVsDefaultEcs": 5.5535890832306025
+    },
+    {
+      "scenario": "SystemWithTwoComponents",
+      "entityPadding": 10,
+      "mediansMs": {
+        "StaticECS C#": 0.589565,
+        "Arch C#": 0.068555,
+        "DefaultEcs C#": 0.5487949999999999,
+        "TS / Node": 10.475845000000026,
+        "TS / Chromium": 7.479999995231628
+      },
+      "nodeVsStatic": 17.768770194974305,
+      "chromiumVsStatic": 12.687320304345794,
+      "nodeVsArch": 152.80935015680876,
+      "chromiumVsArch": 109.10947407529177,
+      "nodeVsDefaultEcs": 19.088812762506997,
+      "chromiumVsDefaultEcs": 13.62986177941058
+    },
+    {
+      "scenario": "SystemWithThreeComponents",
+      "entityPadding": 0,
+      "mediansMs": {
+        "StaticECS C#": 0.36323500000000003,
+        "Arch C#": 0.090695,
+        "DefaultEcs C#": 0.626135,
+        "TS / Node": 4.048484999999983,
+        "TS / Chromium": 3.25
+      },
+      "nodeVsStatic": 11.145635745453996,
+      "chromiumVsStatic": 8.947375665891228,
+      "nodeVsArch": 44.638458569932,
+      "chromiumVsArch": 35.834389988422735,
+      "nodeVsDefaultEcs": 6.465834045373573,
+      "chromiumVsDefaultEcs": 5.190573917765338
+    },
+    {
+      "scenario": "SystemWithThreeComponents",
+      "entityPadding": 10,
+      "mediansMs": {
+        "StaticECS C#": 1.46938,
+        "Arch C#": 0.090295,
+        "DefaultEcs C#": 0.771315,
+        "TS / Node": 10.916694999999981,
+        "TS / Chromium": 7.544999998807907
+      },
+      "nodeVsStatic": 7.429456641576707,
+      "chromiumVsStatic": 5.13481876628776,
+      "nodeVsArch": 120.90032670690493,
+      "chromiumVsArch": 83.55944403131853,
+      "nodeVsDefaultEcs": 14.153354984669015,
+      "chromiumVsDefaultEcs": 9.781995681152198
+    },
+    {
+      "scenario": "SystemWithTwoComponentsMultipleComposition",
+      "entityPadding": 0,
+      "mediansMs": {
+        "StaticECS C#": 0.25156999999999996,
+        "Arch C#": 0.069555,
+        "DefaultEcs C#": 0.40841000000000005,
+        "TS / Node": 3.2212349999999788,
+        "TS / Chromium": 2.334999996423721
+      },
+      "nodeVsStatic": 12.80452756687991,
+      "chromiumVsStatic": 9.281710841609577,
+      "nodeVsArch": 46.31205520810838,
+      "chromiumVsArch": 33.57055562394826,
+      "nodeVsDefaultEcs": 7.887257902597827,
+      "chromiumVsDefaultEcs": 5.7172938870833745
+    }
+  ],
+  "methodology": "Ratios compare current median timings from these raw suites. Lower than 1 means TypeECS TS is faster than the named C# adapter for that case. Custom Stopwatch C# harness, not BenchmarkDotNet. No cross-language or universal ECS claim."
+}

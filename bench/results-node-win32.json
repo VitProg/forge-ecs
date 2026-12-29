@@ -1,0 +1,162 @@
+{
+  "measuredAt": "2026-12-29T09:55:54.220Z",
+  "sourceVersion": "0.4.0",
+  "runtime": {
+    "node": "v24.24.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "win32",
+    "architecture": "x64"
+  },
+  "memory": {
+    "kind": "retained heap difference, not allocated bytes or allocation count",
+    "gcBeforeAndAfter": true,
+    "heapUsedBeforeBytes": 4759264,
+    "heapUsedAfterBytes": 6280344,
+    "retainedHeapDifferenceBytes": 1521080
+  },
+  "framework": "TypeECS",
+  "libraryVersion": "0.4.0",
+  "schemaVersion": 1,
+  "configuration": {
+    "entities": 10000,
+    "iterations": 100,
+    "warmup": 20,
+    "samples": 3,
+    "snapshotEntities": 500,
+    "snapshotIterations": 10,
+    "snapshotWarmup": 2
+  },
+  "methodology": "Setup, warm-up, post-run correctness checks and disposal excluded; median of three independent samples. In-loop counters and defensive checks remain inside timings. destroy-load includes JSON parse/validation and handle-zero assertion. No frame-rate claim.",
+  "correctness": {
+    "deterministicChecksums": true,
+    "nativeHandleBaselineAfterDispose": 0
+  },
+  "results": [
+    {
+      "name": "Query-movement",
+      "medianElapsedMs": 14.603400000000008,
+      "iterations": 100,
+      "warmup": 20,
+      "units": {
+        "entityVisits": 1000000
+      },
+      "samples": [
+        {
+          "elapsedMs": 10.9668,
+          "checksum": 2400000
+        },
+        {
+          "elapsedMs": 14.603400000000008,
+          "checksum": 2400000
+        },
+        {
+          "elapsedMs": 14.893100000000004,
+          "checksum": 2400000
+        }
+      ]
+    },
+    {
+      "name": "composition-churn",
+      "medianElapsedMs": 119.5582,
+      "iterations": 100,
+      "warmup": 20,
+      "units": {
+        "componentSets": 1000000,
+        "componentDeletes": 1000000,
+        "tagSets": 1000000,
+        "tagDeletes": 1000000
+      },
+      "samples": [
+        {
+          "elapsedMs": 119.80859999999998,
+          "checksum": 4800000
+        },
+        {
+          "elapsedMs": 119.5582,
+          "checksum": 4800000
+        },
+        {
+          "elapsedMs": 102.2622,
+          "checksum": 4800000
+        }
+      ]
+    },
+    {
+      "name": "multi-add-clear",
+      "medianElapsedMs": 295.9225,
+      "iterations": 100,
+      "warmup": 20,
+      "units": {
+        "recordsAdded": 2000000,
+        "clears": 1000000
+      },
+      "samples": [
+        {
+          "elapsedMs": 295.9225,
+          "checksum": 3600000
+        },
+        {
+          "elapsedMs": 314.5109,
+          "checksum": 3600000
+        },
+        {
+          "elapsedMs": 283.8234,
+          "checksum": 3600000
+        }
+      ]
+    },
+    {
+      "name": "events-state-dispatch",
+      "medianElapsedMs": 10.63720000000012,
+      "iterations": 100,
+      "warmup": 20,
+      "units": {
+        "eventsSent": 100000,
+        "eventDeliveries": 200000,
+        "stateBatches": 100
+      },
+      "samples": [
+        {
+          "elapsedMs": 8.706699999999955,
+          "checksum": 240120
+        },
+        {
+          "elapsedMs": 10.63720000000012,
+          "checksum": 240120
+        },
+        {
+          "elapsedMs": 11.957300000000032,
+          "checksum": 240120
+        }
+      ]
+    },
+    {
+      "name": "destroy-load",
+      "medianElapsedMs": 18.705200000000104,
+      "iterations": 10,
+      "warmup": 2,
+      "units": {
+        "entitiesRestored": 5000,
+        "loadCycles": 10
+      },
+      "samples": [
+        {
+          "elapsedMs": 17.627899999999954,
+          "checksum": 5054
+        },
+        {
+          "elapsedMs": 18.89650000000006,
+          "checksum": 5054
+        },
+        {
+          "elapsedMs": 18.705200000000104,
+          "checksum": 5054
+        }
+      ]
+    }
+  ],
+  "refreshRunId": "20261229T090547698Z-df2605d2",
+  "sourceGitCommit": "ccf20745f8bacee52b7a00e56e2ced3ec4c205ce",
+  "sourceGitDirty": true,
+  "sourceHashSha256": "72d59436572af6d0905ee6c6d5bbdcb83760ef6e60e69c4f7f20228f9784daf0"
+}

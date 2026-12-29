@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net8.0": {
+      "Arch": {
+        "type": "Direct",
+        "requested": "[1.2.8.1-alpha, )",
+        "resolved": "1.2.8.1-alpha",
+        "contentHash": "+a4xfhldQUumXjDzVACikvXCiQxSh+XhHit2p5Dbzz55f2bZ52E9g/jMo1dZICDn8bAC4FGTQQ3HY4WXPK+5fA==",
+        "dependencies": {
+          "Arch.LowLevel": "1.1.0",
+          "Collections.Pooled": "2.0.0-preview.27",
+          "CommunityToolkit.HighPerformance": "8.2.2",
+          "Microsoft.Extensions.ObjectPool": "7.0.0",
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0",
+          "ZeroAllocJobScheduler": "1.1.2"
+        }
+      },
+      "DefaultEcs": {
+        "type": "Direct",
+        "requested": "[0.17.2, )",
+        "resolved": "0.17.2",
+        "contentHash": "3It4x4eCRuJZ3jvMFJFuyL6a4N6+zT0QUopY60xQxikAtzFh7tZ0oDtw8VVT83H95LOJzWZud8lIMVUbtOA7kg=="
+      },
+      "Arch.LowLevel": {
+        "type": "Transitive",
+        "resolved": "1.1.0",
+        "contentHash": "K4wtjKy3ue4Qu1kx+VI2K5qwJ4CuZnNzb/OWAze89wgF3cM7dV3Z4QXH36Q7fv+VcGXeZqxL/bhPKYiRZQfwQg==",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        }
+      },
+      "Collections.Pooled": {
+        "type": "Transitive",
+        "resolved": "2.0.0-preview.27",
+        "contentHash": "VS3uHc1GNamanS1i1hQ3PoZUddIagCswVMWvucAgqWwY2KVwgL2Q7raGu0hTqP/CWuROoq0RiNbIvu4ST1bMzg=="
+      },
+      "CommunityToolkit.HighPerformance": {
+        "type": "Transitive",
+        "resolved": "8.2.2",
+        "contentHash": "+zIp8d3sbtYaRbM6hqDs4Ui/z34j7DcUmleruZlYLE4CVxXq+MO8XJyIs42vzeTYFX+k0Iq1dEbBUnQ4z/Gnrw=="
+      },
+      "FFS.StaticPack": {
+        "type": "Transitive",
+        "resolved": "1.2.6",
+        "contentHash": "aermYn3uSI1eTBKLrTdeL1MY+ZgktCQ0//k0OIteP01+ReezVtOeE4qleVkFU56Eh13M/DhPmbnXrQ3O8UICkQ=="
+      },
+      "Microsoft.Extensions.ObjectPool": {
+        "type": "Transitive",
+        "resolved": "7.0.0",
+        "contentHash": "udvKco0sAVgYGTBnHUb0tY9JQzJ/nPDiv/8PIyz69wl1AibeCDZOLVVI+6156dPfHmJH7ws5oUJRiW4ZmAvuuA=="
+      },
+      "System.Runtime.CompilerServices.Unsafe": {
+        "type": "Transitive",
+        "resolved": "6.0.0",
+        "contentHash": "/iUeP3tq1S0XdNNoMz5C9twLSrM/TH+qElHkXWaPvuNOt+99G75NrV0OS2EqHx5wMN7popYjpc8oTjC1y16DLg=="
+      },
+      "ZeroAllocJobScheduler": {
+        "type": "Transitive",
+        "resolved": "1.1.2",
+        "contentHash": "PKu/zSvwV1fWxt8+CEW15O9OlQ2zB9UoeAaor/aJJ0QeTKxxSjigczYLoVPKjYLAQu3ddZQd7Z3zplVTtUgigQ=="
+      },
+      "FFS.StaticEcs": {
+        "type": "Project",
+        "dependencies": {
+          "FFS.StaticPack": "[1.2.6, )"
+        }
+      }
+    }
+  }
+}

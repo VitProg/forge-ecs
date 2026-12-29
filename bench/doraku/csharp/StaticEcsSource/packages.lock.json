@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net8.0": {
+      "FFS.StaticPack": {
+        "type": "Direct",
+        "requested": "[1.2.6, )",
+        "resolved": "1.2.6",
+        "contentHash": "aermYn3uSI1eTBKLrTdeL1MY+ZgktCQ0//k0OIteP01+ReezVtOeE4qleVkFU56Eh13M/DhPmbnXrQ3O8UICkQ=="
+      }
+    }
+  }
+}

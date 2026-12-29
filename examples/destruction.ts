@@ -1,0 +1,64 @@
+import { all, component, createWorld, multiComponent, relation } from '../src/index.js';
+
+let nativeHandles = 0;
+const body = component(
+    () => {
+        return { area: 10 };
+    },
+    {
+        stableId: 'body-v1',
+        onAdd: () => {
+            return nativeHandles++;
+        },
+        onDelete: () => {
+            return nativeHandles--;
+        },
+    },
+);
+const hit = multiComponent(
+    () => {
+        return { radius: 0 };
+    },
+    { stableId: 'hit-v1' },
+);
+const fragments = relation({ many: true, stableId: 'fragments-v1' });
+const ecs = createWorld();
+
+ecs.types.component(body)
+    .multi(hit)
+    .relation(fragments);
+ecs.initialize();
+
+const asteroid = ecs.newEntity()
+    .set(body, { area: 10 });
+
+asteroid.multi(hit)
+    .add({ radius: 1 });
+// Mock split проверяет ECS lifetime; геометрический Boolean/физика остаются в адаптере игры.
+ecs.query(all(body, hit))
+    .forEach((entity) => {
+        const fragment = ecs.newEntity()
+            .set(body, { area: entity.read(body).area / 2 });
+
+        entity.link(fragments, fragment);
+        entity.multi(hit)
+            .clear();
+    });
+
+const json = ecs.save();
+
+for (let i = 0; i < 5; i++) {
+    ecs.load(json);
+}
+
+if (nativeHandles !== 2 || ecs.entityCount !== 2) {
+    throw new Error('Snapshot ownership failed');
+}
+
+ecs.dispose();
+
+if (Number(nativeHandles) !== 0) {
+    throw new Error('Native handle leak');
+}
+
+console.log('Hits / split mock / links / snapshot: OK');

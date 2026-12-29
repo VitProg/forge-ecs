@@ -1,0 +1,529 @@
+{
+  "schemaVersion": 1,
+  "libraryVersion": "0.4.0",
+  "upstreamCommit": "e04b02726a8332015ee02efa8d1287cefe418c8a",
+  "configuration": {
+    "entityCount": 100000,
+    "warmup": 10,
+    "iterations": 20,
+    "samples": 5,
+    "creationWarmup": 2
+  },
+  "mode": "numeric-components",
+  "methodology": "Same adapted Doraku scalar workloads and validation as baseline. Entity, components, entity-components, and iterator modes use snapshot semantics; stable modes forbid structural mutations; columns uses numeric I32 SoA and forbids structural mutations. Entity+components modes use forEachEntityComponents and forEachStableEntityComponents; iterator modes use Query iteration or iterateComponents. Fresh fixture per sample, setup/warm-up/checks/cleanup excluded. Object and numeric object-facade creation exercise Add (numeric Add requests a checked Ref-view); only columns creation exercises Ensure (same default values/lifecycle without requesting per-entity Ref views). Mean/median and sample standard deviation; JS allocations unavailable, not zero.",
+  "results": [
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "CreateEntityWithOneComponent",
+      "entityCount": 100000,
+      "entityPadding": 0,
+      "totalEntities": 100000,
+      "iterationsPerSample": 1,
+      "samples": [
+        {
+          "elapsedMs": 39.10000002384186,
+          "totalElapsedMs": 39.10000002384186,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 38.700000047683716,
+          "totalElapsedMs": 38.700000047683716,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 39,
+          "totalElapsedMs": 39,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 41.199999928474426,
+          "totalElapsedMs": 41.199999928474426,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 37.200000047683716,
+          "totalElapsedMs": 37.200000047683716,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        }
+      ],
+      "meanMs": 39.04000000953674,
+      "medianMs": 39,
+      "stdDevMs": 1.4293354649949706,
+      "nsPerEntity": 390
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "CreateEntityWithTwoComponents",
+      "entityCount": 100000,
+      "entityPadding": 0,
+      "totalEntities": 100000,
+      "iterationsPerSample": 1,
+      "samples": [
+        {
+          "elapsedMs": 88.89999997615814,
+          "totalElapsedMs": 88.89999997615814,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 92.79999995231628,
+          "totalElapsedMs": 92.79999995231628,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 87.80000007152557,
+          "totalElapsedMs": 87.80000007152557,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 87.60000002384186,
+          "totalElapsedMs": 87.60000002384186,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 90.70000004768372,
+          "totalElapsedMs": 90.70000004768372,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        }
+      ],
+      "meanMs": 89.56000001430512,
+      "medianMs": 88.89999997615814,
+      "stdDevMs": 2.189292093689736,
+      "nsPerEntity": 888.9999997615814
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "CreateEntityWithThreeComponents",
+      "entityCount": 100000,
+      "entityPadding": 0,
+      "totalEntities": 100000,
+      "iterationsPerSample": 1,
+      "samples": [
+        {
+          "elapsedMs": 138.60000002384186,
+          "totalElapsedMs": 138.60000002384186,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 144.10000002384186,
+          "totalElapsedMs": 144.10000002384186,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 135.30000007152557,
+          "totalElapsedMs": 135.30000007152557,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 174.29999995231628,
+          "totalElapsedMs": 174.29999995231628,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        },
+        {
+          "elapsedMs": 210.39999997615814,
+          "totalElapsedMs": 210.39999997615814,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 100000
+        }
+      ],
+      "meanMs": 160.54000000953675,
+      "medianMs": 144.10000002384186,
+      "stdDevMs": 31.874958787696976,
+      "nsPerEntity": 1441.0000002384186
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "SystemWithOneComponent",
+      "entityCount": 100000,
+      "entityPadding": 0,
+      "totalEntities": 100000,
+      "iterationsPerSample": 20,
+      "samples": [
+        {
+          "elapsedMs": 28.95,
+          "totalElapsedMs": 579,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 29.39000000357628,
+          "totalElapsedMs": 587.8000000715256,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 29.72999999523163,
+          "totalElapsedMs": 594.5999999046326,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 32.005000001192094,
+          "totalElapsedMs": 640.1000000238419,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 29.210000002384184,
+          "totalElapsedMs": 584.2000000476837,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        }
+      ],
+      "meanMs": 29.857000000476837,
+      "medianMs": 29.39000000357628,
+      "stdDevMs": 1.2338334571475829,
+      "nsPerEntity": 293.9000000357628
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "SystemWithOneComponent",
+      "entityCount": 100000,
+      "entityPadding": 10,
+      "totalEntities": 1100000,
+      "iterationsPerSample": 20,
+      "samples": [
+        {
+          "elapsedMs": 30.075,
+          "totalElapsedMs": 601.5,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 29.44499999880791,
+          "totalElapsedMs": 588.8999999761581,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 29.65,
+          "totalElapsedMs": 593,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 29.244999998807906,
+          "totalElapsedMs": 584.8999999761581,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 29.45,
+          "totalElapsedMs": 589,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        }
+      ],
+      "meanMs": 29.57299999952316,
+      "medianMs": 29.45,
+      "stdDevMs": 0.3150515835094265,
+      "nsPerEntity": 294.5
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "SystemWithTwoComponents",
+      "entityCount": 100000,
+      "entityPadding": 0,
+      "totalEntities": 100000,
+      "iterationsPerSample": 20,
+      "samples": [
+        {
+          "elapsedMs": 49.5,
+          "totalElapsedMs": 990,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 51.08999999761581,
+          "totalElapsedMs": 1021.7999999523163,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 49.38499999642372,
+          "totalElapsedMs": 987.6999999284744,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 51.34000000357628,
+          "totalElapsedMs": 1026.8000000715256,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 51.130000001192094,
+          "totalElapsedMs": 1022.6000000238419,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        }
+      ],
+      "meanMs": 50.48899999976158,
+      "medianMs": 51.08999999761581,
+      "stdDevMs": 0.9608876121386047,
+      "nsPerEntity": 510.89999997615814
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "SystemWithTwoComponents",
+      "entityCount": 100000,
+      "entityPadding": 10,
+      "totalEntities": 1100000,
+      "iterationsPerSample": 20,
+      "samples": [
+        {
+          "elapsedMs": 100.44500000476837,
+          "totalElapsedMs": 2008.9000000953674,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 101.225,
+          "totalElapsedMs": 2024.5,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 97.73500000238418,
+          "totalElapsedMs": 1954.7000000476837,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 100.375,
+          "totalElapsedMs": 2007.5,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 123.31000000238419,
+          "totalElapsedMs": 2466.2000000476837,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        }
+      ],
+      "meanMs": 104.61800000190735,
+      "medianMs": 100.44500000476837,
+      "stdDevMs": 10.532046097702395,
+      "nsPerEntity": 1004.4500000476837
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "SystemWithThreeComponents",
+      "entityCount": 100000,
+      "entityPadding": 0,
+      "totalEntities": 100000,
+      "iterationsPerSample": 20,
+      "samples": [
+        {
+          "elapsedMs": 76,
+          "totalElapsedMs": 1520,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 76.69000000357627,
+          "totalElapsedMs": 1533.8000000715256,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 75.41499999761581,
+          "totalElapsedMs": 1508.2999999523163,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 76.17000000476837,
+          "totalElapsedMs": 1523.4000000953674,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 77.925,
+          "totalElapsedMs": 1558.5,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        }
+      ],
+      "meanMs": 76.44000000119209,
+      "medianMs": 76.17000000476837,
+      "stdDevMs": 0.9466850062323795,
+      "nsPerEntity": 761.7000000476837
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "SystemWithThreeComponents",
+      "entityCount": 100000,
+      "entityPadding": 10,
+      "totalEntities": 1100000,
+      "iterationsPerSample": 20,
+      "samples": [
+        {
+          "elapsedMs": 146.5,
+          "totalElapsedMs": 2930,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 149.0850000023842,
+          "totalElapsedMs": 2981.7000000476837,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 152.5399999976158,
+          "totalElapsedMs": 3050.7999999523163,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 155.60499999523162,
+          "totalElapsedMs": 3112.0999999046326,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        },
+        {
+          "elapsedMs": 145.87000000476837,
+          "totalElapsedMs": 2917.4000000953674,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 6100000
+        }
+      ],
+      "meanMs": 149.92000000000002,
+      "medianMs": 149.0850000023842,
+      "stdDevMs": 4.122491658290074,
+      "nsPerEntity": 1490.8500000238419
+    },
+    {
+      "framework": "TypeECS",
+      "mode": "numeric-components",
+      "scenario": "SystemWithTwoComponentsMultipleComposition",
+      "entityCount": 100000,
+      "entityPadding": 0,
+      "totalEntities": 100000,
+      "iterationsPerSample": 20,
+      "samples": [
+        {
+          "elapsedMs": 49.35,
+          "totalElapsedMs": 987,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 50.125,
+          "totalElapsedMs": 1002.5,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 54.825,
+          "totalElapsedMs": 1096.5,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 48.70500000119209,
+          "totalElapsedMs": 974.1000000238419,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        },
+        {
+          "elapsedMs": 51.475,
+          "totalElapsedMs": 1029.5,
+          "allocatedBytes": null,
+          "totalAllocatedBytes": null,
+          "checksum": 3100000
+        }
+      ],
+      "meanMs": 50.896000000238416,
+      "medianMs": 50.125,
+      "stdDevMs": 2.4267941813623315,
+      "nsPerEntity": 501.25
+    }
+  ],
+  "measuredAt": "2026-12-29T09:38:01.044Z",
+  "runtime": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "hardwareConcurrency": 16
+  },
+  "memory": {
+    "gcBetweenSamples": true,
+    "methodology": "JS exact allocation counters unavailable; null is not zero."
+  },
+  "refreshRunId": "20261229T090547698Z-df2605d2",
+  "sourceGitCommit": "ccf20745f8bacee52b7a00e56e2ced3ec4c205ce",
+  "sourceGitDirty": true,
+  "sourceHashSha256": "b94f1aba5ad17b61ebeeb388073c82cbbe8f345ecca414fe59a700352dd37d47"
+}

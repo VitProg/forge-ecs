@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.*/
+bench/**/chromium-dom.html
+bench/chromium-dom.html
+bench/doraku/csharp/bin/
+bench/doraku/csharp/obj/
+bench/doraku/csharp/StaticEcsSource/
+**/results*.json
+pnpm-lock.yaml

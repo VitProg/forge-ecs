@@ -1,0 +1,15 @@
+{
+    "printWidth": 90,
+    "tabWidth": 4,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "endOfLine": "lf",
+    "plugins": ["@yikes2000/prettier-plugin-merge-extras"],
+    "alignObjectProperties": "none",
+    "mergeSimpleImports": false,
+    "preserveDotChain": true,
+    "preserveEolMarker": false,
+    "preserveFirstBlankLine": false,
+    "preserveLastBlankLine": false,
+    "returnParentheses": true
+}

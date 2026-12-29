@@ -1,0 +1,113 @@
+{
+  "measuredAt": "2026-12-29T09:56:12.330Z",
+  "sourceVersion": "0.4.0",
+  "framework": "TypeECS",
+  "runtime": {
+    "node": "v24.24.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "win32"
+  },
+  "configuration": {
+    "entities": 10000,
+    "iterations": 100,
+    "warmup": 20,
+    "samples": 3,
+    "snapshotEntities": 500,
+    "snapshotIterations": 10,
+    "snapshotWarmup": 2
+  },
+  "correctness": {
+    "deterministicChecksums": true,
+    "nativeHandleBaselineAfterDispose": 0
+  },
+  "methodology": "V8 sampling estimate across the entire workload including setup, warm-up, checks and teardown; includes objects collected by minor and major GC. Not exact allocated bytes. Profiled timings are intentionally omitted.",
+  "samplingIntervalBytes": 32768,
+  "estimatedAllocatedBytes": 783277360,
+  "sampleCount": 23656,
+  "largestAllocatingFrames": [
+    {
+      "frame": "step @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/bench/workload.mjs:235",
+      "estimatedBytes": 288928688
+    },
+    {
+      "frame": "step @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/bench/workload.mjs:181",
+      "estimatedBytes": 114234144
+    },
+    {
+      "frame": "set @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:162",
+      "estimatedBytes": 110690064
+    },
+    {
+      "frame": "step @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/bench/workload.mjs:318",
+      "estimatedBytes": 58418408
+    },
+    {
+      "frame": "next @ :0",
+      "estimatedBytes": 56888824
+    },
+    {
+      "frame": "load @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:2149",
+      "estimatedBytes": 23748224
+    },
+    {
+      "frame": "multi @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:1209",
+      "estimatedBytes": 18516968
+    },
+    {
+      "frame": "push @ :0",
+      "estimatedBytes": 10993784
+    },
+    {
+      "frame": "newEntity @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:522",
+      "estimatedBytes": 10735968
+    },
+    {
+      "frame": "add @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/multi.js:48",
+      "estimatedBytes": 10499024
+    },
+    {
+      "frame": "append @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/multi.js:75",
+      "estimatedBytes": 7944832
+    },
+    {
+      "frame": "send @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/events.js:95",
+      "estimatedBytes": 7260712
+    },
+    {
+      "frame": "Set @ :0",
+      "estimatedBytes": 5972888
+    },
+    {
+      "frame": "destroy @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:670",
+      "estimatedBytes": 4542528
+    },
+    {
+      "frame": "(anonymous) @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/bench/workload.mjs:91",
+      "estimatedBytes": 3708088
+    },
+    {
+      "frame": "reset @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:2332",
+      "estimatedBytes": 3544352
+    },
+    {
+      "frame": "set @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:972",
+      "estimatedBytes": 3478064
+    },
+    {
+      "frame": "keys @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:25",
+      "estimatedBytes": 3410056
+    },
+    {
+      "frame": "add @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:801",
+      "estimatedBytes": 3311864
+    },
+    {
+      "frame": "delete @ :0",
+      "estimatedBytes": 3045856
+    }
+  ],
+  "refreshRunId": "20261229T090547698Z-df2605d2",
+  "sourceGitCommit": "ccf20745f8bacee52b7a00e56e2ced3ec4c205ce",
+  "sourceGitDirty": true,
+  "sourceHashSha256": "72d59436572af6d0905ee6c6d5bbdcb83760ef6e60e69c4f7f20228f9784daf0"
+}

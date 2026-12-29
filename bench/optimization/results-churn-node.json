@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "libraryVersion": "0.4.0",
+  "measuredAt": "2026-12-29T09:55:52.363Z",
+  "runtime": {
+    "node": "v24.24.0",
+    "v8": "13.6.233.17-node.66"
+  },
+  "configuration": {
+    "entities": 10000,
+    "mutate": 100,
+    "frames": 100,
+    "warmup": 10,
+    "samples": 5
+  },
+  "methodology": "Auxiliary workload, not Doraku or old-core baseline. Each measured frame toggles tags on a fixed subset before a complete Query pass. Timed region includes mutation and cache rebuild/query. Setup, validation, teardown and GC between fixtures excluded. Five independent fixtures by default; elapsedMs is per-frame average; matching alternates N-mutate and N.",
+  "gcBetweenSamples": true,
+  "results": [
+    {
+      "mode": "entity",
+      "meanMs": 0.3382932,
+      "medianMs": 0.33396999999999993,
+      "stdDevMs": 0.02836253954955383,
+      "samples": [
+        {
+          "elapsedMs": 0.2985719999999999,
+          "totalElapsedMs": 29.85719999999999,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.363552,
+          "totalElapsedMs": 36.355199999999996,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.3276009999999999,
+          "totalElapsedMs": 32.760099999999994,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.3677710000000002,
+          "totalElapsedMs": 36.77710000000002,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.33396999999999993,
+          "totalElapsedMs": 33.39699999999999,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        }
+      ]
+    },
+    {
+      "mode": "components",
+      "meanMs": 0.3312665999999999,
+      "medianMs": 0.3144959999999998,
+      "stdDevMs": 0.03157536476115511,
+      "samples": [
+        {
+          "elapsedMs": 0.36629999999999996,
+          "totalElapsedMs": 36.629999999999995,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.3082839999999999,
+          "totalElapsedMs": 30.828399999999988,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.3144959999999998,
+          "totalElapsedMs": 31.449599999999975,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.3647719999999998,
+          "totalElapsedMs": 36.47719999999998,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.3024810000000002,
+          "totalElapsedMs": 30.248100000000022,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        }
+      ]
+    },
+    {
+      "mode": "stable",
+      "meanMs": 0.362385,
+      "medianMs": 0.3677869999999996,
+      "stdDevMs": 0.08028795291636213,
+      "samples": [
+        {
+          "elapsedMs": 0.40853300000000103,
+          "totalElapsedMs": 40.853300000000104,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.339932,
+          "totalElapsedMs": 33.9932,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.45436899999999925,
+          "totalElapsedMs": 45.43689999999992,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.3677869999999996,
+          "totalElapsedMs": 36.77869999999996,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.24130400000000007,
+          "totalElapsedMs": 24.13040000000001,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        }
+      ]
+    },
+    {
+      "mode": "columns",
+      "meanMs": 0.182789,
+      "medianMs": 0.16485599999999864,
+      "stdDevMs": 0.030827941619576534,
+      "samples": [
+        {
+          "elapsedMs": 0.16026100000000043,
+          "totalElapsedMs": 16.026100000000042,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.16045299999999998,
+          "totalElapsedMs": 16.045299999999997,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.16485599999999864,
+          "totalElapsedMs": 16.485599999999863,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.1983490000000006,
+          "totalElapsedMs": 19.83490000000006,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        },
+        {
+          "elapsedMs": 0.23002600000000029,
+          "totalElapsedMs": 23.00260000000003,
+          "checksum": 1104500,
+          "matching": 10000,
+          "structuralChanges": 10000
+        }
+      ]
+    }
+  ],
+  "refreshRunId": "20261229T090547698Z-df2605d2",
+  "sourceGitCommit": "ccf20745f8bacee52b7a00e56e2ced3ec4c205ce",
+  "sourceGitDirty": true,
+  "sourceHashSha256": "72d59436572af6d0905ee6c6d5bbdcb83760ef6e60e69c4f7f20228f9784daf0"
+}

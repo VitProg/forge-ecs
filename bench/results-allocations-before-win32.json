@@ -1,0 +1,106 @@
+{
+  "runtime": {
+    "node": "v24.24.0",
+    "v8": "13.6.233.17-node.66",
+    "platform": "win32"
+  },
+  "configuration": {
+    "entities": 10000,
+    "iterations": 100,
+    "warmup": 20,
+    "samples": 3,
+    "snapshotEntities": 500,
+    "snapshotIterations": 10,
+    "snapshotWarmup": 2
+  },
+  "correctness": {
+    "deterministicChecksums": true,
+    "nativeHandleBaselineAfterDispose": 0
+  },
+  "methodology": "V8 sampling estimate across the entire workload including setup, warm-up, checks and teardown; includes objects collected by minor and major GC. Not exact allocated bytes. Profiled timings are intentionally omitted.",
+  "samplingIntervalBytes": 32768,
+  "estimatedAllocatedBytes": 3288604128,
+  "sampleCount": 95902,
+  "largestAllocatingFrames": [
+    {
+      "frame": "values @ :0",
+      "estimatedBytes": 910904048
+    },
+    {
+      "frame": "ForQuery @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:444",
+      "estimatedBytes": 818350864
+    },
+    {
+      "frame": "keys @ :0",
+      "estimatedBytes": 460380752
+    },
+    {
+      "frame": "Step @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/bench/workload.mjs:107",
+      "estimatedBytes": 282370344
+    },
+    {
+      "frame": "next @ :0",
+      "estimatedBytes": 252009992
+    },
+    {
+      "frame": "Set @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:324",
+      "estimatedBytes": 117686040
+    },
+    {
+      "frame": "Step @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/bench/workload.mjs:79",
+      "estimatedBytes": 115059512
+    },
+    {
+      "frame": "Step @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/bench/workload.mjs:148",
+      "estimatedBytes": 58074416
+    },
+    {
+      "frame": "(anonymous) @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:446",
+      "estimatedBytes": 57787552
+    },
+    {
+      "frame": "push @ :0",
+      "estimatedBytes": 48931880
+    },
+    {
+      "frame": "Load @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:550",
+      "estimatedBytes": 22538264
+    },
+    {
+      "frame": "Add @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/multi.js:23",
+      "estimatedBytes": 22280472
+    },
+    {
+      "frame": "matches @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:446",
+      "estimatedBytes": 19910760
+    },
+    {
+      "frame": "Multi @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:354",
+      "estimatedBytes": 19202472
+    },
+    {
+      "frame": "NewEntity @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:172",
+      "estimatedBytes": 13267504
+    },
+    {
+      "frame": "Release @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/multi.js:74",
+      "estimatedBytes": 7509480
+    },
+    {
+      "frame": "Send @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/events.js:74",
+      "estimatedBytes": 6777504
+    },
+    {
+      "frame": "add @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:258",
+      "estimatedBytes": 5673168
+    },
+    {
+      "frame": "Set @ :0",
+      "estimatedBytes": 5416192
+    },
+    {
+      "frame": "Destroy @ file:///C:/__FROM_FRU_MAC/StaticEcsTest1/StaticEcsTest1/StaticEcsTS/dist/src/world.js:188",
+      "estimatedBytes": 4073472
+    }
+  ]
+}
