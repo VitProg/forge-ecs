@@ -1,24 +1,6 @@
 # Examples
 
-Explore larger browser demonstrations alongside small, self-contained programs about individual ForgeECS concepts.
-
-## Large project showcase
-
-### Lots of Cubes
-
-![Lots of Cubes running in WebGPU with 1,000 cubes and live CPU timing metrics](/showcase/lots-of-cubes.jpg)
-
-An integrated ForgeECS numeric simulation sends packed transforms to a PixiJS 3D batch renderer. The demo includes 1,000–10,000 cube controls, pause/reset, camera orbit, and CPU timing metrics. GPU execution time is not measured.
-
-[Open the live demo](https://forge-ecs.vikbite.eu/demos/cubes/) · [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-cubes/) · [Source repository](https://github.com/VitProg/forge-ecs-cubes) · [Project details](showcase.md)
-
-### N-body
-
-![N-body galaxy simulation running in the browser with live CPU metrics](/showcase/nbody.jpg)
-
-A small 2D galaxy uses ForgeECS numeric columns and CPU-computed softened pair forces. It includes seeded reset, pause and time-scale controls, pan/zoom, and CPU-only timing metrics.
-
-[Open the N-body demo](https://forge-ecs.vikbite.eu/demos/nbody/) · [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-nbody/) · [Source](https://github.com/VitProg/forge-ecs-nbody) · [Project details](showcase.md)
+Explore 17 small, self-contained programs about individual ForgeECS concepts. For larger browser demonstrations, visit the [Showcase](showcase.md).
 
 ## Small runnable examples
 
