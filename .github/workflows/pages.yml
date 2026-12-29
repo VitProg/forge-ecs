@@ -33,24 +33,31 @@ jobs:
       - name: Install dependencies
         run: corepack pnpm install --frozen-lockfile
       - name: Build site
+        env:
+          VITEPRESS_BASE: /forge-ecs/
+          VITEPRESS_OUT_DIR: ${{ runner.temp }}/forge-ecs-pages-dist
         run: corepack pnpm site:build
+      - name: Verify GitHub Pages artifact base
+        run: node scripts/docs/check-base-artifact.mjs "$RUNNER_TEMP/forge-ecs-pages-dist" "/forge-ecs/"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site/.vitepress/dist
+          path: ${{ runner.temp }}/forge-ecs-pages-dist
 
       - name: Build VPS-base documentation site
         env:
           VITEPRESS_BASE: /
           VITEPRESS_SITE_ORIGIN: https://forge-ecs.vikbite.eu/
+          VITEPRESS_OUT_DIR: ${{ runner.temp }}/forge-ecs-vps-dist
         run: corepack pnpm site:build
 
       - name: Verify VPS static site image
         run: |
-          grep -q 'https://forge-ecs.vikbite.eu/ru/' site/.vitepress/dist/sitemap.xml
+          node scripts/docs/check-base-artifact.mjs "$RUNNER_TEMP/forge-ecs-vps-dist" "/"
+          grep -q 'https://forge-ecs.vikbite.eu/ru/' "$RUNNER_TEMP/forge-ecs-vps-dist/sitemap.xml"
           mkdir -p "$RUNNER_TEMP/forge-ecs-docs-context/site"
           cp deploy/docs/Dockerfile deploy/docs/nginx.conf "$RUNNER_TEMP/forge-ecs-docs-context/"
-          cp -a site/.vitepress/dist/. "$RUNNER_TEMP/forge-ecs-docs-context/site/"
+          cp -a "$RUNNER_TEMP/forge-ecs-vps-dist/." "$RUNNER_TEMP/forge-ecs-docs-context/site/"
           docker build --tag forge-ecs-docs:ci "$RUNNER_TEMP/forge-ecs-docs-context"
 
   deploy:

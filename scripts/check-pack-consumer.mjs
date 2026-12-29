@@ -14,6 +14,7 @@ await mkdir(consumerDirectory, { recursive: true });
 try {
     const coreTarball = packWithNpm(root);
     const pluginTarball = packWithNpm(join(root, 'packages', 'eslint-plugin'));
+    const utilityAiTarball = packWithNpm(join(root, 'packages', 'utility-ai'));
     const examplesTarball = await packWithPnpm(examplesDirectory);
 
     await writeFile(
@@ -22,26 +23,95 @@ try {
     );
     await writeFile(
         join(consumerDirectory, 'consumer.mjs'),
-        `import { component, createWorld } from '@forge-ecs/core';\n` +
-            `import plugin from '@forge-ecs/eslint-plugin';\n` +
-            'const position = component(() => ({ x: 0 }));\n' +
-            'const world = createWorld();\n' +
-            'world.types.component(position);\n' +
-            'const entity = world.newEntity().set(position, { x: 3 });\n' +
-            'if (entity.read(position).x !== 3) { throw new Error("Core runtime package check failed"); }\n' +
-            'if (!plugin.configs.recommended.rules["forge-ecs/descriptor-name"]) { throw new Error("ESLint plugin package check failed"); }\n' +
-            'world.dispose();\n',
+        `import { component, createWorld } from '@forge-ecs/core';
+import plugin from '@forge-ecs/eslint-plugin';
+import {
+    createUtilityAI,
+    defineUtilityAction,
+    defineUtilityChannel,
+    defineUtilityDomain,
+} from '@forge-ecs/utility-ai';
+
+const Position = component(() => {
+    return { x: 0 };
+});
+const world = createWorld();
+world.types.component(Position);
+const Patrol = defineUtilityAction({
+    name: 'Patrol',
+    score: () => {
+        return 1;
+    },
+    update({ entity }) {
+        entity.ref(Position).x += 1;
+    },
+});
+const Movement = defineUtilityChannel({ actions: [Patrol] });
+const Domain = defineUtilityDomain({ channels: [Movement] });
+const utilityAi = createUtilityAI(world, Domain);
+world.initialize();
+const entity = world.newEntity().set(Position, { x: 3 });
+utilityAi.add(entity);
+world.update(1 / 60);
+
+if (entity.read(Position).x !== 4) {
+    throw new Error('Utility AI runtime package check failed');
+}
+if (utilityAi.getSnapshot(entity)?.channels[0]?.active?.action !== Patrol) {
+    throw new Error('Utility AI selection check failed');
+}
+if (!plugin.configs.recommended.rules['forge-ecs/descriptor-name']) {
+    throw new Error('ESLint plugin package check failed');
+}
+
+utilityAi.dispose();
+world.dispose();
+`,
     );
     await writeFile(
         join(consumerDirectory, 'consumer.ts'),
-        `import { component, createWorld } from '@forge-ecs/core';\n` +
-            'const position = component(() => ({ x: 0 }));\n' +
-            'const world = createWorld();\n' +
-            'world.types.component(position);\n' +
-            'const entity = world.newEntity().set(position, { x: 3 });\n' +
-            'const x: number = entity.read(position).x;\n' +
-            'world.dispose();\n' +
-            'void x;\n',
+        `import { component, createWorld } from '@forge-ecs/core';
+import {
+    createUtilityAI,
+    defineUtilityAction,
+    defineUtilityChannel,
+    defineUtilityDomain,
+} from '@forge-ecs/utility-ai';
+
+const Position = component(() => {
+    return { x: 0 };
+});
+const world = createWorld();
+world.types.component(Position);
+const Patrol = defineUtilityAction({
+    name: 'Patrol',
+    score: (context) => {
+        return context.dtSeconds > 0 ? 1 : 0;
+    },
+    createState: () => {
+        return { elapsed: 0 };
+    },
+    update(context, state) {
+        state.elapsed += context.dtSeconds;
+        context.entity.ref(Position).x += 1;
+    },
+});
+const Movement = defineUtilityChannel({ actions: [Patrol] });
+const Domain = defineUtilityDomain({ channels: [Movement] });
+const utilityAi = createUtilityAI(world, Domain);
+world.initialize();
+const entity = world.newEntity().set(Position, { x: 3 });
+utilityAi.add(entity);
+world.update(1 / 60);
+
+const x: number = entity.read(Position).x;
+const selected: boolean = utilityAi.getSnapshot(entity)?.channels[0]?.active?.action === Patrol;
+void selected;
+
+utilityAi.dispose();
+world.dispose();
+void x;
+`,
     );
     await writeFile(
         join(consumerDirectory, 'tsconfig.json'),
@@ -68,6 +138,7 @@ try {
             '--no-fund',
             coreTarball,
             pluginTarball,
+            utilityAiTarball,
             examplesTarball,
         ],
         consumerDirectory,
@@ -101,7 +172,7 @@ try {
 
     run(process.execPath, [cliPath, 'queries'], consumerDirectory);
     console.log(
-        'Packed core, ESLint plugin, examples CLI, and TypeScript consumer checks passed.',
+        'Packed core, ESLint plugin, Utility AI, examples CLI, and TypeScript consumer checks passed.',
     );
 } finally {
     await rm(packageDirectory, { recursive: true, force: true });

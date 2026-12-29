@@ -25,6 +25,11 @@ jobs:
         run: corepack pnpm lint
       - name: Build
         run: corepack pnpm build
+      - name: Verify Utility AI package
+        run: |
+          corepack pnpm --filter @forge-ecs/utility-ai typecheck
+          corepack pnpm --filter @forge-ecs/utility-ai test
+          corepack pnpm --filter @forge-ecs/utility-ai example
       - name: Typecheck
         run: corepack pnpm typecheck
       - name: Test

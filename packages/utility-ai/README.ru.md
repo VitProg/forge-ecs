@@ -1,0 +1,124 @@
+# @forge-ecs/utility-ai
+
+Типизированный выбор действий на основе Utility AI для ForgeECS. Пакет независимо оценивает действия в одном или нескольких каналах, применяет решения и вызывает lifecycle-хуки `enter`, `update` и `exit`.
+
+Каналы позволяют агенту одновременно решать разные задачи. Например, он выбирает патруль или преследование в канале движения, а в боевом канале — стрельбу или удержание огня. Действия задаются типизированными объектами. Это планировщик действий, не behavior tree, GOAP-планировщик или визуальный редактор графов.
+
+## Установка
+
+```sh
+pnpm add @forge-ecs/core @forge-ecs/utility-ai
+```
+
+## Пример
+
+```ts
+import { createWorld } from '@forge-ecs/core';
+import {
+    createUtilityAI,
+    defineUtilityAction,
+    defineUtilityChannel,
+    defineUtilityDomain,
+} from '@forge-ecs/utility-ai';
+
+const world = createWorld();
+let targetVisible = false;
+let weaponReady = true;
+
+const Patrol = defineUtilityAction({
+    name: 'Patrol',
+    createState: () => {
+        return { elapsed: 0 };
+    },
+    score: () => {
+        return targetVisible ? 0.1 : 1;
+    },
+    enter: () => {
+        console.log('Начать патруль');
+    },
+    update: (context, state) => {
+        state.elapsed += context.dtSeconds;
+    },
+    exit: () => {
+        console.log('Закончить патруль');
+    },
+});
+
+const Pursue = defineUtilityAction({
+    name: 'Pursue',
+    score: () => {
+        return targetVisible ? 2 : 0;
+    },
+    minActiveSeconds: 0.25,
+    cooldownSeconds: 0.5,
+});
+
+const Fire = defineUtilityAction({
+    score: () => {
+        return weaponReady ? 2 : 0;
+    },
+});
+const HoldFire = defineUtilityAction({
+    score: () => {
+        return weaponReady ? 0 : 1;
+    },
+});
+const Movement = defineUtilityChannel({
+    name: 'Movement',
+    actions: [Patrol, Pursue],
+    thinkIntervalSeconds: 0.1,
+    switchThreshold: 0.15,
+});
+const Combat = defineUtilityChannel({
+    name: 'Combat',
+    actions: [Fire, HoldFire],
+    thinkIntervalSeconds: 0.05,
+});
+const DroneAI = defineUtilityDomain({
+    name: 'Drone',
+    channels: [Movement, Combat],
+});
+
+const ai = createUtilityAI(world, DroneAI);
+const drone = world.newEntity();
+
+ai.add(drone);
+world.initialize();
+
+world.update(1 / 60);
+ai.request(drone, Movement);
+world.update(1 / 60);
+console.log(ai.getSnapshot(drone)?.channels);
+
+ai.remove(drone);
+ai.dispose();
+world.dispose();
+```
+
+Создайте controller до `world.initialize()`. Он регистрирует внутренний компонент и одну упорядоченную систему обновления. Utility AI продвигается через `world.update(dtSeconds)` один раз за кадр. Отдельного метода tick у controller нет.
+
+## Решения и cadence
+
+Каналы выбирают независимо. Итоговый score равен `rawScore * baseBias + additiveBias`, значения по умолчанию — `1` и `0`. При равном score побеждает первое зарегистрированное действие. `thinkIntervalSeconds` задаёт период оценки и по умолчанию равен нулю, то есть оценка проходит при каждом обновлении мира. `switchThreshold` удерживает текущее действие, пока другая оценка не превысит его score больше заданного порога. `minActiveSeconds` ограничивает минимальное время активности. `cooldownSeconds` каждого действия учитывается отдельно после выхода.
+
+`ai.request(entity, channel?)` просит оценить действия раньше срока. Если канал не указан, запрос получают все каналы. Запрос из action callback откладывается до следующего тика, обходит cadence и не запускает повторную оценку рекурсивно в текущем тике.
+
+Каждое обновление мира состоит из трёх фаз: оценка всех подходящих каналов, применение всех переходов, обновление всех активных действий. Поэтому score не зависит от порядка action updates.
+
+## Состояние и очистка
+
+`createState` создаёт изменяемое состояние для активации действия у конкретного агента. TypeScript выводит его тип для `enter`, `update` и `exit`. Для непустого пользовательского состояния фабрика обязательна. Состояние изолировано по агенту и каналу. `UtilityContext` содержит `entity`, `world`, `dtSeconds` и симуляционное `nowSeconds`.
+
+`pause` и `resume` приостанавливают или возобновляют оценки и обновления действия в одном или всех каналах. `remove` вызывает выход активных действий и удаляет регистрацию агента. `dispose` очищает оставшихся живых агентов и безопасен при повторном вызове. `getSnapshot` возвращает замороженный read-only снимок решений, score, pause-состояния и времени.
+
+Stale-регистрация удаляется при следующем обновлении runtime. Для уже уничтоженного entity `exit` не вызывается, так как его компоненты больше нельзя безопасно читать. Снимок stale или незарегистрированного entity равен `undefined`. Вызовы `add`, `remove`, `pause`, `resume` и `dispose` из action callback запрещены. `request` разрешён и отложен. Callback-функции и изменяемое состояние являются runtime-данными и не сериализуются.
+
+## Разработка
+
+```sh
+pnpm --filter @forge-ecs/utility-ai build
+pnpm --filter @forge-ecs/utility-ai typecheck
+pnpm --filter @forge-ecs/utility-ai test
+```
+
+Смотрите [исходники](https://github.com/VitProg/forge-ecs/tree/main/packages/utility-ai/src), [руководство на английском](https://forge-ecs.vikbite.eu/utility-ai), [на русском](https://forge-ecs.vikbite.eu/ru/utility-ai) и [на испанском](https://forge-ecs.vikbite.eu/es/utility-ai).

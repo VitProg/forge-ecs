@@ -2,6 +2,8 @@
 
 Explora 17 programas pequeños y autocontenidos sobre conceptos individuales de ForgeECS. Para demostraciones de mayor escala, visita [Proyectos destacados](showcase.md).
 
+Para paquetes opcionales de nivel superior, consulta [Utility AI](utility-ai.md).
+
 ## Ejemplos pequeños y ejecutables
 
 ## Contenido

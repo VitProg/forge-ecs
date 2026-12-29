@@ -9,6 +9,7 @@ const guideGroups = [
     { key: 'entities', files: ['05-world-and-entities', '06-components', '07-numeric-components', '09-tags', '10-multi-components'] },
     { key: 'queries', files: ['08-queries', '11-relations-and-graphs'] },
     { key: 'app', files: ['12-resources', '13-events', '14-systems', '15-features'] },
+    { key: 'packages', files: ['utility-ai'] },
     { key: 'state', files: ['16-state', '17-detailed-state', '18-snapshots'] },
     { key: 'reference', files: ['19-errors-and-ownership', '20-storage-and-performance', '21-recipes', '22-limits', '23-api-reference', '24-benchmarks', 'ARCHITECTURE', 'FAST-QUERIES'] },
 ] as const;
@@ -20,15 +21,15 @@ const exampleGroups = [
 ] as const;
 const labels = {
     en: {
-        start: 'Getting started', entities: 'Entities and data', queries: 'Queries', app: 'Application logic', state: 'State and persistence', reference: 'Architecture and reference',
+        start: 'Getting started', entities: 'Entities and data', queries: 'Queries', app: 'Application logic', state: 'State and persistence', reference: 'Architecture and reference', packages: 'Optional packages',
         foundation: 'Foundations', query: 'Queries and data operations', examplesApp: 'Application logic', examplesState: 'State, persistence, and safety', guide: 'Guide', examples: 'Examples', references: 'References', showcase: 'Showcase', language: 'Choose language',
     },
     es: {
-        start: 'Primeros pasos', entities: 'Entidades y datos', queries: 'Consultas', app: 'Organización de la lógica', state: 'Estado y persistencia', reference: 'Arquitectura y referencia',
+        start: 'Primeros pasos', entities: 'Entidades y datos', queries: 'Consultas', app: 'Organización de la lógica', state: 'Estado y persistencia', reference: 'Arquitectura y referencia', packages: 'Paquetes opcionales',
         foundation: 'Fundamentos', query: 'Consultas y operaciones de datos', examplesApp: 'Lógica de aplicación', examplesState: 'Estado, persistencia y seguridad', guide: 'Guía', examples: 'Ejemplos', references: 'Referencias', showcase: 'Proyectos destacados', language: 'Elegir idioma',
     },
     ru: {
-        start: 'Начало работы', entities: 'Сущности и данные', queries: 'Запросы', app: 'Организация логики', state: 'Состояние и сохранение', reference: 'Архитектура и справка',
+        start: 'Начало работы', entities: 'Сущности и данные', queries: 'Запросы', app: 'Организация логики', state: 'Состояние и сохранение', reference: 'Архитектура и справка', packages: 'Дополнительные пакеты',
         foundation: 'Основы и данные', query: 'Запросы и операции с данными', examplesApp: 'Логика приложения', examplesState: 'Состояние, сохранение и безопасность', guide: 'Руководство', examples: 'Примеры', references: 'Справка', showcase: 'Большие примеры', language: 'Выбрать язык',
     },
 } as const;
@@ -109,7 +110,10 @@ function themeConfig(guideLabel: string, homePath: string, examplesLabel: string
 export default defineConfig({
     title: 'ForgeECS',
     description: 'Typed entity-component-system library for TypeScript',
-    base: process.env.VITEPRESS_BASE ?? '/forge-ecs/',
+    base: process.env.VITEPRESS_BASE ?? '/',
+    ...(process.env.VITEPRESS_OUT_DIR
+        ? { outDir: process.env.VITEPRESS_OUT_DIR }
+        : {}),
     srcDir: '../docs',
     vite: { publicDir: fileURLToPath(new URL('../public/', import.meta.url)) },
     transformHead: brandSeoHead,
