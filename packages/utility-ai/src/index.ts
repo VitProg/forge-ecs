@@ -233,12 +233,18 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
         }
 
         const componentValue = entity.ref(AgentComponent);
+        const registeredAgent = agents.get(entity.id);
 
-        if (componentValue.owner !== owner) {
+        if (
+            componentValue.owner !== owner ||
+            componentValue.agent !== registeredAgent ||
+            registeredAgent?.gid !== entity.gid ||
+            world.resolve(entity.gid) !== entity
+        ) {
             return undefined;
         }
 
-        return componentValue.agent;
+        return registeredAgent;
     };
 
     const clearChannel = (entity: Entity, run: ChannelRun, dtSeconds: number): void => {
@@ -270,7 +276,11 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
             executing = true;
 
             try {
-                const activeRuns: Array<{ entity: Entity; run: ChannelRun }> = [];
+                const activeRuns: Array<{
+                    entity: Entity;
+                    agent: AgentRun;
+                    run: ChannelRun;
+                }> = [];
 
                 for (const [id, agent] of agents) {
                     const entity = world.resolve(agent.gid);
@@ -280,12 +290,17 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
                         continue;
                     }
 
+                    if (resolveAgent(entity) !== agent) {
+                        agents.delete(id);
+                        continue;
+                    }
+
                     for (const run of agent.channels.values()) {
                         if (run.paused) {
                             continue;
                         }
 
-                        activeRuns.push({ entity, run });
+                        activeRuns.push({ entity, agent, run });
                     }
                 }
 
@@ -297,6 +312,10 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
                 }
 
                 for (const item of activeRuns) {
+                    if (resolveAgent(item.entity) !== item.agent) {
+                        continue;
+                    }
+
                     const interval = Math.max(
                         0,
                         item.run.channel.thinkIntervalSeconds ?? 0,
@@ -310,13 +329,17 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
                 }
 
                 for (const item of activeRuns) {
-                    if (item.entity.isAlive) {
+                    if (item.entity.isAlive && resolveAgent(item.entity) === item.agent) {
                         applyRequested(item.entity, item.run, dt);
                     }
                 }
 
                 for (const item of activeRuns) {
-                    if (!item.entity.isAlive || !item.run.current) {
+                    if (
+                        !item.entity.isAlive ||
+                        resolveAgent(item.entity) !== item.agent ||
+                        !item.run.current
+                    ) {
                         continue;
                     }
 
@@ -346,7 +369,7 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
                 for (const agent of agents.values()) {
                     const entity = world.resolve(agent.gid);
 
-                    if (entity) {
+                    if (entity && resolveAgent(entity) === agent) {
                         for (const run of agent.channels.values()) {
                             clearChannel(entity, run, 0);
                         }
@@ -354,7 +377,7 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
                         if (entity.has(AgentComponent)) {
                             const value = entity.ref(AgentComponent);
 
-                            if (value.owner === owner) {
+                            if (value.owner === owner && value.agent === agent) {
                                 entity.delete(AgentComponent);
                             }
                         }
@@ -618,7 +641,7 @@ export function createUtilityAI<const TChannels extends readonly UtilityChannel[
                 if (entity.has(AgentComponent)) {
                     const value = entity.ref(AgentComponent);
 
-                    if (value.owner === owner) {
+                    if (value.owner === owner && value.agent === agent) {
                         entity.delete(AgentComponent);
                     }
                 }

@@ -101,6 +101,52 @@ test('createState keeps independent mutable state for agents sharing descriptors
     runtime.world.dispose();
 });
 
+test('cloned internal agent markers do not share controller registration or lifecycle state', () => {
+    const createdStates = [];
+    let exits = 0;
+    const action = defineUtilityAction({
+        score: () => {
+            return 1;
+        },
+        createState: () => {
+            const state = { serial: createdStates.length };
+
+            createdStates.push(state);
+
+            return state;
+        },
+        exit: () => {
+            exits += 1;
+        },
+    });
+    const channel = defineUtilityChannel({ actions: [action] });
+    const runtime = setup([channel]);
+
+    runtime.world.systems.update(0.1);
+    const clone = runtime.entity.clone();
+
+    assert.equal(runtime.ai.getSnapshot(clone), undefined);
+
+    runtime.ai.remove(clone);
+    assert.equal(exits, 0);
+    assert.equal(active(runtime.ai, runtime.entity, channel), action);
+
+    runtime.ai.add(clone);
+    runtime.world.systems.update(0.1);
+    assert.equal(createdStates.length, 2);
+    assert.notEqual(createdStates[0], createdStates[1]);
+    assert.equal(active(runtime.ai, clone, channel), action);
+    assert.equal(active(runtime.ai, runtime.entity, channel), action);
+
+    runtime.ai.remove(clone);
+    assert.equal(exits, 1);
+    assert.equal(active(runtime.ai, runtime.entity, channel), action);
+
+    runtime.ai.dispose();
+    assert.equal(exits, 2);
+    runtime.world.dispose();
+});
+
 test('competing actions reevaluate only after the configured think cadence', () => {
     let firstScore = 10;
     let secondScore = 0;
