@@ -852,7 +852,7 @@ const dorakuComparison = {
 
 const dateTable = modes
     .map(([mode, label]) => {
-        return `| ${label} | ${suites.get(mode).measuredAt} | ${browser.get(mode).measuredAt} | [Node JSON](../../bench/optimization/results-node-${mode}.json) | [Chromium JSON](../../bench/optimization/results-chromium-${mode}.json) |`;
+        return `| ${label} | ${suites.get(mode).measuredAt} | ${browser.get(mode).measuredAt} | Node JSON | Chromium JSON |`;
     })
     .join('\n');
 const staticColumns = ratioCounts('columns', 'StaticECS');
@@ -900,7 +900,7 @@ const cpuProfileRows = ['entity', 'columns']
     })
     .join('\n');
 const examplesLink =
-    '[примеры руководства](../../bench/optimization/results-documentation-examples.json)';
+    'примеры руководства';
 const churnTable = churn.results
     .map((row) => {
         return `| ${churnLabels[row.mode]} | ${fixed(row.medianMs)} |`;
@@ -1019,9 +1019,9 @@ ${broadTable}
 
 Node сообщает retained heap difference ${mb(broadNode.memory.retainedHeapDifferenceBytes)} MiB между наблюдениями до/после workload с GC, а Chromium — ${mb(broadBrowser.memory.observedHeapDifferenceBytes)} MiB из нестандартного \`performance.memory\` без управляемого GC. Это не allocation totals и эти числа не следует сопоставлять друг с другом. Отдельный V8 sampling estimate равен ${(allocationSample.estimatedAllocatedBytes / (1024 * 1024)).toFixed(1)} MiB при интервале ${allocationSample.samplingIntervalBytes} bytes и ${allocationSample.sampleCount} samples; профиль включает setup, warmup, checks и teardown и не является точным числом выделенных bytes. JS не предоставляет точный эквивалент .NET managed allocated-bytes counter в этих тестах.
 
-Свежие исходники: [Node broad suite](../../bench/results-node-win32.json), [Chromium broad suite](../../bench/results-chromium-win32.json), [Node allocation sampling](../../bench/results-allocations-node-win32.json). У retained heap, sampled allocation estimate и C# managed allocation разные определения и окна наблюдения. Их нельзя сводить к одной метрике.
+Свежие исходники: Node broad suite, Chromium broad suite, Node allocation sampling. У retained heap, sampled allocation estimate и C# managed allocation разные определения и окна наблюдения. Их нельзя сводить к одной метрике.
 
-Legacy Doraku-подобный протокол также переснят на текущей машине. Его raw результаты и [сравнение C# adapters с TS](../../bench/doraku/results-comparison.json) сгенерированы из Node, Chromium и custom Stopwatch C# raw suites. Этот протокол использует общий ForgeECS adapter, а не все 17 вариантов API выше.
+Legacy Doraku-подобный протокол также переснят на текущей машине. Его raw результаты и сравнение C# adapters с TS сгенерированы из Node, Chromium и custom Stopwatch C# raw suites. Этот протокол использует общий ForgeECS adapter, а не все 17 вариантов API выше.
 
 ## Интерпретация стоимости и выбор API
 
@@ -1048,7 +1048,7 @@ ${cpuProfileRows}
 
 ## Функциональная проверка и примеры
 
-Functional suite запускается без \`test/doraku.test.mjs\`, поскольку этот файл относится к протоколу benchmark. Отчёт включает число реальных test pass/fail events. Полный список test-case имён остаётся в [raw functional result](../../bench/optimization/results-functional-tests.json), чтобы этот раздел сохранял компактный итог.
+Functional suite запускается без \`test/doraku.test.mjs\`, поскольку этот файл относится к протоколу benchmark. Отчёт включает число реальных test pass/fail events. Полный список test-case имён остаётся в raw functional result, чтобы этот раздел сохранял компактный итог.
 
 ${functional.passed} functional events прошли из ${functional.total}, Node ${functional.node}, время ${functional.measuredAt}. ${examples.passed} из ${examples.total} documentation examples прошли strict TypeScript и runtime execution. Проверены API-контракты, snapshot/stable guards, query operators, numeric domain/lifetime, events, state, graph и batch/copy. ${examplesLink}.
 
@@ -1067,7 +1067,7 @@ ${functional.passed} functional events прошли из ${functional.total}, No
 |---|---|---|---|---|
 ${dateTable}
 
-C# raw: [results-csharp-current.json](../../bench/optimization/results-csharp-current.json). Churn raw: [results-churn-node.json](../../bench/optimization/results-churn-node.json). Functional raw: [results-functional-tests.json](../../bench/optimization/results-functional-tests.json).
+C# raw: results-csharp-current.json. Churn raw: results-churn-node.json. Functional raw: results-functional-tests.json.
 
 ## Воспроизведение
 
