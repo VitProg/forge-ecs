@@ -6,7 +6,14 @@ ForgeECS provides worlds, entities, components, queries, systems, features, even
 
 **API 0.4.0** · ESM · TypeScript declarations
 
-[Русская версия](README.ru.md) · [Full documentation](docs/en/index.md) · [Quick query guide](docs/en/FAST-QUERIES.md) · [Architecture and limits](docs/en/ARCHITECTURE.md) · [Documentación en español](docs/es/index.md)
+**English** · [Русский](README.ru.md) · [Español](README.es.md)
+
+- [Documentation contents](docs/en/index.md)
+- [Quick start](docs/en/03-quick-start.md)
+- [Queries](docs/en/08-queries.md)
+- [Architecture](docs/en/ARCHITECTURE.md)
+- [Limits](docs/en/22-limits.md)
+- [Benchmarks](docs/en/24-benchmarks.md)
 
 ## Features
 

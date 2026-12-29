@@ -6,7 +6,14 @@ ForgeECS предоставляет миры, сущности, компонен
 
 **API 0.4.0** · ESM · TypeScript declarations
 
-[English README](README.md) · [Полная документация](docs/ru/index.md) · [Быстрые запросы](docs/ru/FAST-QUERIES.md) · [Архитектура и ограничения](docs/ru/ARCHITECTURE.md)
+[English](README.md) · **Русский** · [Español](README.es.md)
+
+- [Оглавление документации](docs/ru/index.md)
+- [Быстрый старт](docs/ru/03-quick-start.md)
+- [Запросы](docs/ru/08-queries.md)
+- [Архитектура](docs/ru/ARCHITECTURE.md)
+- [Ограничения](docs/ru/22-limits.md)
+- [Бенчмарки](docs/ru/24-benchmarks.md)
 
 ## Возможности
 
