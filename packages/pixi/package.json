@@ -1,0 +1,51 @@
+{
+    "name": "@forge-ecs/pixi",
+    "version": "0.1.0",
+    "private": false,
+    "type": "module",
+    "author": "VitProg",
+    "license": "MIT",
+    "description": "PixiJS 8 view lifecycle and transform synchronization for ForgeECS",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VitProg/forge-ecs.git",
+        "directory": "packages/pixi"
+    },
+    "homepage": "https://forge-ecs.vikbite.eu/pixi",
+    "bugs": {
+        "url": "https://github.com/VitProg/forge-ecs/issues"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/src/index.d.ts",
+            "import": "./dist/src/index.js"
+        }
+    },
+    "files": [
+        "dist/src",
+        "examples",
+        "README.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json",
+        "typecheck": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json",
+        "test": "corepack pnpm run build && node --test test/*.test.mjs",
+        "example": "corepack pnpm run build && node dist/examples/minimal.js",
+        "prepack": "corepack pnpm run build"
+    },
+    "peerDependencies": {
+        "@forge-ecs/core": "^0.5.0",
+        "pixi.js": "^8.0.0"
+    },
+    "devDependencies": {
+        "@forge-ecs/core": "workspace:^",
+        "pixi.js": "8.24.0"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public"
+    }
+}
