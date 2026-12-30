@@ -13,6 +13,7 @@ export type {
     StateHandle,
     StateHost,
     StateOptions,
+    StateDispatchObservation,
     DefaultStateSections,
 } from './state.js';
 

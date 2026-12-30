@@ -86,6 +86,62 @@ export interface EntityIds extends Iterable<number> {
 
     readonly [index: number]: number;
 }
+
+/** Курсор ограниченного обхода слотов мира. */
+export interface EntityScanCursor {
+    readonly offset: number;
+    readonly version: number;
+    readonly world: symbol;
+}
+
+/** Ограничения страницы и количества проверяемых слотов. */
+export interface EntityScanOptions {
+    readonly cursor?: EntityScanCursor;
+    readonly limit?: number;
+    readonly maxVisited?: number;
+}
+
+/** Результат чтения страницы без создания запроса. */
+export interface EntityScanResult {
+    readonly entities: readonly Entity[];
+    readonly nextCursor: EntityScanCursor | null;
+    readonly visited: number;
+    readonly structuralVersion: number;
+    readonly complete: boolean;
+}
+
+declare const relationScanCursorBrand: unique symbol;
+
+/** Непрозрачный одноразовый курсор обхода связей. */
+export interface RelationScanCursor {
+    readonly [relationScanCursorBrand]: true;
+}
+
+/** Ограничения обхода исходящих или входящих связей. */
+export interface RelationScanOptions {
+    readonly direction?: 'outgoing' | 'incoming';
+    readonly cursor?: RelationScanCursor;
+    readonly limit?: number;
+    readonly maxVisited?: number;
+}
+
+/** Страница GID соседей и состояние обхода. */
+export interface RelationScanResult {
+    readonly targets: readonly EntityGID[];
+    readonly nextCursor: RelationScanCursor | null;
+    readonly visited: number;
+    readonly structuralVersion: number;
+    readonly complete: boolean;
+}
+
+interface RelationScanPosition {
+    readonly definition: RelationDef;
+    readonly entity: Entity;
+    readonly direction: 'outgoing' | 'incoming';
+    readonly version: number;
+    readonly iterator: Iterator<number | EntityGID>;
+    remaining: number;
+}
 /** Confirmed matching indices for a specific ForColumns callback. */
 export interface QueryEntityIds<Scope> extends EntityIds {
     readonly [index: number]: ColumnIndex<Scope>;
@@ -806,6 +862,8 @@ export class World {
 
     private readonly inverse = new Map<symbol, Map<number, Set<number>>>();
 
+    private relationScans?: WeakMap<RelationScanCursor, RelationScanPosition>;
+
     private readonly resources = new Map<symbol, ResourceEntry>();
 
     private initialized = false;
@@ -837,6 +895,72 @@ export class World {
     /** @internal Lifetime/composition version for safe validation/cache fast path. */
     get structuralVersion(): number {
         return this.structureVersion;
+    }
+
+    /** Поколение мира меняется при сбросе и загрузке. */
+    get entityEpoch(): number {
+        return this.epoch;
+    }
+
+    /** Мир больше не принимает операции после освобождения. */
+    get isDisposed(): boolean {
+        return this.disposed;
+    }
+
+    /** Читает текущие живые сущности с ограничением числа проверенных слотов. */
+    scanEntities(options: EntityScanOptions = {}): EntityScanResult {
+        this.assertOpen();
+        const { cursor, limit = 100, maxVisited = 1000 } = options;
+
+        if (
+            !Number.isSafeInteger(limit) ||
+            limit < 1 ||
+            !Number.isSafeInteger(maxVisited) ||
+            maxVisited < 1
+        ) {
+            throw new RangeError('Scan limits must be positive safe integers');
+        }
+
+        if (
+            cursor &&
+            (cursor.world !== this.identity ||
+                cursor.version !== this.structureVersion ||
+                !Number.isSafeInteger(cursor.offset) ||
+                cursor.offset < 0 ||
+                cursor.offset > this.entities.length)
+        ) {
+            throw new RangeError('Invalid or stale entity scan cursor');
+        }
+
+        let offset = cursor?.offset ?? 0;
+        let visited = 0;
+        const entities: Entity[] = [];
+
+        while (
+            offset < this.entities.length &&
+            visited < maxVisited &&
+            entities.length < limit
+        ) {
+            const entity = this.entities[offset++];
+
+            visited++;
+
+            if (entity) {
+                entities.push(entity);
+            }
+        }
+
+        const complete = offset === this.entities.length;
+
+        return {
+            entities,
+            nextCursor: complete
+                ? null
+                : { offset, version: this.structureVersion, world: this.identity },
+            visited,
+            structuralVersion: this.structureVersion,
+            complete,
+        };
     }
 
     assertOpen(): void {
@@ -1939,6 +2063,122 @@ export class World {
 
     targets(id: number, def: RelationDef): readonly EntityGID[] {
         return [...((this.store(def).values.get(id) as EntityGID[] | undefined) ?? [])];
+    }
+
+    /** Читает ограниченную страницу связей без копирования всей смежности. */
+    scanRelations(
+        def: RelationDef,
+        target: Entity | EntityGID,
+        options: RelationScanOptions = {},
+    ): RelationScanResult {
+        this.assertOpen();
+        const {
+            direction = 'outgoing',
+            cursor,
+            limit = 100,
+            maxVisited = 1000,
+        } = options;
+
+        if (direction !== 'outgoing' && direction !== 'incoming') {
+            throw new RangeError('Invalid relation scan direction');
+        }
+
+        if (
+            !Number.isSafeInteger(limit) ||
+            limit < 1 ||
+            !Number.isSafeInteger(maxVisited) ||
+            maxVisited < 1
+        ) {
+            throw new RangeError('Relation scan limits must be positive safe integers');
+        }
+
+        if (def.kind !== 'relation') {
+            throw new TypeError('Expected a relation descriptor');
+        }
+
+        const store = this.store(def);
+        const entity = this.entityRef(target)!;
+        const version = this.structureVersion;
+        let position: RelationScanPosition;
+
+        if (cursor !== undefined) {
+            const previous = this.relationScans?.get(cursor);
+
+            if (
+                !previous ||
+                previous.definition !== def ||
+                previous.entity !== entity ||
+                previous.direction !== direction ||
+                previous.version !== version
+            ) {
+                throw new RangeError('Invalid, consumed or stale relation scan cursor');
+            }
+
+            this.relationScans!.delete(cursor);
+            position = previous;
+        } else {
+            const incoming = this.inverse.get(def.key);
+            const links: readonly EntityGID[] | ReadonlySet<number> | undefined =
+                direction === 'outgoing'
+                    ? (store.values.get(entity.id) as EntityGID[] | undefined)
+                    : incoming?.get(entity.id);
+            const remaining =
+                links === undefined ? 0 : 'size' in links ? links.size : links.length;
+
+            if (!links || remaining === 0) {
+                return {
+                    targets: [],
+                    nextCursor: null,
+                    visited: 0,
+                    structuralVersion: version,
+                    complete: true,
+                };
+            }
+
+            position = {
+                definition: def,
+                entity,
+                direction,
+                version,
+                iterator: links.values(),
+                remaining,
+            };
+        }
+
+        const targets: EntityGID[] = [];
+        let visited = 0;
+
+        while (position.remaining > 0 && visited < maxVisited && targets.length < limit) {
+            const item = position.iterator.next();
+
+            if (item.done) {
+                position.remaining = 0;
+                break;
+            }
+
+            position.remaining--;
+            visited++;
+
+            if (typeof item.value === 'number') {
+                const source = this.entities[item.value];
+
+                if (source) {
+                    targets.push(source.gid);
+                }
+            } else if (this.isAlive(item.value)) {
+                targets.push(item.value);
+            }
+        }
+
+        const complete = position.remaining === 0;
+        let nextCursor: RelationScanCursor | null = null;
+
+        if (!complete) {
+            nextCursor = Object.freeze({}) as RelationScanCursor;
+            (this.relationScans ??= new WeakMap()).set(nextCursor, position);
+        }
+
+        return { targets, nextCursor, visited, structuralVersion: version, complete };
     }
 
     unlink(id: number, def: RelationDef, target?: Entity | EntityGID): boolean {

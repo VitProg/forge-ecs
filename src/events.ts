@@ -9,6 +9,14 @@ export interface EventRecord<T> {
     readonly value: T;
 }
 
+/** Диагностическое наблюдение отправки без регистрации получателя. */
+export interface EventObservation {
+    readonly definition: EventDef<unknown>;
+    readonly value: unknown;
+    readonly stage: 'before' | 'completed' | 'failed';
+    readonly error?: unknown;
+}
+
 /** Independent channel cursor. Release is safe to repeat. */
 export interface EventReceiver<T> {
     readonly isDisposed: boolean;
@@ -225,6 +233,10 @@ class Channel<T> implements ChannelBase {
 export class EventBus {
     readonly #channels = new Map<symbol, ChannelBase>();
 
+    readonly #observers = new Set<(entry: EventObservation) => void>();
+
+    #notifying = false;
+
     #disposed = false;
 
     #readingDepth = 0;
@@ -272,6 +284,46 @@ export class EventBus {
         return this.#disposed;
     }
 
+    /** Подключает диагностический обработчик. Повторное отключение безопасно. */
+    observe(observer: (entry: EventObservation) => void): () => void {
+        this.assertActive();
+
+        if (typeof observer !== 'function') {
+            throw new TypeError('Expected an event observer');
+        }
+
+        const subscription = (entry: EventObservation): void => {
+            return observer(entry);
+        };
+
+        this.#observers.add(subscription);
+
+        return () => {
+            this.#observers.delete(subscription);
+        };
+    }
+
+    /** Ошибки и рекурсивные уведомления наблюдателей не влияют на отправку. */
+    private notify(entry: EventObservation): void {
+        if (this.#notifying) {
+            return;
+        }
+
+        this.#notifying = true;
+
+        try {
+            for (const observer of [...this.#observers]) {
+                try {
+                    observer(entry);
+                } catch {
+                    /* Диагностика не меняет поведение шины. */
+                }
+            }
+        } finally {
+            this.#notifying = false;
+        }
+    }
+
     /** Creates an independent receiver that sees only subsequent SendEvent calls. */
     registerEventReceiver<T>(definition: EventDef<T>): EventReceiver<T> {
         return (
@@ -282,8 +334,27 @@ export class EventBus {
 
     /** Without receivers, records are not retained; component onAdd/onDelete callbacks are not invoked for events. */
     sendEvent<T>(definition: EventDef<T>, value: NoInfer<T>): void {
-        this.getChannel(definition)
-            .send(value);
+        if (this.#observers.size === 0 || this.#notifying) {
+            this.getChannel(definition)
+                .send(value);
+
+            return;
+        }
+
+        const observed = definition as unknown as EventDef<unknown>;
+
+        this.notify({ definition: observed, value, stage: 'before' });
+
+        try {
+            this.getChannel(definition)
+                .send(value);
+        } catch (error) {
+            this.notify({ definition: observed, value, stage: 'failed', error });
+
+            throw error;
+        }
+
+        this.notify({ definition: observed, value, stage: 'completed' });
     }
 
     /** Prevents removing a receiver owned by another bus or an arbitrary structural imitation. */
@@ -319,6 +390,7 @@ export class EventBus {
         }
 
         this.#channels.clear();
+        this.#observers.clear();
     }
 
     /** Checks lifecycle before changing channels. */
