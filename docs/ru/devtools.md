@@ -30,28 +30,44 @@ import {
 } from '@forge-ecs/core';
 
 const world = createWorld();
-const Position = component(() => ({ x: 0 }), { name: 'Position' });
+const Position = component(
+    () => {
+        return { x: 0 };
+    },
+    { name: 'Position' },
+);
 const Settings = resource<{ speed: number }>({ name: 'Settings' });
 const Pulse = event<number>({ name: 'Pulse' });
 const Simulation = state({
     stableId: 'demo.simulation',
-    createData: () => ({ ticks: 0 }),
+    createData: () => {
+        return { ticks: 0 };
+    },
 });
+
 world.types.component(Position);
 world.setResource(Settings, { speed: 2 });
 const simulation = world.state.register(Simulation);
-world.newEntity().set(Position, { x: 0 });
+
+world.newEntity()
+    .set(Position, { x: 0 });
 
 const move: SystemFunction = (dt, ecs) => {
     const speed = ecs.getResource(Settings).speed;
-    ecs.query(all(Position)).forEachStableEntityComponents((_entity, p) => {
-        p.x += speed * dt;
-    });
+
+    ecs.query(all(Position))
+        .forEachStableEntityComponents((_entity, p) => {
+            p.x += speed * dt;
+        });
 };
 let measuredMove: SystemFunction | undefined;
-world.systems.addUpdate((dt, ecs) => (measuredMove ?? move)(dt, ecs));
+
+world.systems.addUpdate((dt, ecs) => {
+    return (measuredMove ?? move)(dt, ecs);
+});
 world.systems.addRateLimitedUpdate(1, () => {
     const ticks = simulation.read().ticks + 1;
+
     simulation.set('ticks', ticks);
     world.sendEvent(Pulse, ticks);
 });
@@ -59,10 +75,14 @@ world.initialize();
 
 let stopped = false;
 let connection: { dispose(): void } | undefined;
+
 if (import.meta.env.DEV && typeof window !== 'undefined') {
     void import('@forge-ecs/devtools')
         .then(({ attachDevtools }) => {
-            if (stopped) return;
+            if (stopped) {
+                return;
+            }
+
             const devtools = attachDevtools({
                 enabled: true,
                 worlds: [
@@ -85,6 +105,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
                     },
                 ],
             });
+
             connection = devtools;
             measuredMove = devtools.instrumentSystem(
                 devtools.worldId(world)!,
@@ -96,7 +117,10 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 }
 
 export function dispose() {
-    if (stopped) return;
+    if (stopped) {
+        return;
+    }
+
     stopped = true;
     measuredMove = undefined;
     connection?.dispose();
@@ -120,35 +144,38 @@ import.meta.hot?.dispose(dispose);
 
 ## Production-сборка
 
-Защищайте dynamic import compile-time условием. В esbuild задайте **DEV** через define как true для development и false для production. В webpack используйте DefinePlugin с тем же литералом и production mode. Защищайте импорт и регистрацию. Проверяйте все chunks, source maps и граф модулей, а также отсутствие bridge на production-странице. Development и HMR teardown проверяйте отдельно. При SSR обращайтесь к браузерным globals только после запуска клиента.
+Защищайте dynamic import compile-time условием. В esbuild задайте `DEVTOOLS_ENABLED` через define как true для development и false для production. В webpack используйте DefinePlugin с тем же литералом и production mode. Защищайте импорт и регистрацию. Проверяйте все chunks, source maps и граф модулей, а также отсутствие bridge на production-странице. Development и HMR teardown проверяйте отдельно. При SSR обращайтесь к браузерным globals только после запуска клиента.
 
 В отдельном entry-модуле объявите флаг сборки и используйте тот же жизненный цикл подключения и освобождения.
 
 ```ts
-declare const __DEV__: boolean;
-if (__DEV__ && typeof window !== 'undefined') {
+declare const DEVTOOLS_ENABLED: boolean;
+
+if (DEVTOOLS_ENABLED && typeof window !== 'undefined') {
     // Load and attach the adapter using the lifecycle shown above.
 }
 ```
 
 ```sh
-npx esbuild src/main.ts --bundle --splitting --format=esm --define:__DEV__=true --outdir=dist-dev
-npx esbuild src/main.ts --bundle --splitting --format=esm --define:__DEV__=false --outdir=dist-prod
+npx esbuild src/main.ts --bundle --splitting --format=esm --define:DEVTOOLS_ENABLED=true --outdir=dist-dev
+npx esbuild src/main.ts --bundle --splitting --format=esm --define:DEVTOOLS_ENABLED=false --outdir=dist-prod
 ```
 
 ```js
 // webpack.config.mjs
 import webpack from 'webpack';
 
-export default (_env, argv) => ({
-    mode: argv.mode ?? 'production',
-    entry: './src/main.ts',
-    plugins: [
-        new webpack.DefinePlugin({
-            __DEV__: JSON.stringify(argv.mode === 'development'),
-        }),
-    ],
-});
+export default (_env, argv) => {
+    return {
+        mode: argv.mode ?? 'production',
+        entry: './src/main.ts',
+        plugins: [
+            new webpack.DefinePlugin({
+                DEVTOOLS_ENABLED: JSON.stringify(argv.mode === 'development'),
+            }),
+        ],
+    };
+};
 ```
 
 ## Ограничения и безопасность
