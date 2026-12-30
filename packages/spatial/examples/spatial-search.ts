@@ -43,6 +43,7 @@ const nearestPickup = spatial.nearest({ x: 0, y: 0 }, 20, {
     allTags: [Pickup],
 });
 const reusableNearby: typeof nearbyHostile = [];
+
 spatial.queryRadiusInto({ x: 0, y: 0 }, 6, reusableNearby, { allTags: [Hostile] });
 
 if (

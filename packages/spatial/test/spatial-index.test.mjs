@@ -112,9 +112,11 @@ test('bulk upserts and reusable buffers expose broadphase candidates and exact m
     const exact = createEntity(harness, 0.5, 0.5, [Hostile]);
     const cornerCandidate = createEntity(harness, 1.4, 1.4, [Hostile]);
     const far = createEntity(harness, 4, 4, [Hostile]);
+
     spatial.updateMany([exact, cornerCandidate, far]);
 
     const target = [far];
+
     assert.strictEqual(
         spatial.queryCandidatesInto({ x: 0.5, y: 0.5 }, 1, target, {
             allTags: [Hostile],
@@ -149,6 +151,7 @@ test('destructured updateMany keeps its index binding', () => {
 test('removing a position component does not implicitly remove its cached index entry', () => {
     const harness = createHarness();
     const entity = createEntity(harness, 2, 3);
+
     harness.spatial.update(entity);
 
     entity.delete(harness.Position);
@@ -165,12 +168,19 @@ test('bulk upserts preserve single-world and stale-entity guards', () => {
     const foreign = createHarness();
     const live = createEntity(harness, 1, 1);
     const other = createEntity(foreign, 1, 1);
+
     harness.spatial.updateMany([live]);
-    assert.throws(() => harness.spatial.updateMany([other]), /stale or foreign/);
-    assert.throws(() => harness.spatial.updateMany([live, other]), /stale or foreign/);
+    assert.throws(() => {
+        return harness.spatial.updateMany([other]);
+    }, /stale or foreign/);
+    assert.throws(() => {
+        return harness.spatial.updateMany([live, other]);
+    }, /stale or foreign/);
     assert.deepEqual(harness.spatial.queryRadius({ x: 1, y: 1 }, 0), [live]);
     harness.ecs.destroy(live);
-    assert.throws(() => harness.spatial.updateMany([live]), /stale or foreign/);
+    assert.throws(() => {
+        return harness.spatial.updateMany([live]);
+    }, /stale or foreign/);
     harness.spatial.dispose();
     foreign.spatial.dispose();
     harness.ecs.dispose();
