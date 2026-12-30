@@ -57,7 +57,7 @@ function sidebar(language: Language) {
         {
             text: tr.packages,
             collapsed: true,
-            items: ['utility-ai', 'spatial', 'ik'].map((file) => {
+            items: ['utility-ai', 'spatial', 'ik', 'devtools'].map((file) => {
                 return {
                     text: pageTitle(language, file),
                     link: `${prefix}${file}`,
@@ -91,6 +91,7 @@ function sidebar(language: Language) {
                 { text: pageTitle(language, 'ARCHITECTURE'), link: `${prefix}ARCHITECTURE` },
                 { text: pageTitle(language, 'FAST-QUERIES'), link: `${prefix}FAST-QUERIES` },
                 { text: pageTitle(language, 'eslint'), link: `${prefix}eslint` },
+                ...(language === 'ru' ? [{ text: pageTitle(language, 'devtools-observation'), link: '/ru/devtools-observation' }] : []),
             ],
         },
     ];
