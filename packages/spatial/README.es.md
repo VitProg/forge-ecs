@@ -40,7 +40,7 @@ const drone = ecs
     .set(Position, { x: 4, y: 3 })
     .setTag(Hostile);
 
-spatial.update(drone);
+spatial.updateMany([drone]);
 
 const nearby = spatial.queryRadius({ x: 0, y: 0 }, 6, {
     allTags: [Hostile],
@@ -49,8 +49,9 @@ const nearest = spatial.nearest({ x: 0, y: 0 }, 20, {
     allTags: [Hostile],
 });
 const found = spatial.anyInRadius({ x: 0, y: 0 }, 6);
+const reusableNearby = spatial.queryRadiusInto({ x: 0, y: 0 }, 6, []);
 
-if (nearby[0] !== drone || nearest !== drone || !found) {
+if (nearby[0] !== drone || nearest !== drone || !found || reusableNearby[0] !== drone) {
     throw new Error('Spatial lookup failed.');
 }
 
@@ -60,9 +61,13 @@ ecs.dispose();
 
 `createSpatialIndex` recibe el `ComponentDef` de posición y un reader tipado. Llama a `update(entity)` después de mover una entidad y a `remove(entity)` cuando se elimina o deja el índice. El paquete no observa los cambios de campos del componente.
 
+Eliminar el componente de posición no elimina automáticamente la entrada almacenada. Llama a `remove(entity)` cuando una entidad deba dejar de participar en consultas espaciales. Mientras la entidad no se destruya en el mundo o se quite del índice, las consultas usan su última posición indexada.
+
+`updateMany(entities)` inserta o actualiza cada entidad en orden de iteración. Conserva las entradas omitidas, por lo que sirve para actualizar un subconjunto móvil. La operación es incremental, no atómica. Si la iteración o la lectura de posición falla, se conservan las actualizaciones anteriores y no se procesan las entidades restantes. Para reconstruir todo, llama a `clear()` y después a `updateMany()`.
+
 ## Componentes numéricos
 
-`numericComponent({ x: F32, y: F32 })` funciona con la misma API del índice, como muestra el ejemplo anterior. `Entity.read()` devuelve una vista numérica de solo lectura vinculada a las columnas tipadas. El índice lee las dos coordenadas y las guarda en su propia entrada durante `update`, por lo que el reader puede devolver `position` directamente. El índice actualiza una entidad por llamada y no usa `forEachColumns` para actualizaciones bulk. Después de cambiar `entity.ref(Position)`, llama a `spatial.update(entity)`. `F32` usa precisión `Float32Array` y `F64` usa precisión `Float64Array`. Los componentes normales creados con `component()` también son compatibles.
+`numericComponent({ x: F32, y: F32 })` funciona con la misma API del índice, como muestra el ejemplo anterior. `Entity.read()` devuelve una vista numérica de solo lectura vinculada a las columnas tipadas. El índice lee las dos coordenadas y las guarda en su propia entrada durante `update`, por lo que el reader puede devolver `position` directamente. Las actualizaciones bulk siguen leyendo cada posición mediante `Entity.read`. El índice no usa `forEachColumns` para acceso bulk a columnas. Después de cambiar `entity.ref(Position)`, llama a `spatial.update(entity)`. `F32` usa precisión `Float32Array` y `F64` usa precisión `Float64Array`. Los componentes normales creados con `component()` también son compatibles.
 
 Ejemplo ejecutable: [spatial-search.ts](examples/spatial-search.ts).
 
@@ -70,13 +75,14 @@ Ejemplo ejecutable: [spatial-search.ts](examples/spatial-search.ts).
 
 - La cuadrícula almacena centros de puntos 2D. El límite del radio se incluye.
 - `queryRadius` devuelve un nuevo `Entity[]` propiedad del llamador. El orden no está definido y las consultas posteriores no reutilizan el array.
+- `queryRadiusInto` limpia y rellena un array reutilizable con coincidencias exactas. `queryCandidatesInto` añade candidatos broadphase de las celdas que toca el cuadrado delimitador del radio. Puede haber candidatos fuera del círculo, así que el llamador debe comprobar la distancia exacta si la necesita. Ambos métodos aplican `allTags` y `exclude`, y devuelven el mismo array proporcionado. El contenido refleja las entidades resueltas durante la consulta y no se mantiene actualizado después. Reutilizar el array reemplaza su contenido anterior.
 - `nearest(point, maxRadius)` devuelve la entidad viva más cercana dentro del radio o `undefined`. No se garantiza qué entidad gana en caso de empate.
 - `allTags` usa los tags existentes de ForgeECS. La entidad debe tener todos los tags indicados.
 - `exclude` omite una identidad exacta, incluidos world, epoch, id y generation.
 - `maxCellsPerQuery` limita las celdas del rectángulo de búsqueda. El valor finito predeterminado es 16 384 como política de protección, no como garantía de rendimiento. Si se supera el límite, se lanza `RangeError` sin resultado parcial.
 - Las coordenadas y el radio deben ser finitos. Se rechazan radios negativos y coordenadas de celda inseguras. Las posiciones negativas usan `Math.floor`.
 
-No es un broadphase de física. No comprueba la intersección entre discos de entidades.
+No es un broadphase de física. No comprueba la intersección entre discos de entidades. Las consultas de candidatos usan celdas de centros de puntos y omiten la comprobación exacta de distancia al círculo.
 
 ## Ciclo de vida
 

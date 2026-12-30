@@ -34,8 +34,7 @@ const crate = ecs
     .set(Position, { x: 11, y: 2 })
     .setTag(Pickup);
 
-spatial.update(drone);
-spatial.update(crate);
+spatial.updateMany([drone, crate]);
 
 const nearbyHostile = spatial.queryRadius({ x: 0, y: 0 }, 6, {
     allTags: [Hostile],
@@ -43,8 +42,14 @@ const nearbyHostile = spatial.queryRadius({ x: 0, y: 0 }, 6, {
 const nearestPickup = spatial.nearest({ x: 0, y: 0 }, 20, {
     allTags: [Pickup],
 });
+const reusableNearby: typeof nearbyHostile = [];
+spatial.queryRadiusInto({ x: 0, y: 0 }, 6, reusableNearby, { allTags: [Hostile] });
 
-if (nearbyHostile.length !== 1 || nearbyHostile[0] !== drone) {
+if (
+    nearbyHostile.length !== 1 ||
+    nearbyHostile[0] !== drone ||
+    reusableNearby[0] !== drone
+) {
     throw new Error('Spatial radius query did not return the nearby hostile.');
 }
 

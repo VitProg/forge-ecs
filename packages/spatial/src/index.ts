@@ -29,6 +29,9 @@ export interface SpatialIndexOptions<TPosition extends object> {
 export interface SpatialIndex {
     update(entity: Entity): void;
 
+    /** Upserts each entity in iteration order. Entries omitted from the iterable are retained. */
+    updateMany(entities: Iterable<Entity>): void;
+
     remove(entity: Entity): boolean;
 
     clear(): void;
@@ -36,6 +39,22 @@ export interface SpatialIndex {
     dispose(): void;
 
     queryRadius(center: Point2D, radius: number, options?: SpatialQueryOptions): Entity[];
+
+    /** Reuses target and returns broadphase candidates in cells touching the radius bounds. */
+    queryCandidatesInto(
+        center: Point2D,
+        radius: number,
+        target: Entity[],
+        options?: SpatialQueryOptions,
+    ): Entity[];
+
+    /** Reuses target and returns exact point-radius matches. */
+    queryRadiusInto(
+        center: Point2D,
+        radius: number,
+        target: Entity[],
+        options?: SpatialQueryOptions,
+    ): Entity[];
 
     nearest(
         center: Point2D,
@@ -270,58 +289,104 @@ export function createSpatialIndex<TPosition extends object>(
         return result;
     };
 
+    const fillCandidates = (
+        center: Point2D,
+        radius: number,
+        target: Entity[],
+        queryOptions: SpatialQueryOptions | undefined,
+        exactRadius: boolean,
+    ): Entity[] => {
+        assertUsable();
+        target.length = 0;
+        const range = getCellRange(center, radius);
+
+        for (const entry of candidateEntries(range)) {
+            const entity = ecs.resolve(entry.gid);
+
+            if (!entity) {
+                removeEntry(entry);
+                continue;
+            }
+
+            if (
+                (exactRadius && Math.hypot(entry.x - center.x, entry.y - center.y) > radius) ||
+                !matchesOptions(entity, entry, queryOptions)
+            ) {
+                continue;
+            }
+
+            target.push(entity);
+        }
+
+        return target;
+    };
+
+    const updateEntity = (entity: Entity): void => {
+        assertUsable();
+
+        if (!ecs.isEntityAlive(entity)) {
+            throw new Error('Cannot index a stale or foreign entity.');
+        }
+
+        const gid = entity.gid;
+        const point = pointFromEntity(entity);
+
+        if (!ecs.isEntityAlive(entity)) {
+            throw new Error('Entity became stale while readPosition was running.');
+        }
+
+        const cellKey = getCellKey(point.x, point.y);
+        const key = gidKey(gid);
+        const previous = entries.get(key);
+
+        if (previous && previous.gid.world !== gid.world) {
+            throw new Error('Spatial index world identity mismatch.');
+        }
+
+        if (ownerWorld && ownerWorld !== gid.world) {
+            throw new Error(
+                'Spatial index cannot contain entities from multiple worlds.',
+            );
+        }
+
+        if (previous?.cellKey === cellKey) {
+            entries.set(key, {
+                gid,
+                key,
+                x: point.x,
+                y: point.y,
+                cellKey,
+            });
+
+            return;
+        }
+
+        if (previous) {
+            removeEntry(previous);
+        }
+
+        ownerWorld = gid.world;
+        const entry = { gid, key, x: point.x, y: point.y, cellKey };
+        const cell = cells.get(cellKey) ?? new Set<string>();
+
+        cell.add(key);
+        cells.set(cellKey, cell);
+        entries.set(key, entry);
+    };
+
     return {
         update(entity: Entity): void {
+            updateEntity(entity);
+        },
+
+        updateMany(entities: Iterable<Entity>): void {
             assertUsable();
 
-            if (!ecs.isEntityAlive(entity)) {
-                throw new Error('Cannot index a stale or foreign entity.');
+            // Deliberately incremental. If an iterator or position reader throws, earlier
+            // entities remain updated and later entities are not visited.
+            for (const entity of entities) {
+                updateEntity(entity);
             }
-
-            const gid = entity.gid;
-            const point = pointFromEntity(entity);
-
-            if (!ecs.isEntityAlive(entity)) {
-                throw new Error('Entity became stale while readPosition was running.');
-            }
-
-            const cellKey = getCellKey(point.x, point.y);
-            const key = gidKey(gid);
-            const previous = entries.get(key);
-
-            if (previous && previous.gid.world !== gid.world) {
-                throw new Error('Spatial index world identity mismatch.');
-            }
-
-            if (ownerWorld && ownerWorld !== gid.world) {
-                throw new Error(
-                    'Spatial index cannot contain entities from multiple worlds.',
-                );
-            }
-
-            if (previous?.cellKey === cellKey) {
-                entries.set(key, {
-                    gid,
-                    key,
-                    x: point.x,
-                    y: point.y,
-                    cellKey,
-                });
-
-                return;
-            }
-
-            if (previous) {
-                removeEntry(previous);
-            }
-
-            ownerWorld = gid.world;
-            const entry = { gid, key, x: point.x, y: point.y, cellKey };
-            const cell = cells.get(cellKey) ?? new Set<string>();
-
-            cell.add(key);
-            cells.set(cellKey, cell);
-            entries.set(key, entry);
         },
 
         remove(entity: Entity): boolean {
@@ -365,6 +430,14 @@ export function createSpatialIndex<TPosition extends object>(
         },
 
         queryRadius,
+
+        queryCandidatesInto(center, radius, target, queryOptions): Entity[] {
+            return fillCandidates(center, radius, target, queryOptions, false);
+        },
+
+        queryRadiusInto(center, radius, target, queryOptions): Entity[] {
+            return fillCandidates(center, radius, target, queryOptions, true);
+        },
 
         nearest(
             center: Point2D,

@@ -36,7 +36,7 @@ function verifyNumericPosition(kind, points, expectedArrayType) {
     assert.equal(readView.x, points.start.x);
     assert.equal(readView.y, points.start.y);
 
-    spatial.update(entity);
+    spatial.updateMany([entity]);
     assert.strictEqual(observedViews[0], readView);
     assert.deepEqual(spatial.queryRadius(points.start, 0, { allTags: [Indexed] }), [
         entity,
@@ -54,7 +54,7 @@ function verifyNumericPosition(kind, points, expectedArrayType) {
     entity.ref(Position).x = points.moved.x;
     entity.ref(Position).y = points.moved.y;
     assert.equal(readView.x, points.moved.x);
-    spatial.update(entity);
+    spatial.updateMany([entity]);
 
     assert.deepEqual(spatial.queryRadius(points.start, 0), []);
     assert.deepEqual(spatial.queryRadius(points.moved, 0, { allTags: [Indexed] }), [
@@ -75,7 +75,7 @@ function verifyNumericPosition(kind, points, expectedArrayType) {
 
     spatial.clear();
     assert.deepEqual(spatial.queryRadius(points.moved, 0), []);
-    spatial.update(entity);
+    spatial.updateMany([entity]);
     assert.deepEqual(spatial.queryRadius(points.moved, 0), [entity]);
 
     const previousId = entity.id;
