@@ -1,5 +1,16 @@
 # Proyectos destacados
 
+## ForgeECS City
+
+![ForgeECS City, una simulación urbana 3D con residentes, autobuses, coches y calles](/showcase/city.png)
+
+ForgeECS City es una simulación urbana 3D interactiva creada con PixiJS 3D. ForgeECS gestiona el estado de residentes y vehículos, el movimiento en pasos fijos, las rutas peatonales, las colas y la capacidad de los autobuses, y los semáforos. Los residentes eligen entre caminar o viajar en autobús, suben por orden FIFO y continúan hasta su destino después de bajar.
+
+### Enlaces
+
+- [Abrir la demo en vivo](https://forge-ecs.vikbite.eu/demos/city/)
+- [Ver el repositorio del código fuente](https://github.com/VitProg/forge-ecs-city)
+
 ## Lots of Cubes
 
 ![Lots of Cubes ejecutándose con WebGPU, 1.000 cubos y métricas de CPU](/showcase/lots-of-cubes.jpg)
