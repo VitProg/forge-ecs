@@ -309,7 +309,8 @@ export function createSpatialIndex<TPosition extends object>(
             }
 
             if (
-                (exactRadius && Math.hypot(entry.x - center.x, entry.y - center.y) > radius) ||
+                (exactRadius &&
+                    Math.hypot(entry.x - center.x, entry.y - center.y) > radius) ||
                 !matchesOptions(entity, entry, queryOptions)
             ) {
                 continue;

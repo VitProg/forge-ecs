@@ -116,7 +116,9 @@ test('bulk upserts and reusable buffers expose broadphase candidates and exact m
 
     const target = [far];
     assert.strictEqual(
-        spatial.queryCandidatesInto({ x: 0.5, y: 0.5 }, 1, target, { allTags: [Hostile] }),
+        spatial.queryCandidatesInto({ x: 0.5, y: 0.5 }, 1, target, {
+            allTags: [Hostile],
+        }),
         target,
     );
     assert.deepEqual(new Set(target), new Set([exact, cornerCandidate]));
