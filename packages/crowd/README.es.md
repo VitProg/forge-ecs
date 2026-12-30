@@ -1,0 +1,74 @@
+# @forge-ecs/crowd
+
+Separación local de movimiento para ForgeECS. Lee el `Position` numérico compartido de `@forge-ecs/movement` y usa el buffer broadphase reutilizable de `@forge-ecs/spatial`.
+
+## Instalación
+
+```sh
+pnpm add @forge-ecs/core @forge-ecs/movement @forge-ecs/spatial @forge-ecs/crowd
+```
+
+## Inicio rápido
+
+```ts
+import { createWorld } from '@forge-ecs/core';
+import { Position } from '@forge-ecs/movement';
+import { CrowdBody, createCrowdResolver, registerCrowdTypes } from '@forge-ecs/crowd';
+
+const world = createWorld();
+
+world.types.component(Position);
+registerCrowdTypes(world);
+world.initialize();
+
+const agent = world.newEntity()
+    .set(Position, { x: 0, y: 0 })
+    .set(CrowdBody, { radius: 0.2, personalClearance: 0.08, priority: 1 });
+const crowd = createCrowdResolver(world, {
+    cellSize: 1,
+    maxBodyRadius: 0.5,
+    maxPersonalClearance: 0.3,
+});
+
+crowd.sync([agent]);
+const result = crowd.resolve(agent, {
+    desiredMovement: { x: 0.1, y: 0 },
+    maxLateralAdjustment: 0.1,
+});
+const position = agent.ref(Position);
+
+position.x += result.movement.x;
+position.y += result.movement.y;
+crowd.update(agent);
+
+crowd.dispose();
+world.dispose();
+```
+
+## Movimiento y orden
+
+`resolve` lee el `Position` y `CrowdBody` autoritativos y devuelve un delta permitido. No escribe `Position` ni ejecuta el seguimiento de rutas. Procesa las entidades en un orden determinista, aplica cada delta mediante el propietario de movimiento o de ruta y llama a `crowd.update(entity)` antes de resolver la siguiente entidad. Así, la nueva posición ECS se publica de inmediato en el índice espacial. `orderByCrowdPriority` ordena por prioridad descendente y después por ID local.
+
+`CrowdBody.radius` y `personalClearance` son los tamaños autoritativos. Los límites `maxBodyRadius` y `maxPersonalClearance` acotan la búsqueda broadphase. Superar un límite produce un error. El corredor opcional define origen, tangente, semiancho y ajuste lateral máximo. Si una entidad empieza fuera del corredor seguro, el movimiento puede acercarla gradualmente al borde. No se teletransporta al interior.
+
+`blockedReason` puede ser `none`, `neighbor`, `corridor` o `zero-movement`. Describe por qué se aceptó o detuvo la solicitud local. El paquete no garantiza desbloquear toda geometría.
+
+## Ciclo de vida y espacios
+
+`sync(entities)` reconstruye el índice, `update(entity)` se llama después de aplicar una posición nueva y `remove(entity)` cuando la entidad deja de participar. `sync` limpia antes de iterar y puede dejar el índice parcial si la iteración o validación falla. En los ticks normales actualiza solo miembros que se muevan. `clear` limpia posiciones y `dispose` cierra el resolver.
+
+`createStableSlotAllocator(world)` reserva slots enteros estables para identidades exactas y vivas de un mundo. Los propietarios obsoletos se limpian al adquirir o consultar, o con `pruneStale`. `stableSlotPosition` convierte un slot en un punto sobre una tangente. Los slots son datos derivados. La posición ECS sigue siendo autoritativa.
+
+El índice espacial y las reservas de slots solo existen durante la ejecución y no se restauran con snapshots ECS. Después de un reset o una carga, crea de nuevo el resolver y reconstruye el índice. Si la aplicación necesita persistir asignaciones de espera, debe guardar su propio componente de asignación y restaurar las reservas a partir de él.
+
+`CrowdBody` tiene un stable ID versionado, por lo que radio, clearance y prioridad sobreviven a `World.save()` y `World.load()`. Los buffers espaciales y las reservas de slots siguen siendo datos derivados de ejecución y se reconstruyen por separado.
+
+Ejemplo ejecutable: [crowd-separation.ts](examples/crowd-separation.ts).
+
+## Desarrollo
+
+```sh
+pnpm --filter @forge-ecs/crowd typecheck
+pnpm --filter @forge-ecs/crowd test
+pnpm --filter @forge-ecs/crowd example
+```

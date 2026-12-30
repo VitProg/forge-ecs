@@ -1,6 +1,11 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "rootDir": ".", "outDir": "dist", "declaration": false, "declarationMap": false },
-  "include": ["examples/**/*.ts"],
-  "exclude": ["node_modules"]
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "dist",
+        "declaration": false,
+        "declarationMap": false
+    },
+    "include": ["examples/**/*.ts"],
+    "exclude": ["node_modules"]
 }

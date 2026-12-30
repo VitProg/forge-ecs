@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { component, createWorld } from '@forge-ecs/core';
-import { createPixiFeature, PixiView, PixiVisual } from '../dist/src/index.js';
+import {
+    createPixiFeature,
+    PixiSelectionRequest,
+    PixiView,
+    PixiVisual,
+} from '../dist/src/index.js';
 
 const Position = component(() => {
     return { x: 0, y: 0, angle: 0 };
@@ -12,12 +17,19 @@ function setup() {
     const stage = new Container();
     const world = createWorld();
 
+    world.types.component(Position);
+
     world.features.add(
         createPixiFeature({
             parent: stage,
-            transform: Position,
-            readTransform: (value) => {
-                return { x: value.x, y: value.y, rotation: value.angle };
+            readTransform(entity) {
+                const position = entity.tryGet(Position);
+
+                if (!position) {
+                    return undefined;
+                }
+
+                return { x: position.x, y: position.y, rotation: position.angle };
             },
         }),
     );
@@ -76,6 +88,50 @@ test('entity destruction, reset, and world disposal release live roots', () => {
     }
 });
 
+test('entity clone and copy recreate independent Pixi roots without taking original ownership', () => {
+    const { stage, world } = setup();
+    const roots = [];
+    const original = world.newEntity()
+        .set(Position, { x: 2, y: 4, angle: 0 })
+        .set(PixiVisual, {
+            create: () => {
+                const root = new Container();
+
+                roots.push(root);
+
+                return root;
+            },
+        });
+
+    world.render(0);
+    const originalRoot = original.read(PixiView).root;
+    const cloned = original.clone();
+    const copied = world.newEntity()
+        .copyFrom(original);
+
+    assert.equal(cloned.read(PixiView).root, undefined);
+    assert.equal(copied.read(PixiView).root, undefined);
+    assert.equal(originalRoot.destroyed, false);
+
+    world.render(0);
+    assert.equal(roots.length, 3);
+    assert.notEqual(cloned.read(PixiView).root, originalRoot);
+    assert.notEqual(copied.read(PixiView).root, originalRoot);
+    assert.equal(stage.children.length, 3);
+
+    cloned.destroy();
+    assert.equal(roots[1].destroyed, true);
+    assert.equal(originalRoot.destroyed, false);
+    assert.equal(stage.children.length, 2);
+
+    copied.destroy();
+    assert.equal(roots[2].destroyed, true);
+    assert.equal(originalRoot.destroyed, false);
+    original.destroy();
+    assert.equal(originalRoot.destroyed, true);
+    world.dispose();
+});
+
 test('uses optional model cleanup and preserves shared Sprite texture ownership', () => {
     const { stage, world } = setup();
     let customCleanup = 0;
@@ -107,12 +163,15 @@ test('rolls back a model when attaching it to the supplied parent fails', () => 
     };
     const world = createWorld();
 
+    world.types.component(Position);
+
     world.features.add(
         createPixiFeature({
             parent,
-            transform: Position,
-            readTransform: (value) => {
-                return value;
+            readTransform(entity) {
+                const position = entity.tryGet(Position);
+
+                return position ? { x: position.x, y: position.y } : undefined;
             },
         }),
     );
@@ -158,9 +217,119 @@ test('rolls back factory-tracked objects when model construction throws', () => 
         });
 
     assert.throws(() => {
-return world.render(0)
-}, /model construction failed/);
+        return world.render(0);
+    }, /model construction failed/);
     assert.equal(cleanup, 1);
     assert.equal(partial.destroyed, true);
+    world.dispose();
+});
+
+test('emits exact EntityGID selection requests and unregisters the Pixi listener on cleanup', () => {
+    const stage = new Container();
+    const world = createWorld();
+
+    world.types.component(Position);
+    const received = [];
+
+    world.features.add(
+        createPixiFeature({
+            parent: stage,
+            readTransform(entity) {
+                const position = entity.tryGet(Position);
+
+                return position ? { x: position.x, y: position.y } : undefined;
+            },
+        }),
+    );
+    world.systems.addEventReceiver(PixiSelectionRequest, (request) => {
+        received.push(request.target);
+    });
+    world.initialize();
+    const root = new Container();
+    const entity = addView(world, root);
+
+    world.render(0);
+    assert.equal(root.eventMode, 'static');
+    assert.equal(root.listenerCount('pointerdown'), 1);
+    root.emit('pointerdown', {});
+    world.update(0);
+
+    assert.equal(received.length, 1);
+    assert.equal(received[0], entity.gid);
+    assert.equal(world.resolve(received[0]), entity);
+
+    entity.delete(PixiView);
+    assert.equal(root.listenerCount('pointerdown'), 0);
+    world.dispose();
+});
+
+test('rejects a factory returning a root already owned by another view without destroying it', () => {
+    const { stage, world } = setup();
+    const sharedRoot = new Container();
+    const first = addView(world, sharedRoot);
+    const second = addView(world, sharedRoot);
+
+    assert.throws(() => {
+        return world.render(0);
+    }, /unattached root/);
+
+    assert.equal(first.has(PixiView), true);
+    assert.equal(second.has(PixiView), false);
+    assert.equal(sharedRoot.destroyed, false);
+    assert.equal(stage.children[0], sharedRoot);
+
+    first.destroy();
+    assert.equal(sharedRoot.destroyed, true);
+    world.dispose();
+});
+
+test('deduplicates tracked ancestor and descendant roots during factory rollback', () => {
+    const { world } = setup();
+    const parent = new Container();
+    const child = new Container();
+
+    parent.addChild(child);
+    let parentCleanup = 0;
+    let childCleanup = 0;
+
+    world.newEntity()
+        .set(Position, { x: 0, y: 0, angle: 0 })
+        .set(PixiVisual, {
+            create: (_entity, scope) => {
+                scope.track(parent, (root) => {
+                    parentCleanup++;
+                    root.destroy({ children: true });
+                });
+                scope.track(child, () => {
+                    childCleanup++;
+                });
+
+                throw new Error('partial tree failed');
+            },
+        });
+
+    assert.throws(() => {
+        return world.render(0);
+    }, /partial tree failed/);
+    assert.equal(parentCleanup, 1);
+    assert.equal(childCleanup, 0);
+    assert.equal(parent.destroyed, true);
+    assert.equal(child.destroyed, true);
+    world.dispose();
+});
+
+test('falls back to Pixi destruction when an optional custom cleanup throws', () => {
+    const { stage, world } = setup();
+    const root = new Container();
+    const entity = addView(world, root, () => {
+        throw new Error('custom cleanup failed');
+    });
+
+    world.render(0);
+    assert.throws(() => {
+        return entity.delete(PixiView);
+    }, AggregateError);
+    assert.equal(root.destroyed, true);
+    assert.equal(stage.children.length, 0);
     world.dispose();
 });

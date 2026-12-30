@@ -1,0 +1,73 @@
+# Vistas ECS con Pixi 3D
+
+Conecta entidades ECS con modelos de @pixi/3d. Sirve para ciudades, vehículos y otras escenas 3D: los componentes guardan los datos de juego y Pixi3DView mantiene referencias tipadas a los objetos gráficos.
+
+## Instalación
+
+```sh
+pnpm add @forge-ecs/core @forge-ecs/pixi-3d pixi.js @pixi/3d
+```
+
+## Ejemplo
+
+```ts
+import { component, createWorld } from '@forge-ecs/core';
+import { Container3D } from '@pixi/3d';
+import {
+    createPixi3DFeature,
+    mapLogicalXYToWorldXZ,
+    Pixi3DDynamic,
+    Pixi3DVisual,
+} from '@forge-ecs/pixi-3d';
+
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
+const parent = new Container3D();
+const ecs = createWorld();
+
+ecs.types.component(Position);
+ecs.addFeature(
+    createPixi3DFeature({
+        parent,
+        readPose(entity) {
+            return entity.tryGet(Position);
+        },
+        getAlpha() {
+            return 1;
+        },
+        mapPose: mapLogicalXYToWorldXZ,
+    }),
+);
+ecs.initialize();
+const actor = ecs.newEntity()
+    .set(Position, { x: 2, y: 3 })
+    .setTag(Pixi3DDynamic)
+    .set(Pixi3DVisual, {
+        create() {
+            return new Container3D();
+        },
+    });
+
+ecs.render(0);
+actor.destroy();
+ecs.dispose();
+```
+
+## Coordenadas y movimiento suave
+
+mapLogicalXYToWorldXZ transforma x/y lógicos al suelo x/z; height determina la altura. yaw es el giro del motor sobre el eje vertical. Use planarAngleToYaw para Rotation.angle: un giro positivo en XY corresponde a yaw negativo cuando el modelo mira hacia +X.
+
+readPreviousPose y getAlpha permiten interpolar la posición y el giro más corto entre ticks. Pixi3DDynamic activa la actualización por fotograma. Los objetos estáticos se sincronizan al crearse y después de markPixi3DDirty; setPixi3DVisible también marca el cambio.
+
+## Propiedad de modelos y batching
+
+Eliminar Pixi3DView libera la instancia y conserva geometrías y materiales compartidos. Las referencias de ejecución no se serializan ni se copian como datos de juego: copie la descripción del modelo y cree otra vista.
+
+BatchedMesh3D utiliza un lease independiente para cada slot. Al eliminar la entidad se libera solo su slot. Una generación antigua no debe ocultar al nuevo propietario ni modificar su matriz; el batch y sus recursos pertenecen a la aplicación.
+
+## Fábricas de modelos independientes
+
+Edificios, árboles, bancos, farolas, paradas, coches y autobuses se desarrollan en Pixi Procedural, una biblioteca separada sin dependencia de ECS. Este adaptador conecta sus modelos con las entidades.
+
+[Pixi Procedural](https://github.com/VitProg/pixi-procedural).

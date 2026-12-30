@@ -6,4 +6,6 @@ El movimiento libre y la orientación por velocidad solo se aplican a entidades 
 
 La feature registra `Position`, `PreviousPosition`, `Rotation`, `PreviousRotation`, `Velocity` y `FreeMovementTag`. Los campos numéricos usan almacenamiento F32. Los sistemas no guardan estado global mutable. Un dt no positivo o no finito no cambia la pose actual. Una velocidad nula conserva el ángulo actual.
 
+Los seis descriptores tienen stable IDs versionados y se incluyen en snapshots de `World.save()`. `World.load()` restaura los valores F32 y la propiedad del movimiento libre.
+
 Consulta `examples/free-movement.ts` para ver un ejemplo headless ejecutable con dos mundos.

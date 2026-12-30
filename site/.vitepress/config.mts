@@ -57,7 +57,7 @@ function sidebar(language: Language) {
         {
             text: tr.packages,
             collapsed: true,
-            items: ['utility-ai', 'spatial', 'ik'].map((file) => {
+            items: ['movement', 'path-following', 'spatial', 'crowd', 'pixi', 'pixi-3d', 'utility-ai', 'ik'].map((file) => {
                 return {
                     text: pageTitle(language, file),
                     link: `${prefix}${file}`,

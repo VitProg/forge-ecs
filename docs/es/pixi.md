@@ -1,0 +1,59 @@
+# Vistas ECS con Pixi
+
+Conecta entidades ECS con objetos 2D de PixiJS. Los componentes y sistemas gestionan creación, transformación, visibilidad y eliminación; PixiView conserva una referencia directa a Container o Sprite.
+
+## Instalación
+
+```sh
+pnpm add @forge-ecs/core @forge-ecs/pixi pixi.js
+```
+
+## Ejemplo
+
+```ts
+import { component, createWorld } from '@forge-ecs/core';
+import { Container } from 'pixi.js';
+import { createPixiFeature, PixiVisual } from '@forge-ecs/pixi';
+
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
+const ecs = createWorld();
+const stage = new Container();
+
+ecs.types.component(Position);
+ecs.addFeature(
+    createPixiFeature({
+        parent: stage,
+        readTransform(entity) {
+            const position = entity.tryGet(Position);
+
+            return position ? { x: position.x, y: position.y } : undefined;
+        },
+    }),
+);
+ecs.initialize();
+const actor = ecs.newEntity()
+    .set(Position, { x: 30, y: 40 })
+    .set(PixiVisual, {
+        create() {
+            return new Container();
+        },
+    });
+
+ecs.render(0);
+actor.destroy();
+ecs.dispose();
+```
+
+## Cómo funciona
+
+PixiVisual define la fábrica, PixiView contiene la referencia viva y PixiVisible controla la visibilidad. readTransform lee los componentes necesarios: Position y Rotation pueden ser componentes separados, normales o numéricos. Los sistemas usan ecs.render por defecto y siguen funcionando con la simulación en pausa.
+
+## Responsabilidades y límites
+
+Al eliminar el componente o la entidad, hacer reset o dispose, se liberan el objeto y sus listeners sin destruir las texturas compartidas. Un clic emite PixiSelectionRequest con GID exacto; el consumidor lo valida con ecs.resolve. Las fábricas de modelos Pixi independientes están en otra biblioteca. La restauración automática de vistas desde snapshots aún no está implementada.
+
+[Código del ejemplo](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/minimal.ts).
+
+Si la pausa detiene ecs.update(), procese la selección en la fase de fotograma: un receptor explícito puede leerse desde un sistema render. Así se pueden seleccionar objetos con la simulación detenida.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createWorld } from '@forge-ecs/core';
+import { all, createWorld } from '@forge-ecs/core';
 import {
     createFreeMovementSystem,
     createMovementFeature,
@@ -103,12 +103,61 @@ test('standalone systems compose in order and each world owns independent state'
 
 test('invalid feature order is rejected', () => {
     assert.throws(() => {
-return createMovementFeature({ order: Number.NaN })
-}, RangeError);
+        return createMovementFeature({ order: Number.NaN });
+    }, RangeError);
     assert.throws(() => {
-return createMovementFeature({ order: Number.POSITIVE_INFINITY })
-}, RangeError);
+        return createMovementFeature({ order: Number.POSITIVE_INFINITY });
+    }, RangeError);
     assert.doesNotThrow(() => {
-return createMovementFeature({ order: Number.MAX_VALUE })
+        return createMovementFeature({ order: Number.MAX_VALUE });
+    });
 });
+
+test('all shared movement components and free ownership survive world save/load', () => {
+    const world = makeWorld();
+    const entity = world.newEntity()
+        .set(Position, { x: 2.5, y: -4 })
+        .set(PreviousPosition, { x: 2, y: -5 })
+        .set(Rotation, { angle: 1.25 })
+        .set(PreviousRotation, { angle: 1 })
+        .set(Velocity, { x: 3, y: 4 })
+        .setTag(FreeMovementTag);
+    const snapshot = JSON.parse(world.save());
+    const stableIds = snapshot.entities[0].values.map((entry) => {
+        return entry.type;
+    });
+
+    assert.deepEqual(
+        new Set(stableIds),
+        new Set([
+            '@forge-ecs/movement/position@1',
+            '@forge-ecs/movement/previous-position@1',
+            '@forge-ecs/movement/rotation@1',
+            '@forge-ecs/movement/previous-rotation@1',
+            '@forge-ecs/movement/velocity@1',
+            '@forge-ecs/movement/free@1',
+        ]),
+    );
+
+    world.load(JSON.stringify(snapshot));
+    const restored = world
+        .query(
+            all(
+                Position,
+                PreviousPosition,
+                Rotation,
+                PreviousRotation,
+                Velocity,
+                FreeMovementTag,
+            ),
+        )
+        .first();
+
+    assert.ok(restored);
+    assert.deepEqual(restored.read(Position), { x: 2.5, y: -4 });
+    assert.deepEqual(restored.read(PreviousPosition), { x: 2, y: -5 });
+    assert.deepEqual(restored.read(Rotation), { angle: 1.25 });
+    assert.deepEqual(restored.read(PreviousRotation), { angle: 1 });
+    assert.deepEqual(restored.read(Velocity), { x: 3, y: 4 });
+    world.dispose();
 });

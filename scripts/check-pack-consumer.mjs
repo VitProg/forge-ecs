@@ -16,6 +16,13 @@ try {
     const pluginTarball = packWithNpm(join(root, 'packages', 'eslint-plugin'));
     const utilityAiTarball = packWithNpm(join(root, 'packages', 'utility-ai'));
     const spatialTarball = await packWithPnpm(join(root, 'packages', 'spatial'));
+    const movementTarball = await packWithPnpm(join(root, 'packages', 'movement'));
+    const pathFollowingTarball = await packWithPnpm(
+        join(root, 'packages', 'path-following'),
+    );
+    const crowdTarball = await packWithPnpm(join(root, 'packages', 'crowd'));
+    const pixiTarball = await packWithPnpm(join(root, 'packages', 'pixi'));
+    const pixi3DTarball = await packWithPnpm(join(root, 'packages', 'pixi-3d'));
     const ikTarball = await packWithPnpm(join(root, 'packages', 'ik'));
     const examplesTarball = await packWithPnpm(examplesDirectory);
 
@@ -109,6 +116,13 @@ world.dispose();
 `,
     );
     await writeFile(
+        join(consumerDirectory, 'feature-consumer.mjs'),
+        await readFile(
+            join(root, 'scripts', 'pack-consumer', 'feature-consumer.mjs'),
+            'utf8',
+        ),
+    );
+    await writeFile(
         join(consumerDirectory, 'consumer.ts'),
         `import { component, createWorld, tag } from '@forge-ecs/core';
 import { createChain2D } from '@forge-ecs/ik';
@@ -192,6 +206,13 @@ void x;
 `,
     );
     await writeFile(
+        join(consumerDirectory, 'feature-consumer.ts'),
+        await readFile(
+            join(root, 'scripts', 'pack-consumer', 'feature-consumer.ts'),
+            'utf8',
+        ),
+    );
+    await writeFile(
         join(consumerDirectory, 'tsconfig.json'),
         JSON.stringify({
             compilerOptions: {
@@ -202,7 +223,7 @@ void x;
                 skipLibCheck: true,
                 noEmit: true,
             },
-            include: ['consumer.ts'],
+            include: ['consumer.ts', 'feature-consumer.ts'],
         }),
     );
 
@@ -218,8 +239,15 @@ void x;
             pluginTarball,
             utilityAiTarball,
             spatialTarball,
+            movementTarball,
+            pathFollowingTarball,
+            crowdTarball,
+            pixiTarball,
+            pixi3DTarball,
             ikTarball,
             examplesTarball,
+            'pixi.js@8.24.0',
+            '@pixi/3d@0.2.1',
         ],
         consumerDirectory,
     );
@@ -233,6 +261,7 @@ void x;
         consumerDirectory,
     );
     run(process.execPath, ['consumer.mjs'], consumerDirectory);
+    run(process.execPath, ['feature-consumer.mjs'], consumerDirectory);
 
     const cliPath = join(
         consumerDirectory,
@@ -252,7 +281,7 @@ void x;
 
     run(process.execPath, [cliPath, 'queries'], consumerDirectory);
     console.log(
-        'Packed core, ESLint plugin, Utility AI, Spatial, IK, examples CLI, and TypeScript consumer checks passed.',
+        'Packed core, plugin, Utility AI, Spatial, Movement, Path Following, Crowd, Pixi, Pixi 3D, IK, examples CLI, and TypeScript consumer checks passed.',
     );
 } finally {
     await rm(packageDirectory, { recursive: true, force: true });

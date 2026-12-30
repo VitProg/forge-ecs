@@ -1,0 +1,73 @@
+# Pixi 3D ECS views
+
+Connects ECS entities to @pixi/3d models. Use it for cities, vehicles, and other 3D scenes: components own gameplay data while typed Pixi3DView references own display instances.
+
+## Install
+
+```sh
+pnpm add @forge-ecs/core @forge-ecs/pixi-3d pixi.js @pixi/3d
+```
+
+## Example
+
+```ts
+import { component, createWorld } from '@forge-ecs/core';
+import { Container3D } from '@pixi/3d';
+import {
+    createPixi3DFeature,
+    mapLogicalXYToWorldXZ,
+    Pixi3DDynamic,
+    Pixi3DVisual,
+} from '@forge-ecs/pixi-3d';
+
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
+const parent = new Container3D();
+const ecs = createWorld();
+
+ecs.types.component(Position);
+ecs.addFeature(
+    createPixi3DFeature({
+        parent,
+        readPose(entity) {
+            return entity.tryGet(Position);
+        },
+        getAlpha() {
+            return 1;
+        },
+        mapPose: mapLogicalXYToWorldXZ,
+    }),
+);
+ecs.initialize();
+const actor = ecs.newEntity()
+    .set(Position, { x: 2, y: 3 })
+    .setTag(Pixi3DDynamic)
+    .set(Pixi3DVisual, {
+        create() {
+            return new Container3D();
+        },
+    });
+
+ecs.render(0);
+actor.destroy();
+ecs.dispose();
+```
+
+## Coordinates and smooth movement
+
+mapLogicalXYToWorldXZ maps logical x/y to ground x/z; height sets elevation. yaw is the engine rotation around the vertical axis. Use planarAngleToYaw for a logical Rotation.angle: positive XY rotation maps to negative yaw for a model facing +X.
+
+Provide readPreviousPose and getAlpha to interpolate position and shortest-path yaw between ticks. Pixi3DDynamic enables per-frame updates. Static objects synchronize on creation and after markPixi3DDirty; setPixi3DVisible also marks the change.
+
+## Model ownership and batching
+
+Deleting Pixi3DView releases the instance while preserving shared geometry and materials. Runtime references are not serialized and must not be copied as ordinary gameplay data: copy the model descriptor and create another view.
+
+BatchedMesh3D uses a separate slot lease. Entity deletion releases only its own slot. A stale lease generation must not hide a new owner or change its matrix; the application owns the shared batch and resources.
+
+## Independent model factories
+
+Buildings, trees, benches, streetlights, shelters, cars, and buses are developed in the separate Pixi Procedural library without an ECS dependency. This bridge connects those models to entities.
+
+[Pixi Procedural](https://github.com/VitProg/pixi-procedural).

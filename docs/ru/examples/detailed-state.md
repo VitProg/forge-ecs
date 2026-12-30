@@ -26,7 +26,8 @@ Receiver получает индексы 2 и 7, revision равен 2, у state
 
 ::: details Полный код
 
-```typescriptimport { createWorld, event, state } from '@forge-ecs/core';
+```typescript
+import { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const SlotChanged = event<{ index: number }>();
@@ -60,6 +61,7 @@ const Store = state({
         }
 
         const captured = context.runtime.pending;
+
         context.runtime.pending = new Set<number>();
 
         return {
@@ -109,7 +111,6 @@ if (
 changes.dispose();
 ecs.dispose();
 console.log('detailed-state: per-world runtime buffer and typed event dispatch');
-
 ```
 
 :::

@@ -1,0 +1,99 @@
+import {
+    F64,
+    component,
+    createFeature,
+    createWorld,
+    numericComponent,
+    tag,
+} from '@forge-ecs/core';
+import type { Entity, EntityGID } from '@forge-ecs/core';
+import { Container, Sprite } from 'pixi.js';
+import {
+    createPixiCreateSystem,
+    createPixiFeature,
+    createPixiSyncSystem,
+    PixiSelectionRequest,
+    PixiView,
+    PixiVisible,
+    PixiVisual,
+    setPixiVisual,
+    type PixiFeatureOptions,
+    type PixiSelectionRequestData,
+} from '@forge-ecs/pixi';
+
+const Position = numericComponent({ x: F64, y: F64 });
+const Rotation = numericComponent({ angle: F64 });
+const Selected = tag();
+const stage = new Container();
+const ecs = createWorld();
+
+const applicationTypes = createFeature({
+    registerTypes(world) {
+        world.types.component(Position)
+            .component(Rotation)
+            .tag(Selected);
+    },
+});
+
+ecs.features.add(applicationTypes);
+ecs.features.add(
+    createPixiFeature({
+        parent: stage,
+        readTransform(entity: Entity) {
+            const position = entity.tryGet(Position);
+            const rotation = entity.tryGet(Rotation);
+
+            return position
+                ? { x: position.x, y: position.y, rotation: rotation?.angle ?? 0 }
+                : undefined;
+        },
+    }),
+);
+ecs.systems.addEventReceiver(PixiSelectionRequest, (request, world) => {
+    const selected = world.resolve(request.target);
+
+    selected?.setTag(Selected);
+});
+ecs.initialize();
+
+const entity = ecs
+    .newEntity()
+    .set(Position, { x: 1, y: 2 })
+    .set(Rotation, { angle: 0.5 });
+
+setPixiVisual(entity, (_current, scope) => {
+    const sprite = new Sprite();
+
+    scope.track(sprite);
+
+    return sprite;
+});
+entity.set(PixiVisible, { visible: true });
+entity.ref(Position).x += 1;
+entity.gid satisfies EntityGID;
+const root: Container | Sprite | undefined = entity.read(PixiView).root;
+const visible = entity.read(PixiVisible).visible;
+const selection: PixiSelectionRequestData = { target: entity.gid };
+const options: PixiFeatureOptions = {
+    parent: stage,
+    readTransform(current) {
+        const position = current.tryGet(Position);
+
+        return position ? { x: position.x, y: position.y } : undefined;
+    },
+};
+const createSystem = createPixiCreateSystem(stage);
+const syncSystem = createPixiSyncSystem(options.readTransform);
+
+// @ts-expect-error Pixi selection payloads require an exact ECS entity identity.
+const invalidSelection: PixiSelectionRequestData = { target: entity.id };
+// @ts-expect-error createPixiFeature requires an entity transform reader.
+const invalidFeature = createPixiFeature({ parent: stage });
+
+void createSystem;
+void syncSystem;
+void root;
+void visible;
+void selection;
+void invalidSelection;
+void invalidFeature;

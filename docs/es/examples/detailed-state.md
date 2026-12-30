@@ -26,7 +26,8 @@ El receiver obtiene los índices 2 y 7, la revisión queda en 2 y no quedan camb
 
 ::: details Código completo
 
-```typescriptimport { createWorld, event, state } from '@forge-ecs/core';
+```typescript
+import { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const SlotChanged = event<{ index: number }>();
@@ -60,6 +61,7 @@ const Store = state({
         }
 
         const captured = context.runtime.pending;
+
         context.runtime.pending = new Set<number>();
 
         return {
@@ -109,7 +111,6 @@ if (
 changes.dispose();
 ecs.dispose();
 console.log('detailed-state: per-world runtime buffer and typed event dispatch');
-
 ```
 
 :::

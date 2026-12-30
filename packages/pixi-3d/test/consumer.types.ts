@@ -1,0 +1,122 @@
+import { component, createWorld } from '@forge-ecs/core';
+import type { Entity, EntityGID } from '@forge-ecs/core';
+import { BatchedMesh3D, Container3D, Mesh3D } from '@pixi/3d';
+import {
+    createPixi3DBatchSlotPool,
+    createPixi3DFeature,
+    interpolatePixi3DPose,
+    mapLogicalXYToWorldXZ,
+    planarAngleToYaw,
+    Pixi3DBatchSlot,
+    Pixi3DDynamic,
+    Pixi3DVisible,
+    Pixi3DView,
+    Pixi3DVisual,
+    setPixi3DBatchSlot,
+    setPixi3DVisible,
+    setPixi3DVisual,
+    type Pixi3DBatchSlotLease,
+    type Pixi3DFeatureOptions,
+    type Pixi3DMapPose,
+    type Pixi3DPose,
+} from '@forge-ecs/pixi-3d';
+
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
+const Rotation = component(() => {
+    return { yaw: 0 };
+});
+const stage = new Container3D();
+const batch = new BatchedMesh3D({ size: 2 });
+const pool = createPixi3DBatchSlotPool(batch);
+const world = createWorld();
+
+world.types.component(Position)
+    .component(Rotation);
+world.features.add(
+    createPixi3DFeature({
+        parent: stage,
+        readPose(entity: Entity) {
+            const position = entity.tryGet(Position);
+            const rotation = entity.tryGet(Rotation);
+
+            return position
+                ? {
+                      x: position.x,
+                      y: position.y,
+                      yaw: rotation ? planarAngleToYaw(rotation.yaw) : 0,
+                  }
+                : undefined;
+        },
+        readPreviousPose(entity) {
+            return entity.tryGet(Position);
+        },
+        getAlpha: () => {
+            return 0.5;
+        },
+        mapPose: mapLogicalXYToWorldXZ,
+    }),
+);
+world.initialize();
+
+const entity = world.newEntity()
+    .set(Position, { x: 1, y: 2 })
+    .set(Rotation, { yaw: Math.PI / 2 });
+const mesh: Mesh3D | Container3D = new Mesh3D();
+
+setPixi3DVisual(entity, () => {
+    return mesh;
+});
+const lease: Pixi3DBatchSlotLease | undefined = pool.allocate();
+
+if (lease) {
+    setPixi3DBatchSlot(entity, lease);
+}
+
+setPixi3DVisible(entity, false);
+entity.has(Pixi3DDynamic);
+const view: Container3D | Mesh3D | undefined = entity.read(Pixi3DView).root;
+const yaw: number = planarAngleToYaw(Math.PI / 2);
+const request: Pixi3DPose = interpolatePixi3DPose(
+    { x: 0, y: 0, yaw: Math.PI - 0.1 },
+    { x: 1, y: 2, yaw: -Math.PI + 0.1 },
+    0.5,
+);
+const adapter: Pixi3DMapPose = mapLogicalXYToWorldXZ;
+const options: Pixi3DFeatureOptions = {
+    parent: stage,
+    readPose: (current) => {
+        return current.tryGet(Position);
+    },
+    getAlpha: () => {
+        return 1;
+    },
+    mapPose: adapter,
+};
+const identity: EntityGID = entity.gid;
+
+// @ts-expect-error a 3D world position must specify x, y, and z.
+const invalidMap: Pixi3DMapPose = () => {
+    return { x: 1, y: 2 };
+};
+// @ts-expect-error direct 3D feature requires an explicit world-space adapter.
+const invalidFeature = createPixi3DFeature({
+    parent: stage,
+    readPose: () => {
+        return undefined;
+    },
+    getAlpha: () => {
+        return 1;
+    },
+});
+// @ts-expect-error the 2D Container type is not accepted as a Container3D.
+const wrongRoot: Container3D =
+    new Container3D() as unknown as import('pixi.js').Container;
+
+void yaw;
+void request;
+void options;
+void invalidMap;
+void invalidFeature;
+void wrongRoot;

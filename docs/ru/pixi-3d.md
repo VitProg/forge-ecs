@@ -1,0 +1,73 @@
+# Pixi: трёхмерные представления
+
+Связывает ECS-сущности с моделями @pixi/3d. Подходит для городов, транспорта и других 3D-сцен: логика хранится в компонентах, графические объекты — в типизированных ссылках Pixi3DView.
+
+## Установка
+
+```sh
+pnpm add @forge-ecs/core @forge-ecs/pixi-3d pixi.js @pixi/3d
+```
+
+## Пример
+
+```ts
+import { component, createWorld } from '@forge-ecs/core';
+import { Container3D } from '@pixi/3d';
+import {
+    createPixi3DFeature,
+    mapLogicalXYToWorldXZ,
+    Pixi3DDynamic,
+    Pixi3DVisual,
+} from '@forge-ecs/pixi-3d';
+
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
+const parent = new Container3D();
+const ecs = createWorld();
+
+ecs.types.component(Position);
+ecs.addFeature(
+    createPixi3DFeature({
+        parent,
+        readPose(entity) {
+            return entity.tryGet(Position);
+        },
+        getAlpha() {
+            return 1;
+        },
+        mapPose: mapLogicalXYToWorldXZ,
+    }),
+);
+ecs.initialize();
+const actor = ecs.newEntity()
+    .set(Position, { x: 2, y: 3 })
+    .setTag(Pixi3DDynamic)
+    .set(Pixi3DVisual, {
+        create() {
+            return new Container3D();
+        },
+    });
+
+ecs.render(0);
+actor.destroy();
+ecs.dispose();
+```
+
+## Координаты и плавное движение
+
+mapLogicalXYToWorldXZ отображает логические x/y на землю x/z, height задаёт высоту. yaw — угол движка вокруг вертикальной оси. Для направления Rotation.angle в логической плоскости используйте planarAngleToYaw: положительный поворот XY соответствует отрицательному yaw при модели, направленной вдоль +X.
+
+Передайте readPreviousPose и getAlpha, чтобы система интерполировала положение и кратчайший поворот между тиками. Pixi3DDynamic включает обновление каждый кадр. Статичные объекты синхронизируются при создании и после markPixi3DDirty; setPixi3DVisible также помечает изменение.
+
+## Владение моделями и batching
+
+Удаление Pixi3DView освобождает экземпляр, сохраняя общую геометрию и материалы. Runtime-ссылки не сериализуются и не должны копироваться как обычные игровые данные: копируйте описание модели и создавайте новое представление.
+
+Для BatchedMesh3D используется отдельная lease слота. Удаление сущности освобождает только свой слот. Старое поколение lease не должно скрывать нового владельца или менять его матрицу; общий batch и ресурсы принадлежат приложению.
+
+## Независимые фабрики моделей
+
+Готовые дома, деревья, скамейки, фонари, остановки, машины и автобусы разрабатываются в отдельной библиотеке Pixi Procedural без зависимости от ECS. Для связи её моделей с сущностями используется этот мост.
+
+[Pixi Procedural](https://github.com/VitProg/pixi-procedural).

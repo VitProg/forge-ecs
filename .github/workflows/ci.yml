@@ -30,11 +30,38 @@ jobs:
           corepack pnpm --filter @forge-ecs/utility-ai typecheck
           corepack pnpm --filter @forge-ecs/utility-ai test
           corepack pnpm --filter @forge-ecs/utility-ai example
+      - name: Verify Movement package
+        run: |
+          corepack pnpm --filter @forge-ecs/movement typecheck
+          corepack pnpm --filter @forge-ecs/movement test
+          corepack pnpm --filter @forge-ecs/movement example
       - name: Verify Spatial package
         run: |
           corepack pnpm --filter @forge-ecs/spatial typecheck
           corepack pnpm --filter @forge-ecs/spatial test
           corepack pnpm --filter @forge-ecs/spatial example
+      - name: Verify path-following package
+        run: |
+          corepack pnpm --filter @forge-ecs/path-following typecheck
+          corepack pnpm --filter @forge-ecs/path-following test
+          corepack pnpm --filter @forge-ecs/path-following example
+      - name: Verify crowd package
+        run: |
+          corepack pnpm --filter @forge-ecs/crowd typecheck
+          corepack pnpm --filter @forge-ecs/crowd test
+          corepack pnpm --filter @forge-ecs/crowd example
+      - name: Verify pixi package
+        run: |
+          corepack pnpm --filter @forge-ecs/pixi typecheck
+          corepack pnpm --filter @forge-ecs/pixi test
+          corepack pnpm --filter @forge-ecs/pixi example
+          corepack pnpm --filter @forge-ecs/pixi example:browser:build
+      - name: Verify Pixi 3D package
+        run: |
+          corepack pnpm --filter @forge-ecs/pixi-3d typecheck
+          corepack pnpm --filter @forge-ecs/pixi-3d test
+          corepack pnpm --filter @forge-ecs/pixi-3d example
+          corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build
       - name: Verify IK package
         run: |
           corepack pnpm --filter @forge-ecs/ik typecheck
