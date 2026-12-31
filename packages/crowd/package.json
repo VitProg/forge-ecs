@@ -25,6 +25,7 @@
         "dist/src",
         "dist/examples",
         "examples",
+        "CHANGELOG.md",
         "README.md",
         "README.ru.md",
         "README.es.md",

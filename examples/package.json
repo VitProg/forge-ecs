@@ -16,6 +16,7 @@
         "dist",
         "bin",
         "*.ts",
+        "CHANGELOG.md",
         "README.md",
         "README.ru.md",
         "README.es.md",
