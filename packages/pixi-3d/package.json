@@ -1,6 +1,6 @@
 {
     "name": "@forge-ecs/pixi-3d",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "private": false,
     "type": "module",
     "author": "VitProg",
@@ -54,7 +54,7 @@
         "prepack": "corepack pnpm run build"
     },
     "dependencies": {
-        "@forge-ecs/pixi": "workspace:^"
+        "@forge-ecs/pixi": "workspace:^0.2.0"
     },
     "peerDependencies": {
         "@forge-ecs/core": "^0.5.0",

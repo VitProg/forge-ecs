@@ -1,6 +1,6 @@
 # @forge-ecs/pixi
 
-`@forge-ecs/pixi` conecta las entidades de ForgeECS con los árboles de visualización de PixiJS 8. Proporciona referencias tipadas a vistas por entidad, fábricas de modelos, sincronización de visibilidad y transformaciones, solicitudes de selección con el puntero y limpieza al eliminar componentes, destruir entidades, reiniciar o liberar el mundo.
+La versión 0.2.0 de `@forge-ecs/pixi` conecta las entidades de ForgeECS con los árboles de visualización de PixiJS 8 y está dirigida a `@forge-ecs/core` 0.5. Proporciona referencias tipadas a vistas por entidad, fábricas de modelos, sincronización de visibilidad y transformaciones, solicitudes de selección con el puntero y limpieza al eliminar componentes, destruir entidades, reiniciar o liberar el mundo.
 
 ## Inicio rápido
 

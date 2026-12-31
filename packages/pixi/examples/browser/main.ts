@@ -37,6 +37,8 @@ await app.init({
     resizeTo: canvasHost,
 });
 canvasHost.appendChild(app.canvas);
+app.stage.eventMode = 'static';
+app.stage.hitArea = app.screen;
 
 world.features.add(
     createFeature({
@@ -54,6 +56,10 @@ world.features.add(
         parent: app.stage,
         position: Position,
         rotation: Rotation,
+        selection: {
+            gesture: { mode: 'tap', movementThresholdPx: 5 },
+            backgroundTarget: app.stage,
+        },
     }),
 );
 world.systems.addUpdate((dt, ecs) => {

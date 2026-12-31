@@ -278,7 +278,7 @@ importers:
   packages/pixi-3d:
     dependencies:
       '@forge-ecs/pixi':
-        specifier: workspace:^
+        specifier: workspace:^0.2.0
         version: link:../pixi
     devDependencies:
       '@forge-ecs/core':

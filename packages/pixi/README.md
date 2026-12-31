@@ -1,6 +1,6 @@
 # @forge-ecs/pixi
 
-`@forge-ecs/pixi` connects ForgeECS entities to PixiJS 8 display trees. It provides typed per-entity view references, model factories, visibility and transform synchronization, pointer selection requests, and cleanup during component deletion, entity destruction, reset, or world disposal.
+Version 0.2.0 of `@forge-ecs/pixi` connects ForgeECS entities to PixiJS 8 display trees and targets `@forge-ecs/core` 0.5. It provides typed per-entity view references, model factories, visibility and transform synchronization, pointer selection requests, and cleanup during component deletion, entity destruction, reset, or world disposal.
 
 ## Quick start
 

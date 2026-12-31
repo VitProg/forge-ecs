@@ -1,6 +1,6 @@
 # @forge-ecs/pixi-3d
 
-Typed lifecycle and render synchronization between ForgeECS and PixiJS 3D. The package targets `@forge-ecs/core` 0.5 and `@pixi/3d` 0.2.1 with PixiJS 8.
+Typed lifecycle and render synchronization between ForgeECS and PixiJS 3D. Version 0.2.0 targets `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2, and `@pixi/3d` 0.2.1 with PixiJS 8.
 
 ## Direct 3D roots
 
@@ -34,7 +34,7 @@ Set `selection.backgroundTarget` to an interactive 3D display object to receive 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
-    const entity = request.target ? ecs.resolve(request.target) : undefined;
+    const entity = ecs.resolve(request.target);
 
     if (entity) {
         entity.setTag(Selected);

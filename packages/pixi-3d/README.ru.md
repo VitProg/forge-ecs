@@ -1,5 +1,7 @@
 # @forge-ecs/pixi-3d
 
+Версия 0.2.0 связывает ForgeECS с PixiJS 3D и использует `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2 и `@pixi/3d` 0.2.1 при PixiJS 8.
+
 Пакет связывает ForgeECS с 3D-сценой PixiJS через типизированные view-компоненты и синхронизацию жизненного цикла. Требуются `@forge-ecs/core` 0.5, `@pixi/3d` 0.2.1 и PixiJS 8.
 
 ## Прямые 3D roots
@@ -27,7 +29,7 @@ Picking direct roots включён по умолчанию. Root получае
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
-    const entity = request.target ? ecs.resolve(request.target) : undefined;
+    const entity = ecs.resolve(request.target);
 
     if (entity) {
         entity.setTag(Selected);

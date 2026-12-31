@@ -1,5 +1,7 @@
 # @forge-ecs/pixi-3d
 
+La versión 0.2.0 conecta ForgeECS con PixiJS 3D y usa `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2 y `@pixi/3d` 0.2.1 con PixiJS 8.
+
 Este paquete integra ForgeECS con escenas PixiJS 3D mediante vistas tipadas y sincronización de ciclo de vida. Requiere `@forge-ecs/core` 0.5, `@pixi/3d` 0.2.1 y PixiJS 8.
 
 ## Roots 3D directos
@@ -27,7 +29,7 @@ Pasa un objeto 3D interactivo en `selection.backgroundTarget` para recibir el ev
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
-    const entity = request.target ? ecs.resolve(request.target) : undefined;
+    const entity = ecs.resolve(request.target);
 
     if (entity) {
         entity.setTag(Selected);
