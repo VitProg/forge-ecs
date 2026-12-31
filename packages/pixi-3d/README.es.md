@@ -28,7 +28,10 @@ Pasa un objeto 3D interactivo en `selection.backgroundTarget` para recibir el ev
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
     const entity = ecs.resolve(request.target);
 
     if (entity) {
@@ -36,7 +39,10 @@ world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     }
 });
 world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
 });
 ```
 

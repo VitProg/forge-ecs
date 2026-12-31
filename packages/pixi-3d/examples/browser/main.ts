@@ -61,6 +61,7 @@ const backgroundTarget = new Mesh3D({
     material: backgroundMaterial,
     eventMode: 'static',
 });
+
 backgroundTarget.rotation.x = -Math.PI / 2;
 backgroundTarget.position.y = -0.75;
 view.root.addChild(backgroundTarget);
