@@ -35,6 +35,7 @@
         "typecheck": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
         "test": "corepack pnpm run build && node --test test/*.test.mjs",
         "example": "corepack pnpm run build && node dist/examples/crowd-separation.js",
+        "example:stuck": "corepack pnpm run build && node dist/examples/crowd-stuck-recovery.js",
         "prepack": "corepack pnpm run build"
     },
     "peerDependencies": {

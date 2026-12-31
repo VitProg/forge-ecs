@@ -55,6 +55,8 @@ When a resolver selects a lateral passing side, it keeps that side for the exact
 
 `blockedReason` is `none`, `neighbor`, `corridor`, or `zero-movement`. It describes why this local request was held or accepted. The package does not promise that every geometric arrangement will eventually become unblocked.
 
+`createCrowdProgressObserver(world, { stuckAfterSeconds })` optionally observes actual ECS displacement after the movement owner applies a step. It emits one `CrowdStuckObservation` for an uninterrupted no-progress interval, keyed by the exact entity GID. `minimumProgressDistance` controls how much actual displacement clears that interval. The observation is a signal only. The caller chooses whether to wait, revise a route, or try another safe request. It never bypasses the resolver, corridor, or swept collision checks. Call `remove` when an entity leaves, `reset` after rebasing a live world, `clear` when replacing the tracked set, and `dispose` when the world-bound observer ends.
+
 ## Index and slots lifecycle
 
 Call `sync(entities)` to rebuild membership, `update(entity)` after an applied position change, and `remove(entity)` when an entity leaves participation. `sync` clears before iterating and can leave a partial index if iteration or validation throws. For normal ticks, update only changed members to avoid rebuilding the whole index. `clear` removes all indexed positions and `dispose` closes the resolver.
@@ -65,7 +67,7 @@ The spatial index and stable slot reservations are runtime-only derived state an
 
 `CrowdBody` has a versioned stable ID, so its numeric radius, clearance, and priority survive `World.save()` and `World.load()`. Spatial buffers and slot reservations remain runtime-derived and must be rebuilt separately.
 
-Runnable example: [crowd-separation.ts](examples/crowd-separation.ts).
+Runnable examples: [crowd-separation.ts](examples/crowd-separation.ts) and [crowd-stuck-recovery.ts](examples/crowd-stuck-recovery.ts). Run the latter with `pnpm --filter @forge-ecs/crowd example:stuck` to see a sustained blockage reported and movement resume after the caller removes an obstacle.
 
 ## Development
 

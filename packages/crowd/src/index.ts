@@ -39,6 +39,33 @@ export interface CrowdResolution {
     readonly neighborCount: number;
 }
 
+/** Observation emitted after an entity has made no meaningful displacement. */
+export interface CrowdStuckObservation {
+    readonly gid: EntityGID;
+    readonly secondsWithoutProgress: number;
+    readonly position: Point2D;
+}
+
+/** Configuration for detecting prolonged absence of actual ECS displacement. */
+export interface CrowdProgressObserverOptions {
+    readonly stuckAfterSeconds: number;
+    readonly minimumProgressDistance?: number;
+}
+
+/** Caller-owned observation of actual movement, without any recovery policy. */
+export interface CrowdProgressObserver {
+    /** Samples an entity after its movement owner has applied the current step. */
+    observe(entity: Entity, dtSeconds: number): CrowdStuckObservation | undefined;
+    /** Clears timers and rebases live tracked identities to their current positions. */
+    reset(): void;
+    /** Removes one exact entity generation from observation. */
+    remove(entity: Entity): boolean;
+    /** Clears all tracked identities while leaving the observer usable. */
+    clear(): void;
+    /** Closes this observer and clears its per-world state. */
+    dispose(): void;
+}
+
 /** Crowd index limits. Bounds make broadphase query cost explicit. */
 export interface CrowdResolverOptions {
     readonly cellSize: number;
@@ -394,6 +421,151 @@ export function createCrowdResolver(
         dispose(): void {
             preferredSides.clear();
             index.dispose();
+        },
+    };
+}
+
+/** Creates a per-world observer that reports prolonged lack of actual displacement. */
+export function createCrowdProgressObserver(
+    world: World,
+    options: CrowdProgressObserverOptions,
+): CrowdProgressObserver {
+    assertPositiveFinite(options.stuckAfterSeconds, 'stuckAfterSeconds');
+    const minimumProgressDistance = options.minimumProgressDistance ?? 0.001;
+
+    assertPositiveFinite(minimumProgressDistance, 'minimumProgressDistance');
+
+    interface ProgressState {
+        readonly gid: EntityGID;
+        lastX: number;
+        lastY: number;
+        distanceSinceProgress: number;
+        secondsWithoutProgress: number;
+        reported: boolean;
+    }
+
+    const states = new Map<string, ProgressState>();
+    let disposed = false;
+
+    const assertUsable = (): void => {
+        if (disposed) {
+            throw new Error('Crowd progress observer has been disposed.');
+        }
+    };
+
+    return {
+        observe(entity, dtSeconds): CrowdStuckObservation | undefined {
+            assertUsable();
+
+            if (!world.isEntityAlive(entity)) {
+                throw new Error(
+                    'Crowd progress observer cannot use a stale or foreign entity.',
+                );
+            }
+
+            if (!entity.has(Position)) {
+                throw new Error(
+                    'Crowd progress observer entity is missing movement.Position.',
+                );
+            }
+
+            assertNonNegativeFinite(dtSeconds, 'dtSeconds');
+
+            const position = entity.read(Position);
+
+            assertFinite(position.x, 'Position.x');
+            assertFinite(position.y, 'Position.y');
+            const key = gidKey(entity.gid);
+            let state = states.get(key);
+
+            if (!state) {
+                state = {
+                    gid: entity.gid,
+                    lastX: position.x,
+                    lastY: position.y,
+                    distanceSinceProgress: 0,
+                    secondsWithoutProgress: 0,
+                    reported: false,
+                };
+                states.set(key, state);
+
+                return undefined;
+            }
+
+            const displacement = Math.hypot(
+                position.x - state.lastX,
+                position.y - state.lastY,
+            );
+
+            state.lastX = position.x;
+            state.lastY = position.y;
+            state.distanceSinceProgress += displacement;
+
+            if (state.distanceSinceProgress >= minimumProgressDistance) {
+                state.distanceSinceProgress = 0;
+                state.secondsWithoutProgress = 0;
+                state.reported = false;
+
+                return undefined;
+            }
+
+            state.secondsWithoutProgress += dtSeconds;
+
+            if (
+                state.reported ||
+                state.secondsWithoutProgress < options.stuckAfterSeconds
+            ) {
+                return undefined;
+            }
+
+            state.reported = true;
+
+            return {
+                gid: state.gid,
+                secondsWithoutProgress: state.secondsWithoutProgress,
+                position: { x: position.x, y: position.y },
+            };
+        },
+
+        reset(): void {
+            assertUsable();
+
+            for (const [key, state] of states) {
+                const entity = world.resolve(state.gid);
+
+                if (!entity || !entity.has(Position)) {
+                    states.delete(key);
+                    continue;
+                }
+
+                const position = entity.read(Position);
+
+                state.lastX = position.x;
+                state.lastY = position.y;
+                state.distanceSinceProgress = 0;
+                state.secondsWithoutProgress = 0;
+                state.reported = false;
+            }
+        },
+
+        remove(entity): boolean {
+            assertUsable();
+
+            return states.delete(gidKey(entity.gid));
+        },
+
+        clear(): void {
+            assertUsable();
+            states.clear();
+        },
+
+        dispose(): void {
+            if (disposed) {
+                return;
+            }
+
+            states.clear();
+            disposed = true;
         },
     };
 }

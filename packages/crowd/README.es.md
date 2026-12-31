@@ -55,6 +55,8 @@ Cuando el resolver elige un lado de paso, lo conserva para la generación exacta
 
 `blockedReason` puede ser `none`, `neighbor`, `corridor` o `zero-movement`. Describe por qué se aceptó o detuvo la solicitud local. El paquete no garantiza desbloquear toda geometría.
 
+`createCrowdProgressObserver(world, { stuckAfterSeconds })` puede observar el desplazamiento ECS real después de que el propietario del movimiento aplique un paso. Emite una sola `CrowdStuckObservation` por un intervalo continuo sin progreso, con el GID exacto de la entidad. `minimumProgressDistance` define cuánto desplazamiento real reinicia el intervalo. La observación solo es una señal. El código llamador decide si espera, revisa una ruta o prueba otra solicitud segura. El observer nunca omite el resolver, el corredor ni las comprobaciones de colisión swept. Llama a `remove` cuando una entidad sale, `reset` después de rebasar un mundo vivo, `clear` al reemplazar el conjunto observado y `dispose` al terminar el observer.
+
 ## Ciclo de vida y espacios
 
 `sync(entities)` reconstruye el índice, `update(entity)` se llama después de aplicar una posición nueva y `remove(entity)` cuando la entidad deja de participar. `sync` limpia antes de iterar y puede dejar el índice parcial si la iteración o validación falla. En los ticks normales actualiza solo miembros que se muevan. `clear` limpia posiciones y `dispose` cierra el resolver.
@@ -65,7 +67,7 @@ El índice espacial y las reservas de slots solo existen durante la ejecución y
 
 `CrowdBody` tiene un stable ID versionado, por lo que radio, clearance y prioridad sobreviven a `World.save()` y `World.load()`. Los buffers espaciales y las reservas de slots siguen siendo datos derivados de ejecución y se reconstruyen por separado.
 
-Ejemplo ejecutable: [crowd-separation.ts](examples/crowd-separation.ts).
+Ejemplos ejecutables: [crowd-separation.ts](examples/crowd-separation.ts) y [crowd-stuck-recovery.ts](examples/crowd-stuck-recovery.ts). El segundo se ejecuta con `pnpm --filter @forge-ecs/crowd example:stuck` y muestra un bloqueo prolongado, la señal del observer y la reanudación del movimiento después de que el llamador retire un obstáculo.
 
 ## Desarrollo
 
