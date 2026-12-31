@@ -82,7 +82,10 @@ function sidebar(language: Language) {
         {
             text: tr.showcase,
             collapsed: true,
-            items: [{ text: pageTitle(language, 'showcase'), link: `${prefix}showcase` }],
+            items: [
+                { text: pageTitle(language, 'showcase'), link: `${prefix}showcase` },
+                { text: pageTitle(language, 'showcase/city'), link: `${prefix}showcase/city` },
+            ],
         },
         {
             text: tr.references,

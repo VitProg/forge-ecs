@@ -9,6 +9,7 @@ ForgeECS City — интерактивная 3D-симуляция города 
 ### Ссылки
 
 - [Открыть демо](https://forge-ecs.vikbite.eu/demos/city/)
+- [Открыть встроенную демо-страницу City](showcase/city.md)
 - [Открыть репозиторий исходного кода](https://github.com/VitProg/forge-ecs-city)
 
 ## Lots of Cubes

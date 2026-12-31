@@ -9,6 +9,7 @@ ForgeECS City is an interactive 3D city simulation built with PixiJS 3D. ForgeEC
 ### Links
 
 - [Open the live demo](https://forge-ecs.vikbite.eu/demos/city/)
+- [View the embedded City demo](showcase/city.md)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-city)
 
 ## Lots of Cubes
