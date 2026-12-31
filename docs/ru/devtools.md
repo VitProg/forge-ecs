@@ -4,135 +4,37 @@ ForgeECS DevTools показывает зарегистрированные ми
 
 ## Установка
 
-1. Откройте [GitHub Releases DevTools](https://github.com/VitProg/forge-ecs-devtools/releases). Скачайте ZIP расширения и .tgz адаптера из Assets одного релиза. Выберите `forge-ecs-devtools-chrome.zip` и `forge-ecs-devtools-<version>.tgz`. Сверьте версии с описанием релиза. Автоматический Source code ZIP содержит исходники и не подходит для установки.
+1. Скачайте `forge-ecs-devtools-chrome.zip` из Assets [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Архив Source code содержит исходники и не подходит для установки расширения.
 2. Распакуйте ZIP в постоянную папку. Откройте `chrome://extensions`, включите **Developer mode**, нажмите **Load unpacked** и выберите каталог, непосредственно содержащий `manifest.json`, `devtools.html`, `panel.html`, `assets` и `icons`. Проверьте отсутствие ошибок.
-3. Из корня приложения установите адаптер из скачанного файла, подставив его путь.
+3. Из корня приложения установите адаптер из npm:
 
 ```sh
-npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz
+npm install --save-dev @forge-ecs/devtools
 ```
 
-Адаптер пока не опубликован в npm. Chrome Web Store не используется. Core устанавливается обычным способом вашего проекта. Core 0.5.0 поддерживает legacy fallback. Native scans и наблюдение dispatch доступны при использовании сборки исходников core с соответствующими публичными API.
+Адаптер доступен в [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Для полного набора возможностей используйте `@forge-ecs/core` версии 0.5.2 или новее.
 
 4. Подключите мир по примеру ниже, запустите приложение в development и откройте DevTools страницы (F12 или Ctrl+Shift+I, на macOS Cmd+Option+I). Выберите вкладку **ForgeECS**, при необходимости через меню ».
 
 ## Интеграция с Vite
 
-В основном репозитории выпуск с native API готовится как **core 0.5.2**. Используйте его при наличии опубликованного пакета либо соответствующую сборку исходников. Эта инструкция не выпускает и не обновляет core.
-
-Этот модуль владеет миром. Вызовите dispose при остановке приложения. Vite HMR также освобождает ресурсы и отменяет подключение после незавершённого импорта. В существующем приложении оставьте владение миром его жизненному циклу.
+Добавьте этот код в модуль, где создаётся ваш существующий `world`:
 
 ```ts
-import {
-    all,
-    component,
-    createWorld,
-    event,
-    resource,
-    state,
-    type SystemFunction,
-} from '@forge-ecs/core';
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools');
+    const connection = attachDevtools({
+        enabled: true,
+        worlds: [{ world, label: 'Game' }],
+    });
 
-const world = createWorld();
-const Position = component(
-    () => {
-        return { x: 0 };
-    },
-    { name: 'Position' },
-);
-const Settings = resource<{ speed: number }>({ name: 'Settings' });
-const Pulse = event<number>({ name: 'Pulse' });
-const Simulation = state({
-    stableId: 'demo.simulation',
-    createData: () => {
-        return { ticks: 0 };
-    },
-});
-
-world.types.component(Position);
-world.setResource(Settings, { speed: 2 });
-const simulation = world.state.register(Simulation);
-
-world.newEntity()
-    .set(Position, { x: 0 });
-
-const move: SystemFunction = (dt, ecs) => {
-    const speed = ecs.getResource(Settings).speed;
-
-    ecs.query(all(Position))
-        .forEachStableEntityComponents((_entity, p) => {
-            p.x += speed * dt;
-        });
-};
-let measuredMove: SystemFunction | undefined;
-
-world.systems.addUpdate((dt, ecs) => {
-    return (measuredMove ?? move)(dt, ecs);
-});
-world.systems.addRateLimitedUpdate(1, () => {
-    const ticks = simulation.read().ticks + 1;
-
-    simulation.set('ticks', ticks);
-    world.sendEvent(Pulse, ticks);
-});
-world.initialize();
-
-let stopped = false;
-let connection: { dispose(): void } | undefined;
-
-if (import.meta.env.DEV && typeof window !== 'undefined') {
-    void import('@forge-ecs/devtools')
-        .then(({ attachDevtools }) => {
-            if (stopped) {
-                return;
-            }
-
-            const devtools = attachDevtools({
-                enabled: true,
-                worlds: [
-                    {
-                        world,
-                        label: 'Game',
-                        observeCore: true,
-                        descriptors: [{ id: 'position', definition: Position }],
-                        resources: [
-                            { id: 'settings', definition: Settings },
-                            {
-                                id: 'simulation',
-                                definition: Simulation.resource,
-                                stateId: 'simulation',
-                            },
-                        ],
-                        states: [{ id: 'simulation', definition: Simulation }],
-                        events: [{ id: 'pulse', definition: Pulse }],
-                        systems: [{ id: 'move', label: 'Movement', phase: 'update' }],
-                    },
-                ],
-            });
-
-            connection = devtools;
-            measuredMove = devtools.instrumentSystem(
-                devtools.worldId(world)!,
-                'move',
-                move,
-            );
-        })
-        .catch(console.error);
+    import.meta.hot?.dispose(() => {
+        return connection.dispose();
+    });
 }
-
-export function dispose() {
-    if (stopped) {
-        return;
-    }
-
-    stopped = true;
-    measuredMove = undefined;
-    connection?.dispose();
-    world.dispose();
-}
-import.meta.hot?.dispose(dispose);
-// The host loop calls world.update(dt) and world.late(dt).
 ```
+
+Этот код подключает существующий мир. Для просмотра значений компонентов добавьте их определения в `descriptors`. Ресурсы, состояния и события регистрируются по необходимости; обёртки систем нужны только для профилирования. До уничтожения или замены мира вызовите `connection.dispose()`. [Необязательная расширенная настройка](devtools-integration.md).
 
 ## Регистрация и запись
 
@@ -176,15 +78,11 @@ export default (_env, argv) => {
 };
 ```
 
-В примере модуль владеет миром и освобождает его при остановке. Если мир принадлежит другому модулю, освободите только подключение адаптера до замены или уничтожения мира. Флаг остановки защищает от позднего завершения импорта.
-
 ## Интерфейс Chrome
-
-Скриншоты показывают панель с демонстрационными данными Preview fixture. При ширине от 620px список и детали занимают доступную высоту и прокручиваются независимо. Перетаскивайте разделитель для изменения ширины. В узком окне Back to list возвращает к списку.
 
 **Worlds / Stats** показывает зарегистрированные миры и статистику. Выберите мир в верхней строке. **Find entities** открывает список сущностей выбранного типа.
 
-В поиске типов показывается до 50 вариантов, выбранные условия исключаются из списка. Уточните поиск для большого каталога. **Entities** поддерживает фильтры All, None, Any, выбор колонок, закрепление и историю. Откройте сущность для просмотра компонентов, Numeric, страниц Multi и Relations. Граф ограничен глубиной и числом узлов. Индекс Multi может измениться при изменении коллекции.
+**Entities** поддерживает фильтры All, None, Any, выбор колонок, закрепление и историю. Откройте сущность для просмотра компонентов, Numeric, страниц Multi и Relations. Граф ограничен глубиной и числом узлов. Индекс Multi может измениться при изменении коллекции.
 
 ![Entities в тёмной теме, Preview fixture](/devtools/entities-dark.png)
 
@@ -221,7 +119,7 @@ Legacy query и чтение связей могут материализова�
 
 ## Обновление и удаление
 
-Скачайте согласованные ZIP и .tgz нового релиза. Закройте DevTools. Обновите devDependency командой npm install --save-dev с путём к новому файлу. На chrome://extensions загрузите новый каталог или замените файлы в прежнем и нажмите Reload. Затем снова откройте DevTools. Обновление выполняется вручную. Перезапустите приложение. Для удаления нажмите Remove, удалите каталог расширения, уберите интеграцию и выполните npm uninstall --save-dev @forge-ecs/devtools.
+Скачайте ZIP расширения нового релиза. Закройте DevTools. Обновите адаптер командой `npm install --save-dev @forge-ecs/devtools@latest`. На chrome://extensions загрузите новый каталог или замените файлы в прежнем и нажмите Reload. Затем снова откройте DevTools. Обновление выполняется вручную. Перезапустите приложение. Для удаления нажмите Remove, удалите каталог расширения, уберите интеграцию и выполните npm uninstall --save-dev @forge-ecs/devtools.
 
 Расширение хранит настройки, URL frames и пресеты локально. У него нет сервера, аналитики и телеметрии. См. [политику конфиденциальности](devtools-privacy.md).
 
