@@ -203,7 +203,12 @@ export function state<
         throw new Error('State requires a non-empty stableId');
     }
 
-    const debug = options.name === undefined ? {} : { name: options.name };
+    const debug = {
+        ...(options.name === undefined ? {} : { name: options.name }),
+        ...(options.description === undefined
+            ? {}
+            : { description: options.description }),
+    };
     const handleType = (
         value: StateHandle<Data, Actions, Sections>,
     ): StateHandle<Data, Actions, Sections> => {
@@ -212,6 +217,10 @@ export function state<
 
     return Object.freeze({
         stableId: options.stableId,
+        ...(options.name === undefined ? {} : { name: options.name }),
+        ...(options.description === undefined
+            ? {}
+            : { description: options.description }),
         key: Symbol(options.name),
         changedEvent: event<StateChanged<Data, Actions, Sections>>(debug),
         resource: resource<StateHandle<Data, Actions, Sections>>(debug),
@@ -744,6 +753,13 @@ export class CoreState {
         this.nodes.set(descriptor.key, entry);
 
         return value;
+    }
+
+    /** Возвращает определения зарегистрированных состояний на момент вызова. */
+    getDefinitions(): readonly StateDef<any, any, any, any>[] {
+        return Array.from(this.nodes.values(), (entry) => {
+            return entry.definition;
+        });
     }
 
     /** Returns the handle for a specific descriptor without a user cast. */

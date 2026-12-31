@@ -37,6 +37,7 @@ ForgeECS ofrece mundos, entidades, componentes, consultas, sistemas, features, e
 - `@forge-ecs/core` ofrece la biblioteca ECS tipada y sus declaraciones.
 - `@forge-ecs/eslint-plugin` proporciona reglas ESLint para ForgeECS.
 - `@forge-ecs/examples` ejecuta los programas de ejemplo.
+- [ForgeECS DevTools](docs/es/devtools.md) añade un panel de Chrome y un adaptador de desarrollo con instalación gratuita desde GitHub Releases.
 - [`@forge-ecs/utility-ai`](packages/utility-ai/README.es.md) añade selección tipada de acciones basada en utilidad.
 - [`@forge-ecs/spatial`](packages/spatial/README.es.md) ofrece búsquedas 2D de entidades puntuales cercanas.
 - [`@forge-ecs/ik`](packages/ik/README.es.md) ofrece un solver FABRIK 2D independiente con límites articulares.

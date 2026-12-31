@@ -19,7 +19,7 @@ const NBodyFrame = defineComponent({
 
 <NBodyFrame />
 
-Чтобы наблюдать за миром через ForgeECS DevTools, добавьте прямой URL iframe демо в Settings расширения, затем откройте DevTools браузера. Подробности — в [руководстве по DevTools](../devtools).
+Чтобы наблюдать за миром через ForgeECS DevTools, добавьте прямой URL iframe демо в Settings расширения, затем откройте DevTools браузера. Подробности — в [руководстве по DevTools](../devtools.md).
 
 ### Ссылки
 

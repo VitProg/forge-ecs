@@ -1,6 +1,6 @@
 # @forge-ecs/pixi-3d
 
-Typed lifecycle and render synchronization between ForgeECS and PixiJS 3D. Version 0.2.0 targets `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2, and `@pixi/3d` 0.2.1 with PixiJS 8.
+Typed lifecycle and render synchronization between ForgeECS and PixiJS 3D. Version 0.2.1 targets `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2, and `@pixi/3d` 0.2.1 with PixiJS 8.
 
 ## Direct 3D roots
 
@@ -33,7 +33,10 @@ Set `selection.backgroundTarget` to an interactive 3D display object to receive 
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
     const entity = ecs.resolve(request.target);
 
     if (entity) {
@@ -41,7 +44,10 @@ world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     }
 });
 world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
 });
 ```
 
@@ -94,3 +100,9 @@ For the complete example with movement, selection, visibility, deletion, and int
 Pixi roots, pointer listeners, and factory functions are runtime data. Keep a serializable application-owned prefab identifier component with a stable ID on each visual entity. Before saving, remove `Pixi3DView` and `Pixi3DVisual`; view cleanup removes listeners and roots while preserving shared geometry and material. Then call `world.save()`. After `world.load(snapshot)`, query the prefab identifiers, resolve each one in the application's factory registry, and set a new `Pixi3DVisual` with `setPixi3DVisual`. The feature's render system creates new roots on the next `world.render(0)`. The runnable `examples/minimal.ts` demonstrates this explicit direct-root rebind. It does not serialize runtime objects or provide automatic universal restoration.
 
 Batch slot leases are also runtime data. After loading, allocate fresh leases from the application's `Pixi3DBatchSlotPool` and assign them separately. This package does not automatically restore batch slots. Cloned runtime view and slot components are empty so they cannot double-own a display object or lease.
+
+## Rendering diagnostics
+
+Features expose world-owned runtime contexts through `PixiRenderContexts` / `Pixi3DRenderContexts`. Pass `renderer` for screen-space picking and, for 3D, `view` for camera projection. Optional `focusBounds` delegates explicit framing to the application camera or viewport controller. The contexts are runtime-only and become inactive when the world releases them. The optional [Pixi DevTools integration](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) discovers them without changing the rendering pipeline.
+
+Batch leases provide `setGeometry(geometry, owner?)` and `readSnapshot(owner?)`. A snapshot copies the batch-local matrix and visibility, and reports geometry only when set through the lease. Stale leases or mismatched owners cannot read or modify the slot.

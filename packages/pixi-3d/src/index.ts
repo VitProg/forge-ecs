@@ -1,3 +1,16 @@
+import type { Renderer } from 'pixi.js';
+import {
+    Pixi3DRenderContexts,
+    createPixi3DRenderContextList,
+    type Pixi3DRenderContext,
+    type Pixi3DBounds,
+} from './render-context.js';
+
+export {
+    Pixi3DRenderContexts,
+    type Pixi3DRenderContext,
+    type Pixi3DBounds,
+} from './render-context.js';
 import {
     all,
     component,
@@ -12,7 +25,13 @@ import {
     type SystemFunction,
 } from '@forge-ecs/core';
 import { BatchedMesh3D, Container3D, Matrix4, Mesh3D, Quaternion } from '@pixi/3d';
-import type { Destroy3DOptions, PointData3D, Pointer3DEvent } from '@pixi/3d';
+import type {
+    Destroy3DOptions,
+    PointData3D,
+    Pointer3DEvent,
+    View3D,
+    Geometry3D,
+} from '@pixi/3d';
 import {
     createPointerSelectionGesture,
     type PointerSelectionPolicy,
@@ -406,6 +425,11 @@ export type Pixi3DMapPose = (pose: Readonly<Pixi3DPose>) => Pixi3DWorldPosition;
 /** Feature options for direct 3D roots. */
 interface Pixi3DFeatureBaseOptions {
     readonly parent: Container3D;
+    /** View used by optional scene diagnostics and camera projection. */
+    readonly view?: View3D;
+    readonly renderer?: Renderer;
+    /** Application-owned camera controller for explicit diagnostic focus. */
+    readonly focusBounds?: (bounds: Pixi3DBounds) => void;
     /** Enables selection requests for direct roots and the optional background target. Defaults to true. */
     readonly picking?: boolean;
     /** Pointer gesture policy and optional scene-owned background target. */
@@ -931,6 +955,57 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>
     validatePixi3DSelectionOptions(options.selection);
 
     return createFeature({
+        registerServices(world) {
+            const context: Pixi3DRenderContext = {
+                kind: 'pixi-3d',
+                parent: options.parent,
+                readPose,
+                getAlpha,
+                mapPose,
+                active: true,
+                ...(options.focusBounds ? { focusBounds: options.focusBounds } : {}),
+                viewFor: (entity) => {
+                    return entity.tryGet(Pixi3DView)?.root;
+                },
+                eachView: (world, visit) => {
+                    world.query(all(Pixi3DView))
+                        .forEach((entity) => {
+                            const root = entity.tryGet(Pixi3DView)?.root;
+
+                            if (root) {
+                                visit(entity, root);
+                            }
+                        });
+                },
+                eachSlot: (world, visit) => {
+                    world.query(all(Pixi3DBatchSlot))
+                        .forEach((entity) => {
+                            const slot = entity.tryGet(Pixi3DBatchSlot);
+
+                            if (
+                                slot?.lease &&
+                                slot.owner &&
+                                slot.lease.isCurrent(slot.owner)
+                            ) {
+                                visit(entity, slot.lease);
+                            }
+                        });
+                },
+                ...(readPreviousPose ? { readPreviousPose } : {}),
+                ...(options.view ? { view: options.view } : {}),
+                ...(options.renderer ? { renderer: options.renderer } : {}),
+            };
+            const contexts = world.tryGetResource(Pixi3DRenderContexts);
+
+            if (contexts) {
+                contexts.push(context);
+            } else {
+                world.setResource(
+                    Pixi3DRenderContexts,
+                    createPixi3DRenderContextList([context]),
+                );
+            }
+        },
         registerTypes(world) {
             world.types
                 .component(Pixi3DVisual)
@@ -1233,6 +1308,14 @@ export interface Pixi3DBatchSlotLease {
     bindOwner(owner: EntityGID): boolean;
     unbindOwner(owner: EntityGID): boolean;
     isCurrent(owner?: EntityGID): boolean;
+    /** Controlled geometry writer for exact inspection of a leased slot. */
+    setGeometry(geometry: Geometry3D, owner?: EntityGID): boolean;
+    /** Copies the actual batch-local matrix; geometry is known only after setGeometry. */
+    readSnapshot(
+        owner?: EntityGID,
+    ):
+        | { geometry: Geometry3D | undefined; matrix: Matrix4; visible: boolean }
+        | undefined;
     setMatrix(matrix: Matrix4, owner?: EntityGID): boolean;
     setVisible(visible: boolean, owner?: EntityGID): boolean;
     release(owner?: EntityGID): boolean;
@@ -1337,6 +1420,7 @@ export function createPixi3DBatchSlotPool(batch: BatchedMesh3D): Pixi3DBatchSlot
 
                 const generation = Symbol('pixi3d.batch-slot');
                 let owner: EntityGID | undefined;
+                let geometry: Geometry3D | undefined;
 
                 batch.setVisibleAt(index, false);
                 generations[index] = generation;
@@ -1374,6 +1458,35 @@ export function createPixi3DBatchSlotPool(batch: BatchedMesh3D): Pixi3DBatchSlot
                     },
                     isCurrent(requestedOwner) {
                         return isCurrent(index, generation, owner, requestedOwner);
+                    },
+                    setGeometry(next, requestedOwner) {
+                        if (!isCurrent(index, generation, owner, requestedOwner)) {
+                            return false;
+                        }
+
+                        batch.setGeometryAt(index, next);
+                        geometry = next;
+
+                        return true;
+                    },
+                    readSnapshot(requestedOwner) {
+                        if (
+                            !isCurrent(index, generation, owner, requestedOwner ?? owner)
+                        ) {
+                            return undefined;
+                        }
+
+                        const matrices = batch.matrices;
+
+                        return {
+                            geometry,
+                            matrix: new Matrix4()
+                                .fromArray(
+                                    matrices.data,
+                                    matrices.offset + index * matrices.stride,
+                                ),
+                            visible: batch.getVisibleAt(index),
+                        };
                     },
                     setMatrix(matrix, requestedOwner) {
                         if (!isCurrent(index, generation, owner, requestedOwner)) {

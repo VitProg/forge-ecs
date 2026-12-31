@@ -1,6 +1,6 @@
 # @forge-ecs/pixi-3d
 
-La versión 0.2.0 conecta ForgeECS con PixiJS 3D y usa `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2 y `@pixi/3d` 0.2.1 con PixiJS 8.
+La versión 0.2.1 conecta ForgeECS con PixiJS 3D y usa `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2 y `@pixi/3d` 0.2.1 con PixiJS 8.
 
 Este paquete integra ForgeECS con escenas PixiJS 3D mediante vistas tipadas y sincronización de ciclo de vida. Requiere `@forge-ecs/core` 0.5, `@pixi/3d` 0.2.1 y PixiJS 8.
 
@@ -28,7 +28,10 @@ Pasa un objeto 3D interactivo en `selection.backgroundTarget` para recibir el ev
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
     const entity = ecs.resolve(request.target);
 
     if (entity) {
@@ -36,7 +39,10 @@ world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     }
 });
 world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
 });
 ```
 
@@ -57,3 +63,9 @@ El ejemplo completo de browser incluye movimiento, selección, visibilidad, elim
 Los roots Pixi, los listeners de pointer y las factories son datos de ejecución. Guarda un identificador de prefab serializable en un componente de aplicación con stable ID. Antes de guardar, elimina `Pixi3DView` y `Pixi3DVisual`; la limpieza de la vista quita listeners y roots, pero conserva geometry y material compartidos. Después llama a `world.save()`. Tras `world.load(snapshot)`, consulta los identificadores, busca cada factory en el registry de la aplicación y asigna un nuevo `Pixi3DVisual` con `setPixi3DVisual`. El sistema de la feature crea roots nuevos en el siguiente `world.render(0)`. `examples/minimal.ts` ejecuta este rebind explícito para direct roots. No serializa objetos runtime ni ofrece restauración universal automática.
 
 Los batch slot leases también son datos runtime. Después de cargar, asigna leases nuevos por separado desde el `Pixi3DBatchSlotPool` de la aplicación. El paquete no restaura batch slots automáticamente. Los clone hooks dejan vacíos los componentes runtime de view y slot para evitar doble ownership de un objeto o lease.
+
+## Diagnóstico de renderizado
+
+Las funcionalidades exponen contextos de ejecución del mundo mediante `PixiRenderContexts` / `Pixi3DRenderContexts`. Pase `renderer` para la selección en pantalla y `view` para la proyección de cámara 3D. `focusBounds` delega el encuadre explícito al controlador de cámara o viewport de la aplicación. Los contextos son temporales y se desactivan al liberar el mundo. La [integración opcional de Pixi DevTools](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) los descubre sin cambiar el renderizado.
+
+Las concesiones de slots batch ofrecen `setGeometry(geometry, owner?)` y `readSnapshot(owner?)`. La instantánea copia la matriz local y la visibilidad. La geometría solo se conoce si se estableció mediante la concesión. Una concesión obsoleta o un propietario incorrecto no puede leer ni modificar el slot.

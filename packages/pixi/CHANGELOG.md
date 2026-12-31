@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Expose runtime rendering contexts and optional renderer and focus callbacks for DevTools.
+
 ## 0.2.0
 
 - Add an opt-in tap selection policy with a shared CSS-pixel movement threshold, matching-pointer checks, and suppression after drag, cancellation, or outside release. The existing `pointerdown` default remains unchanged.

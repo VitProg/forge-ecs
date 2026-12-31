@@ -19,7 +19,7 @@ const NBodyFrame = defineComponent({
 
 <NBodyFrame />
 
-Para inspeccionar el mundo en ejecución con ForgeECS DevTools, añade la URL directa del iframe de la demo en Settings de la extensión y abre después DevTools del navegador. Consulta la [guía de DevTools](../devtools).
+Para inspeccionar el mundo en ejecución con ForgeECS DevTools, añade la URL directa del iframe de la demo en Settings de la extensión y abre después DevTools del navegador. Consulta la [guía de DevTools](../devtools.md).
 
 ### Enlaces
 

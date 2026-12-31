@@ -1,6 +1,6 @@
 # @forge-ecs/pixi-3d
 
-Версия 0.2.0 связывает ForgeECS с PixiJS 3D и использует `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2 и `@pixi/3d` 0.2.1 при PixiJS 8.
+Версия 0.2.1 связывает ForgeECS с PixiJS 3D и использует `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2 и `@pixi/3d` 0.2.1 при PixiJS 8.
 
 Пакет связывает ForgeECS с 3D-сценой PixiJS через типизированные view-компоненты и синхронизацию жизненного цикла. Требуются `@forge-ecs/core` 0.5, `@pixi/3d` 0.2.1 и PixiJS 8.
 
@@ -28,7 +28,10 @@ Picking direct roots включён по умолчанию. Root получае
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
     const entity = ecs.resolve(request.target);
 
     if (entity) {
@@ -36,7 +39,10 @@ world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     }
 });
 world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
-    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
 });
 ```
 
@@ -57,3 +63,9 @@ Batch synchronizer записывает матрицу с translation, полн�
 Pixi roots, pointer listeners и factory-функции относятся к runtime-данным. Храните serializable prefab identifier в компоненте приложения со stable ID. Перед сохранением удалите `Pixi3DView` и `Pixi3DVisual`: cleanup view снимает listeners и удаляет roots, сохраняя общую geometry и material. Затем вызовите `world.save()`. После `world.load(snapshot)` найдите prefab identifiers, выберите factory из registry приложения и задайте новый `Pixi3DVisual` через `setPixi3DVisual`. Система feature создаст новые roots при следующем `world.render(0)`. Запускаемый `examples/minimal.ts` показывает этот явный rebind для direct roots. Runtime-объекты не сериализуются, универсального автоматического восстановления нет.
 
 Batch slot leases тоже являются runtime-данными. После загрузки отдельно создайте новые leases через `Pixi3DBatchSlotPool` приложения и назначьте их сущностям. Пакет не восстанавливает batch slots автоматически. Clone hooks оставляют runtime view и slot компоненты пустыми, чтобы не было двойного владения объектом или lease.
+
+## Диагностика рендеринга
+
+Фичи предоставляют runtime-контексты мира через `PixiRenderContexts` / `Pixi3DRenderContexts`. Передайте `renderer` для экранного выбора и `view` для проекции камеры в 3D. Необязательный `focusBounds` передаёт явное кадрирование контроллеру камеры или viewport приложения. Контексты существуют только во время выполнения и деактивируются при освобождении мира. Необязательная [интеграция Pixi DevTools](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) обнаруживает их без изменения рендеринга.
+
+Аренда batch-слота предоставляет `setGeometry(geometry, owner?)` и `readSnapshot(owner?)`. Снимок копирует локальную матрицу и видимость. Геометрия известна только после установки через аренду. Устаревшая аренда и несовпадающий владелец не могут читать или менять слот.

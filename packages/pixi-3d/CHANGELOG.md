@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Expose runtime rendering contexts and optional renderer and focus callbacks for DevTools.
+- Batch leases provide `setGeometry(geometry, owner?)` and `readSnapshot(owner?)`. A snapshot copies the batch-local matrix and visibility, and reports geometry only when set through the lease. Stale leases or mismatched owners cannot read or modify the slot.
+
 ## 0.2.0
 
 - Add the shared opt-in tap selection policy for direct 3D roots, including same-pointer and CSS-pixel movement checks plus drag, cancellation, and outside-release suppression. The existing `pointerdown` default remains unchanged.

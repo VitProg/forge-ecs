@@ -1,187 +1,117 @@
-# Chrome DevTools
+# Guía de ForgeECS DevTools
 
-ForgeECS DevTools es un panel de Chrome de solo lectura para mundos registrados explícitamente. El adaptador opcional crea un puente de desarrollo y capturas de diagnóstico limitadas.
+El panel de Chrome inspecciona mundos ForgeECS registrados explícitamente. Es de solo lectura y funciona con el adaptador de desarrollo en la página.
 
 ## Instalación
 
-Instala el adaptador junto al core de la aplicación. Core 0.5.0 admite consultas públicas y marcas de la aplicación. Los escaneos nativos limitados y los observadores de dispatch requieren core 0.5.2.
+1. Descarga `forge-ecs-devtools-chrome.zip` desde **Assets** de [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). No elijas el archivo Source code.
+2. Extrae el ZIP en una carpeta permanente. Localiza la carpeta que contiene directamente `manifest.json`, `devtools.html`, `panel.html`, `assets` e `icons`. No selecciones el ZIP ni la carpeta superior. Mantén esa carpeta en su ubicación mientras la extensión esté instalada.
+3. Abre `chrome://extensions` en Chrome y activa **Developer mode**.
+4. Pulsa **Load unpacked** y selecciona la carpeta que contiene `manifest.json`. Chrome conservará la referencia a esa carpeta. Comprueba que aparece ForgeECS DevTools sin errores. Si la organización bloquea Developer mode, consulta al administrador.
+5. Instala el adaptador desde npm: `npm install --save-dev @forge-ecs/devtools`.
+6. Registra el mundo como se explica en [guía de integración](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/core-integration.md). Arranca la aplicación en desarrollo, abre DevTools de la página y elige **ForgeECS**. Si no aparece, revisa el menú » y vuelve a abrir DevTools. Selecciona Main frame y después World. Auto controla el intervalo de actualización y Off permite actualizar manualmente.
 
-```sh
-npm install --save-dev @forge-ecs/devtools@0.1.0
-```
+La extensión se instala gratis desde GitHub y el adaptador está en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Para todas las funciones, utiliza `@forge-ecs/core` 0.5.2 o posterior.
 
-```sh
-npm install @forge-ecs/core@0.5.2
-```
+## Integración y ciclo de vida
 
-## Integración con Vite
+Importa el adaptador dinámicamente dentro de una condición eliminable en compilación, como `import.meta.env.DEV` en Vite. Registra únicamente los mundos y definiciones que quieras inspeccionar, con identificadores estables por catálogo. Usa `observeCore: true` para solicitar observadores nativos cuando estén disponibles. Envuelve los callbacks reales con `instrumentSystem` para medirlos. En [guía de integración](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/core-integration.md) encontrarás el contrato de registro.
 
-Este módulo es propietario del mundo. Llama a dispose al cerrar la aplicación. Vite HMR también libera recursos y evita conectar un import pendiente. En una aplicación existente, conserva la propiedad del mundo en su ciclo de vida.
+Al sustituir un mundo, desmontar la aplicación o recargar módulos mediante HMR, llama a `dispose()` en la conexión. Si el import asíncrono sigue pendiente, impide que conecte después del cierre. Para mundos temporales usa `addWorld` y libera su registro.
 
-```ts
-import {
-    all,
-    component,
-    createWorld,
-    event,
-    resource,
-    state,
-    type SystemFunction,
-} from '@forge-ecs/core';
+En producción elimina tanto el import como el registro mediante una constante de compilación. En esbuild o webpack define una bandera literal según el modo de compilación. Comprueba el grafo y todos los chunks y mapas emitidos, y verifica que la página no expone el bridge. En SSR accede a `window` solo en el cliente.
 
-const world = createWorld();
-const Position = component(
-    () => {
-        return { x: 0 };
-    },
-    { name: 'Position' },
-);
-const Settings = resource<{ speed: number }>({ name: 'Settings' });
-const Pulse = event<number>({ name: 'Pulse' });
-const Simulation = state({
-    stableId: 'demo.simulation',
-    createData: () => {
-        return { ticks: 0 };
-    },
-});
+## Pantallas
 
-world.types.component(Position);
-world.setResource(Settings, { speed: 2 });
-const simulation = world.state.register(Simulation);
+### Worlds / Stats
 
-world.newEntity()
-    .set(Position, { x: 0 });
+Selecciona un mundo en la barra superior. Revisa sus estadísticas y tipos registrados. **Find entities** abre la búsqueda de entidades para el tipo elegido.
 
-const move: SystemFunction = (dt, ecs) => {
-    const speed = ecs.getResource(Settings).speed;
+### Entities
 
-    ecs.query(all(Position))
-        .forEachStableEntityComponents((_entity, p) => {
-            p.x += speed * dt;
-        });
-};
-let measuredMove: SystemFunction | undefined;
+![Entidades en tema oscuro](/devtools/entities-dark.png)
 
-world.systems.addUpdate((dt, ecs) => {
-    return (measuredMove ?? move)(dt, ecs);
-});
-world.systems.addRateLimitedUpdate(1, () => {
-    const ticks = simulation.read().ticks + 1;
+Combina **All**, **None** y **Any** para exigir, excluir o aceptar alguno de los tipos. **Add component**, **Add tag** y **Add relation** abren selectores con búsqueda. Escribe parte del nombre, elige el resultado y elimina la condición si ya no la necesitas. Los tipos seleccionados se muestran aparte.
 
-    simulation.set('ticks', ticks);
-    world.sendEvent(Pulse, ticks);
-});
-world.initialize();
+Las columnas cambian la presentación y no la pertenencia al resultado. Selecciona una entidad para inspeccionarla, fíjala o vuelve a selecciones anteriores. La selección puede quedar fuera del filtro. Las secciones Numeric, Multi y Relations permiten explorar valores, entradas y vecinos. El grafo limita profundidad, nodos y aristas. Los índices Multi pueden cambiar al editar entradas.
 
-let stopped = false;
-let connection: { dispose(): void } | undefined;
+### Queries
 
-if (import.meta.env.DEV && typeof window !== 'undefined') {
-    void import('@forge-ecs/devtools')
-        .then(({ attachDevtools }) => {
-            if (stopped) {
-                return;
-            }
+![Consultas en tema oscuro](/devtools/queries-dark.png)
 
-            const devtools = attachDevtools({
-                enabled: true,
-                worlds: [
-                    {
-                        world,
-                        label: 'Game',
-                        observeCore: true,
-                        descriptors: [{ id: 'position', definition: Position }],
-                        resources: [
-                            { id: 'settings', definition: Settings },
-                            {
-                                id: 'simulation',
-                                definition: Simulation.resource,
-                                stateId: 'simulation',
-                            },
-                        ],
-                        states: [{ id: 'simulation', definition: Simulation }],
-                        events: [{ id: 'pulse', definition: Pulse }],
-                        systems: [{ id: 'move', label: 'Movement', phase: 'update' }],
-                    },
-                ],
-            });
+Construye condiciones lógicas y de relaciones con los selectores buscables. **Run query** ejecuta el borrador actual y **Count** cuenta por páginas con un presupuesto de trabajo. Guarda consultas como presets con **Save preset**. **Export draft** e **Import JSON** permiten transferir el borrador. Revisa los tipos sin resolver al reutilizarlas en otra sesión. Las referencias a entidades pertenecen a su sesión y mundo originales.
 
-            connection = devtools;
-            measuredMove = devtools.instrumentSystem(
-                devtools.worldId(world)!,
-                'move',
-                move,
-            );
-        })
-        .catch(console.error);
-}
+### Resources y State
 
-export function dispose() {
-    if (stopped) {
-        return;
-    }
+**Resources** muestra los recursos registrados. **State** permite inspeccionar datos de estado y comparar observaciones sucesivas.
 
-    stopped = true;
-    measuredMove = undefined;
-    connection?.dispose();
-    world.dispose();
-}
-import.meta.hot?.dispose(dispose);
-// The host loop calls world.update(dt) and world.late(dt).
-```
+![Estado en tema oscuro](/devtools/state-dark.png)
 
-## Registro y captura
+Las diferencias observadas cubren rutas escalares visibles entre capturas. Pueden faltar cambios intermedios. **State Change Log** muestra lotes de dispatch capturados cuando hay observación nativa, o registros de la aplicación con su procedencia. No representa cada asignación de campo.
 
-Asigna IDs estables a descriptores, estados, recursos, eventos y sistemas. Cada catálogo tiene sus propios IDs. Para un recurso de estado indica stateId y el token resource correspondiente. project permite proyecciones de confianza, present distingue recursos con undefined y revision(entity) sigue cambios de índices Multi. addWorld devuelve un registro con dispose.
+### Events
 
-Activa Events History, State Change Log o Systems profiling explícitamente. Las concesiones duran 30 segundos y leer no las renueva. La observación nativa muestra resultados de send y dispatch, incluso sin receptores. No registra cada asignación. Con core antiguo, recordEvent y captureState aportan marcas y observaciones de la aplicación. Los tiempos cubren llamadas síncronas envueltas. instrumentDefinition devuelve una fábrica de sistemas core. Envuelve el callback interno de un sistema limitado por frecuencia.
+Consulta los canales y abre **History** para ver registros capturados. Inicia la grabación antes de la acción que quieres estudiar. Los envíos anteriores no se recuperan. Revisa el resultado y la procedencia de cada registro.
 
-## Uso en Chrome
+### Systems
 
-Cuando esté disponible, descarga el ZIP de la extensión desde GitHub Releases del proyecto. Descomprímelo, abre chrome://extensions, activa Developer mode y elige Load unpacked para la carpeta con manifest.json. Abre DevTools en la página y selecciona ForgeECS. Elige un mundo, inspecciona entidades y relaciones, ejecuta consultas y abre Resources, State, Events y Systems. Inicia la captura explícitamente. Pause detiene la vista, Stop termina la captura y Clear view borra la lista local. Settings admite URLs de iframe directo conocido. URLs duplicadas, frames anidados y workers no son compatibles. No se presupone publicación en Chrome Web Store.
+![Sistemas en tema claro](/devtools/systems-light.png)
 
-[GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases)
+Registrar metadatos no mide un sistema. Si aparece **Not instrumented**, envuelve el callback real con el mismo ID registrado. Registra los metadatos de sistemas y activa **Start profiling** para medir las llamadas síncronas envueltas. Las estadísticas corresponden a invocaciones reales del callback. Para un sistema limitado por frecuencia, envuelve el callback interior.
 
-## Compilación de producción
+### Settings
 
-Protege los imports dinámicos con condiciones de compilación. En esbuild define `DEVTOOLS_ENABLED` como true en desarrollo y false en producción. En webpack usa DefinePlugin con el mismo literal y el modo production. Protege import y registro. Revisa todos los chunks, mapas y el grafo de módulos, y comprueba que la página de producción no tenga puente. Prueba desarrollo y limpieza HMR por separado. En SSR accede a globals del navegador solo al iniciar el cliente.
+Settings permite ajustar densidad, límites de página, precisión y preferencias de sección. Cambia **Theme** entre `system`, `light` y `dark`. El modo system sigue la apariencia de DevTools. Settings permite elegir una URL exacta de iframe directo conocido. Las URL duplicadas o no verificadas se rechazan. **Reset preferences** restablece preferencias locales del panel.
 
-En un módulo de entrada independiente, declara la bandera de compilación y reutiliza el ciclo de conexión y cierre anterior.
+## Captura y límites
+
+La captura es opcional por mundo y flujo. La concesión dura 30 segundos y no se renueva automáticamente. Pulsa **Start recording** o **Start profiling** otra vez para renovarla o reiniciar la captura. Leer el historial o mantener el panel abierto no amplía el plazo. Tras cerrar el panel, la captura vence dentro del plazo restante. El panel no tiene backend ni telemetría. Las preferencias y presets se guardan localmente. Las acciones de copia y exportación requieren intervención del usuario. **Pause** detiene la actualización de la vista, **Clear view** limpia la lista local y **Stop** termina la captura propiedad del panel. Una segunda conexión no puede tomar una captura ocupada.
+
+Los diarios de eventos y estado admiten hasta 1000 registros y 1 MiB por flujo. La vista previa de un registro se limita a 2 KiB. Las pérdidas se indican mediante gaps. Las respuestas tienen un límite de 128 KiB UTF-8. Reduce la página o selecciona una sección si se supera. Las páginas y cursores pueden invalidarse cuando cambia la estructura del mundo. La identidad incluye sesión, mundo, época y generación.
+
+El tamaño de página por sí solo no garantiza un límite de CPU. Los escaneos nativos limitan el trabajo. La ruta antigua puede materializar consultas o listas de relaciones completas y muestra advertencias de coste. Los valores truncados, desconocidos o no capturados aparecen indicados. La lectura evita getters y `toJSON`, aunque proyectores y traps de proxy pueden ejecutar código. No habilites la integración en producción.
+
+Consulta la [política de privacidad](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/privacy.es.md) para conocer los datos almacenados y las acciones de copia.
+
+## Problemas frecuentes
+
+- **No bridge** — comprueba el modo desarrollo, el import, el registro y la consola de la página. Verifica que inspeccionas el frame correcto.
+- **No aparece ForgeECS** — comprueba que la extensión está habilitada y cargada desde la carpeta correcta. Reabre DevTools.
+- **Datos ausentes** — registra las definiciones y, si corresponde, proyectores. Revisa las capacidades del core y activa la captura antes de reproducir la acción.
+- **Cursor inválido** — vuelve a la primera página. Los cambios estructurales invalidan cursores.
+- **Frame no disponible** — comprueba la URL exacta y que sea única entre los frames directos. Los frames anidados y workers no están soportados.
+- **UI antigua** — verifica la carpeta cargada, pulsa **Reload** y reabre DevTools. Compara los artefactos con las notas de la versión.
+- **Sin mundos o tipos** — comprueba el registro y que no se haya liberado.
+- **Panel lento** — reduce filtros, páginas y frecuencia de captura. Revisa las advertencias de materialización y evita proyectores costosos.
+
+## Actualización y desinstalación
+
+Descarga el ZIP y el tarball de la misma versión. Cierra DevTools, sustituye los archivos en la carpeta original de la extensión y pulsa **Reload** en `chrome://extensions`. Instala el nuevo tarball en la aplicación, reinicia el servidor de desarrollo y reabre DevTools. También puedes eliminar la extensión y cargar otra carpeta, aunque las preferencias locales pueden restablecerse. Las actualizaciones son manuales.
+
+Para desinstalar, pulsa **Remove** en `chrome://extensions`. Retira la integración y ejecuta `npm uninstall --save-dev @forge-ecs/devtools` si ya no necesitas el adaptador. Puedes borrar la carpeta extraída después de eliminar la extensión.
+
+## Ciclo de vida con un mundo existente
+
+El propietario llama a la función de limpieza antes de destruir o sustituir el mundo. El helper cancela la conexión pendiente durante HMR y no destruye el mundo.
 
 ```ts
-declare const DEVTOOLS_ENABLED: boolean;
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools');
+    const connection = attachDevtools({
+        enabled: true,
+        worlds: [{ world, label: 'Game' }],
+    });
 
-if (DEVTOOLS_ENABLED && typeof window !== 'undefined') {
-    // Load and attach the adapter using the lifecycle shown above.
+    import.meta.hot?.dispose(() => {
+        return connection.dispose();
+    });
 }
 ```
 
-```sh
-npx esbuild src/main.ts --bundle --splitting --format=esm --define:DEVTOOLS_ENABLED=true --outdir=dist-dev
-npx esbuild src/main.ts --bundle --splitting --format=esm --define:DEVTOOLS_ENABLED=false --outdir=dist-prod
-```
+Esto conecta el mundo existente. Para ver los valores de componentes, añade sus definiciones a `descriptors`. Registra recursos, estado y eventos cuando los necesites. Las envolturas de sistemas solo son necesarias para el perfilado. Llama a `connection.dispose()` antes de destruir o sustituir el mundo. [Configuración avanzada opcional](devtools-integration.md).
 
-```js
-// webpack.config.mjs
-import webpack from 'webpack';
+## Referencias
 
-export default (_env, argv) => {
-    return {
-        mode: argv.mode ?? 'production',
-        entry: './src/main.ts',
-        plugins: [
-            new webpack.DefinePlugin({
-                DEVTOOLS_ENABLED: JSON.stringify(argv.mode === 'development'),
-            }),
-        ],
-    };
-};
-```
+[Repositorio de DevTools](https://github.com/VitProg/forge-ecs-devtools) · [Referencia API](23-api-reference.md)
 
-## Límites y seguridad
-
-Los handles incluyen sesión, mundo, época y generación. Los cambios estructurales invalidan cursores. Los escaneos nativos limitan slots o vecinos visitados. Las consultas y adyacencias antiguas pueden materializar colecciones completas y muestran su coste. Los índices Multi no son estables sin revisión. Cada flujo limita el diario a 1000 registros y 1 MiB, e informa de pérdidas. La captura evita getters y toJSON, pero los proyectores y traps de proxy pueden ejecutar código. No conectes el puente en producción.
-
-## Referencia
-
-El puente usa el protocolo 1. Importa @forge-ecs/devtools/protocol para tipos y constantes sin cargar el adaptador. Importar el adaptador no lo conecta. Consulta la [referencia API](23-api-reference.md) y la [instalación](02-installation.md).
+[Política de privacidad](devtools-privacy.md): preferencias y presets locales, sin backend, analítica ni telemetría.

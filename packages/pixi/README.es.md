@@ -1,6 +1,6 @@
 # @forge-ecs/pixi
 
-La versión 0.2.0 de `@forge-ecs/pixi` conecta las entidades de ForgeECS con los árboles de visualización de PixiJS 8 y está dirigida a `@forge-ecs/core` 0.5. Proporciona referencias tipadas a vistas por entidad, fábricas de modelos, sincronización de visibilidad y transformaciones, solicitudes de selección con el puntero y limpieza al eliminar componentes, destruir entidades, reiniciar o liberar el mundo.
+La versión 0.2.1 de `@forge-ecs/pixi` conecta las entidades de ForgeECS con los árboles de visualización de PixiJS 8 y está dirigida a `@forge-ecs/core` 0.5. Proporciona referencias tipadas a vistas por entidad, fábricas de modelos, sincronización de visibilidad y transformaciones, solicitudes de selección con el puntero y limpieza al eliminar componentes, destruir entidades, reiniciar o liberar el mundo.
 
 ## Inicio rápido
 
@@ -80,3 +80,7 @@ pnpm --filter @forge-ecs/pixi test
 pnpm --filter @forge-ecs/pixi example
 pnpm --filter @forge-ecs/pixi example:browser:build
 ```
+
+## Diagnóstico de renderizado
+
+Las funcionalidades exponen contextos de ejecución del mundo mediante `PixiRenderContexts` / `Pixi3DRenderContexts`. Pase `renderer` para la selección en pantalla y `view` para la proyección de cámara 3D. `focusBounds` delega el encuadre explícito al controlador de cámara o viewport de la aplicación. Los contextos son temporales y se desactivan al liberar el mundo. La [integración opcional de Pixi DevTools](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) los descubre sin cambiar el renderizado.

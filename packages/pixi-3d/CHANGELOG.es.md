@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.2.1
+
+- Se exponen contextos de renderizado y opciones de renderer y focusBounds para DevTools.
+- Las concesiones de slots batch ofrecen `setGeometry(geometry, owner?)` y `readSnapshot(owner?)`. La instantánea copia la matriz local y la visibilidad. La geometría solo se conoce si se estableció mediante la concesión. Una concesión obsoleta o un propietario incorrecto no puede leer ni modificar el slot.
+
 ## 0.2.0
 
 - Añade la política compartida opcional de selección por tap para roots 3D directos. Comprueba el mismo pointer y el umbral de movimiento en píxeles CSS, y suprime la selección tras arrastrar, cancelar o soltar fuera del root. `pointerdown` sigue siendo el valor predeterminado.

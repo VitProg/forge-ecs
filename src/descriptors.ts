@@ -17,6 +17,8 @@ export interface EntityGID {
 export interface DescriptorOptions {
     readonly name?: string;
 
+    readonly description?: string;
+
     readonly stableId?: string;
 }
 

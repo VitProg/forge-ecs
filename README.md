@@ -37,6 +37,7 @@ ForgeECS provides worlds, entities, components, queries, systems, features, even
 - `@forge-ecs/core` provides the typed ECS runtime and declarations.
 - `@forge-ecs/eslint-plugin` provides ESLint rules for ForgeECS code.
 - `@forge-ecs/examples` runs the executable example programs.
+- [ForgeECS DevTools](docs/en/devtools.md) adds a read-only Chrome inspection panel and optional development adapter, distributed free through GitHub Releases.
 - [`@forge-ecs/utility-ai`](packages/utility-ai/README.md) provides typed utility-based action selection.
 - [`@forge-ecs/spatial`](packages/spatial/README.md) provides 2D point-center proximity queries.
 - [`@forge-ecs/ik`](packages/ik/README.md) provides a standalone, constraint-aware 2D FABRIK solver.

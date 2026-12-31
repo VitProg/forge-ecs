@@ -1,6 +1,6 @@
 # @forge-ecs/pixi
 
-Version 0.2.0 of `@forge-ecs/pixi` connects ForgeECS entities to PixiJS 8 display trees and targets `@forge-ecs/core` 0.5. It provides typed per-entity view references, model factories, visibility and transform synchronization, pointer selection requests, and cleanup during component deletion, entity destruction, reset, or world disposal.
+Version 0.2.1 of `@forge-ecs/pixi` connects ForgeECS entities to PixiJS 8 display trees and targets `@forge-ecs/core` 0.5. It provides typed per-entity view references, model factories, visibility and transform synchronization, pointer selection requests, and cleanup during component deletion, entity destruction, reset, or world disposal.
 
 ## Quick start
 
@@ -80,3 +80,7 @@ pnpm --filter @forge-ecs/pixi test
 pnpm --filter @forge-ecs/pixi example
 pnpm --filter @forge-ecs/pixi example:browser:build
 ```
+
+## Rendering diagnostics
+
+Features expose world-owned runtime contexts through `PixiRenderContexts` / `Pixi3DRenderContexts`. Pass `renderer` for screen-space picking and, for 3D, `view` for camera projection. Optional `focusBounds` delegates explicit framing to the application camera or viewport controller. The contexts are runtime-only and become inactive when the world releases them. The optional [Pixi DevTools integration](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) discovers them without changing the rendering pipeline.

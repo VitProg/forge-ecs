@@ -1,4 +1,9 @@
 import {
+    PixiRenderContexts,
+    createPixiRenderContextList,
+    type PixiRenderContext,
+} from './render-context.js';
+import {
     all,
     component,
     createFeature,
@@ -9,7 +14,13 @@ import {
     type CallOnceSystem,
     type SystemFunction,
 } from '@forge-ecs/core';
-import type { Container, FederatedPointerEvent, Sprite } from 'pixi.js';
+import type { Container, FederatedPointerEvent, Sprite, Renderer } from 'pixi.js';
+
+export {
+    PixiRenderContexts,
+    FORGE_RENDER_CONTEXTS,
+    type PixiRenderContext,
+} from './render-context.js';
 import {
     createPointerSelectionGesture,
     type PointerSelectionPolicy,
@@ -180,6 +191,10 @@ export const PixiVisible = component<PixiVisibleData>(
 export interface PixiFeatureBaseOptions {
     /** World-owned parent container, supplied when composing this world's feature. */
     readonly parent: Container;
+    /** Optional renderer for canvas inspection and coordinate mapping. */
+    readonly renderer?: Renderer;
+    /** Application-owned camera controller for explicit diagnostic focus. */
+    readonly focusBounds?: PixiRenderContext['focusBounds'];
     /** Enables selection requests for roots and the optional background target. Defaults to true. */
     readonly picking?: boolean;
     /** Pointer gesture policy and optional interactive background target. */
@@ -647,6 +662,39 @@ function createPixiFeatureWithReader(
     validatePixiSelectionOptions(options.selection);
 
     return createFeature({
+        registerServices(world) {
+            const context: PixiRenderContext = {
+                kind: 'pixi-2d',
+                parent: options.parent,
+                readTransform,
+                active: true,
+                ...(options.focusBounds ? { focusBounds: options.focusBounds } : {}),
+                viewFor: (entity) => {
+                    return entity.tryGet(PixiView)?.root;
+                },
+                eachView: (world, visit) => {
+                    world.query(all(PixiView))
+                        .forEach((entity) => {
+                            const root = entity.tryGet(PixiView)?.root;
+
+                            if (root) {
+                                visit(entity, root);
+                            }
+                        });
+                },
+                ...(options.renderer ? { renderer: options.renderer } : {}),
+            };
+            const contexts = world.tryGetResource(PixiRenderContexts);
+
+            if (contexts) {
+                contexts.push(context);
+            } else {
+                world.setResource(
+                    PixiRenderContexts,
+                    createPixiRenderContextList([context]),
+                );
+            }
+        },
         registerTypes(world) {
             world.types.component(PixiVisual);
             world.types.component(PixiView);

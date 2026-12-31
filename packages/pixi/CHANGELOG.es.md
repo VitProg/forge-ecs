@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.2.1
+
+- Se exponen contextos de renderizado y opciones de renderer y focusBounds para DevTools.
+
 ## 0.2.0
 
 - Añade una política opcional de selección por tap con umbral de movimiento compartido en píxeles CSS, comprobación del mismo pointer y supresión tras arrastrar, cancelar o soltar fuera del root. Se conserva `pointerdown` como comportamiento predeterminado.
