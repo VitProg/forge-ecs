@@ -10,6 +10,10 @@ ForgeECS — библиотека на TypeScript для игровой логи
 
 Если нужен доступ к entity вместе с данными, начните с forEachEntityComponents/forEachStableEntityComponents в разделе запросов. Если нужен for...of — используйте query напрямую, iterate или iterateComponents.
 
+## Дополнительные пакеты
+
+[ForgeECS DevTools](devtools.md) — панель Chrome для инспекции миров, сущностей, запросов, ресурсов, состояний, событий и систем. В руководстве со скриншотами описаны бесплатная установка из GitHub, подключение только в development и ручное обновление. [Скачать расширение и адаптер](https://github.com/VitProg/forge-ecs-devtools/releases).
+
 ## Дополнительные справки
 
 | Документ                                     | Назначение                                                    |

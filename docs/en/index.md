@@ -10,6 +10,10 @@ For an introduction, read [core concepts](01-concepts.md), [installation](02-ins
 
 If a callback needs both an entity and its data, start with `forEachEntityComponents` or `forEachStableEntityComponents` in the queries chapter. For `for...of`, use the query directly, `iterate`, or `iterateComponents`.
 
+## Optional packages
+
+[ForgeECS DevTools](devtools.md) adds a read-only Chrome panel for worlds, entities, queries, resources, state, events and systems. Follow the illustrated guide for free GitHub installation, development-only integration and manual updates. [Download the extension and adapter](https://github.com/VitProg/forge-ecs-devtools/releases).
+
 ## Additional references
 
 | Document                                   | Purpose                                                        |

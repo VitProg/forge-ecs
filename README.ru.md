@@ -37,6 +37,7 @@ ForgeECS предоставляет миры, сущности, компонен
 - `@forge-ecs/core` содержит типизированную ECS-библиотеку и декларации.
 - `@forge-ecs/eslint-plugin` предоставляет правила ESLint для ForgeECS.
 - `@forge-ecs/examples` запускает исполняемые примеры.
+- [ForgeECS DevTools](docs/ru/devtools.md) — панель Chrome и дополнительный development-адаптер с бесплатной установкой из GitHub Releases.
 - [`@forge-ecs/utility-ai`](packages/utility-ai/README.ru.md) добавляет типизированный выбор действий на основе Utility AI.
 - [`@forge-ecs/spatial`](packages/spatial/README.ru.md) предоставляет 2D-поиск ближайших точечных сущностей.
 - [`@forge-ecs/ik`](packages/ik/README.ru.md) предоставляет независимый 2D FABRIK solver с ограничениями суставов.
