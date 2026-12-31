@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Container, Sprite, Texture } from 'pixi.js';
-import { component, createWorld } from '@forge-ecs/core';
+import { all, component, createWorld } from '@forge-ecs/core';
 import {
     createPixiFeature,
     PixiSelectionRequest,
@@ -176,6 +176,116 @@ test('entity clone and copy recreate independent Pixi roots without taking origi
     assert.equal(originalRoot.destroyed, false);
     original.destroy();
     assert.equal(originalRoot.destroyed, true);
+    world.dispose();
+});
+
+test('snapshot rebind recreates runtime views from serializable prefab identifiers', () => {
+    const stage = new Container();
+    const world = createWorld();
+    const SnapshotPosition = component(
+        () => {
+            return { x: 0, y: 0 };
+        },
+        {
+            name: 'test.snapshot-position',
+            stableId: '@forge-ecs/pixi-test/snapshot-position@1',
+        },
+    );
+    const VisualPrefab = component(
+        () => {
+            return { prefabId: 'marker' };
+        },
+        {
+            name: 'test.visual-prefab',
+            stableId: '@forge-ecs/pixi-test/visual-prefab@1',
+        },
+    );
+    const roots = [];
+    const prefabFactories = {
+        marker() {
+            const root = new Sprite(Texture.WHITE);
+
+            roots.push(root);
+
+            return root;
+        },
+    };
+
+    world.types.component(VisualPrefab);
+    world.features.add(
+        createPixiFeature({
+            parent: stage,
+            position: SnapshotPosition,
+        }),
+    );
+    world.initialize();
+
+    const entity = world.newEntity()
+        .set(SnapshotPosition, { x: 4, y: 7 })
+        .set(VisualPrefab, { prefabId: 'marker' })
+        .set(PixiVisual, {
+            create: () => {
+                return prefabFactories.marker();
+            },
+        });
+
+    world.render(0);
+    const originalRoot = entity.read(PixiView).root;
+
+    assert.ok(originalRoot);
+    assert.equal(originalRoot.listenerCount('pointerdown'), 1);
+
+    world.query(all(PixiView))
+        .forEach((current) => {
+            current.delete(PixiView);
+        });
+    world.query(all(PixiVisual))
+        .forEach((current) => {
+            current.delete(PixiVisual);
+        });
+
+    assert.equal(originalRoot.destroyed, true);
+    assert.equal(originalRoot.listenerCount('pointerdown'), 0);
+    assert.equal(Texture.WHITE.destroyed, false);
+
+    const snapshot = world.save();
+
+    world.load(snapshot);
+    const rebindVisuals = () => {
+        world.query(all(SnapshotPosition, VisualPrefab))
+            .forEach((current) => {
+                const prefabId = current.read(VisualPrefab).prefabId;
+                const factory = prefabFactories[prefabId];
+
+                assert.ok(factory, `unknown prefab identifier ${prefabId}`);
+                current.set(PixiVisual, {
+                    create: () => {
+                        return factory();
+                    },
+                });
+            });
+    };
+
+    rebindVisuals();
+    world.render(0);
+
+    const restoredEntity = world.query(all(SnapshotPosition, VisualPrefab))
+        .first();
+    const restoredRoot = restoredEntity?.read(PixiView).root;
+
+    assert.ok(restoredEntity);
+    assert.ok(restoredRoot);
+    assert.notEqual(restoredRoot, originalRoot);
+    assert.equal(restoredRoot.x, 4);
+    assert.equal(restoredRoot.y, 7);
+    assert.equal(restoredRoot.listenerCount('pointerdown'), 1);
+    assert.equal(stage.children.length, 1);
+    assert.equal(Texture.WHITE.destroyed, false);
+
+    restoredEntity.destroy();
+    assert.equal(restoredRoot.destroyed, true);
+    assert.equal(restoredRoot.listenerCount('pointerdown'), 0);
+    assert.equal(Texture.WHITE.destroyed, false);
     world.dispose();
 });
 
