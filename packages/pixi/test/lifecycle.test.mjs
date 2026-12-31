@@ -4,6 +4,7 @@ import { Container, Sprite, Texture } from 'pixi.js';
 import { all, component, createWorld } from '@forge-ecs/core';
 import {
     createPixiFeature,
+    PixiSelectionClearRequest,
     PixiSelectionRequest,
     PixiView,
     PixiVisual,
@@ -418,6 +419,65 @@ test('emits exact EntityGID selection requests and unregisters the Pixi listener
     entity.delete(PixiView);
     assert.equal(root.listenerCount('pointerdown'), 0);
     world.dispose();
+});
+
+test('tap selection suppresses drags and clears only an explicit background target', () => {
+    const stage = new Container();
+    const originalEventMode = stage.eventMode;
+    const world = createWorld();
+    const received = [];
+    const cleared = [];
+
+    world.types.component(Position);
+
+    world.features.add(
+        createPixiFeature({
+            parent: stage,
+            readTransform: () => {
+                return { x: 0, y: 0 };
+            },
+            selection: {
+                gesture: { mode: 'tap', movementThresholdPx: 5 },
+                backgroundTarget: stage,
+            },
+        }),
+    );
+    world.systems.addEventReceiver(PixiSelectionRequest, (request) => {
+        received.push(request.target);
+    });
+    world.systems.addEventReceiver(PixiSelectionClearRequest, () => {
+        cleared.push(true);
+    });
+    world.initialize();
+    const root = new Container();
+    const entity = addView(world, root);
+
+    world.render(0);
+
+    root.emit('pointerdown', { pointerId: 3, global: { x: 1, y: 1 } });
+    root.emit('pointermove', { pointerId: 3, global: { x: 7, y: 1 } });
+    root.emit('pointerup', { pointerId: 3, global: { x: 1, y: 1 } });
+    root.emit('pointerdown', { pointerId: 4, global: { x: 1, y: 1 } });
+    root.emit('pointercancel', { pointerId: 4, global: { x: 1, y: 1 } });
+    root.emit('pointerup', { pointerId: 4, global: { x: 1, y: 1 } });
+    root.emit('pointerdown', { pointerId: 7, global: { x: 1, y: 1 } });
+    root.emit('pointerupoutside', { pointerId: 7, global: { x: 1, y: 1 } });
+    root.emit('pointerdown', { pointerId: 8, global: { x: 3, y: 3 } });
+    root.emit('pointerup', { pointerId: 8, global: { x: 7, y: 3 } });
+    stage.emit('pointerdown', { pointerId: 5, global: { x: 2, y: 2 }, target: root });
+    stage.emit('pointerup', { pointerId: 5, global: { x: 2, y: 2 }, target: root });
+    stage.emit('pointerdown', { pointerId: 6, global: { x: 2, y: 2 }, target: stage });
+    stage.emit('pointerup', { pointerId: 6, global: { x: 2, y: 2 }, target: stage });
+    world.update(0);
+
+    assert.deepEqual(received, [entity.gid]);
+    assert.deepEqual(cleared, [true]);
+    assert.equal(stage.eventMode, originalEventMode);
+    assert.equal(stage.listenerCount('pointerdown'), 1);
+    world.dispose();
+    assert.equal(stage.listenerCount('pointerdown'), 0);
+    assert.equal(root.listenerCount('pointerdown'), 0);
+    assert.equal(entity.isAlive, false);
 });
 
 test('rejects a factory returning a root already owned by another view without destroying it', () => {

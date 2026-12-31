@@ -1,6 +1,6 @@
 # @forge-ecs/pixi
 
-`@forge-ecs/pixi` conecta las entidades de ForgeECS con los árboles de visualización de PixiJS 8. Proporciona referencias tipadas a vistas por entidad, fábricas de modelos, sincronización de visibilidad y transformaciones, solicitudes de selección con el puntero y limpieza al eliminar componentes, destruir entidades, reiniciar o liberar el mundo.
+La versión 0.2.1 de `@forge-ecs/pixi` conecta las entidades de ForgeECS con los árboles de visualización de PixiJS 8 y está dirigida a `@forge-ecs/core` 0.5. Proporciona referencias tipadas a vistas por entidad, fábricas de modelos, sincronización de visibilidad y transformaciones, solicitudes de selección con el puntero y limpieza al eliminar componentes, destruir entidades, reiniciar o liberar el mundo.
 
 ## Inicio rápido
 
@@ -44,7 +44,9 @@ Cada feature recibe su contenedor padre al componerla. Usa instancias de feature
 
 ## Selección con el puntero
 
-La selección está activada de forma predeterminada. Cada raíz creada obtiene `eventMode = 'static'` y un listener `pointerdown`. El listener envía `PixiSelectionRequest` con el `EntityGID` exacto e inmutable. Registra un receptor ECS para el evento, resuelve el objetivo con `world.resolve(request.target)` y actualiza los componentes de selección propiedad de la aplicación. Al eliminar `PixiView`, también se elimina el listener de Pixi. Usa `picking: false` para desactivar este comportamiento.
+La selección está activada de forma predeterminada. Cada root recibe `eventMode = 'static'` y envía `PixiSelectionRequest` con su `EntityGID` exacto e inmutable. `selection.gesture` usa `pointerdown` de forma predeterminada para seleccionar inmediatamente. Para seleccionar con tap, configura `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. El tracker compartido requiere que el mismo pointer baje y suba, suprime cancelaciones y liberaciones fuera del root, y bloquea el gesto si supera el umbral en píxeles CSS.
+
+Para limpiar la selección al tocar el fondo, pasa un objeto interactivo en `selection.backgroundTarget`. El adaptador envía un evento separado `PixiSelectionClearRequest` cuando recibe su propio gesto. No cambia su `eventMode` ni `hitArea`. Un evento propagado desde un hijo no limpia la selección porque su `event.target` es el hijo. `PixiSelectionRequest.target` siempre contiene el `EntityGID` exacto. La aplicación resuelve el GID, conserva el estado de selección y procesa por separado la solicitud de limpieza. Al eliminar `PixiView`, se quitan sus listeners. `picking: false` desactiva solicitudes de roots y del fondo.
 
 `PixiSelectionRequest` es un descriptor de evento. No es un componente de selección y no conserva modelos ni entidades. La aplicación decide qué significa la selección.
 
@@ -78,3 +80,7 @@ pnpm --filter @forge-ecs/pixi test
 pnpm --filter @forge-ecs/pixi example
 pnpm --filter @forge-ecs/pixi example:browser:build
 ```
+
+## Diagnóstico de renderizado
+
+Las funcionalidades exponen contextos de ejecución del mundo mediante `PixiRenderContexts` / `Pixi3DRenderContexts`. Pase `renderer` para la selección en pantalla y `view` para la proyección de cámara 3D. `focusBounds` delega el encuadre explícito al controlador de cámara o viewport de la aplicación. Los contextos son temporales y se desactivan al liberar el mundo. La [integración opcional de Pixi DevTools](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) los descubre sin cambiar el renderizado.

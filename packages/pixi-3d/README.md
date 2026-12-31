@@ -1,6 +1,6 @@
 # @forge-ecs/pixi-3d
 
-Typed lifecycle and render synchronization between ForgeECS and PixiJS 3D. The package targets `@forge-ecs/core` 0.5 and `@pixi/3d` 0.2.1 with PixiJS 8.
+Typed lifecycle and render synchronization between ForgeECS and PixiJS 3D. Version 0.2.1 targets `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2, and `@pixi/3d` 0.2.1 with PixiJS 8.
 
 ## Direct 3D roots
 
@@ -27,19 +27,25 @@ Static roots synchronize at creation and when marked with `markPixi3DDirty`. `se
 
 ## Picking and selection
 
-Picking is enabled for direct roots by default. Each root receives Pixi 3D `eventMode = 'static'` and a `pointerdown` listener. The listener sends `Pixi3DSelectionRequest` with the exact immutable `EntityGID`, including world, epoch, id, and generation. Register an event receiver to resolve the target in its current world:
+Picking is enabled for direct roots by default. Each root receives Pixi 3D `eventMode = 'static'` and sends `Pixi3DSelectionRequest` with its exact immutable `EntityGID`, including world, epoch, id, and generation. The default `selection.gesture` is `pointerdown`, preserving immediate selection. Opt into a tap with `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. The shared tracker requires the same pointer to go down and up, suppresses cancelled and outside releases, and permanently suppresses a gesture after movement exceeds the CSS-pixel threshold.
+
+Set `selection.backgroundTarget` to an interactive 3D display object to receive the separate `Pixi3DSelectionClearRequest` event on its own gesture. The adapter does not change that object's `eventMode` or hit area. A bubbled event from a child does not clear selection because its 3D event target is the child. `Pixi3DSelectionRequest.target` always remains an exact `EntityGID`. Consumers resolve the GID and own selection state, and handle the clear event separately:
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
     const entity = ecs.resolve(request.target);
 
     if (entity) {
         entity.setTag(Selected);
     }
 });
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+});
 ```
 
-The view component owns the pointer handler. Entity deletion, view deletion, reset, and world disposal unregister it. Cloned views start empty and receive a listener for their recreated root, so events from a clone carry its own exact GID. Set `picking: false` on `createPixi3DFeature` to disable direct-root listeners.
+The view component owns root listeners. Entity deletion, view deletion, reset, and world disposal unregister them. The background listener is removed with its system during world disposal. Cloned views start empty and receive listeners for their recreated root, so events from a clone carry its own exact GID. Set `picking: false` on `createPixi3DFeature` to disable root and background requests.
 
 Per-slot picking for `BatchedMesh3D` is not supported. The installed engine exposes pointer targets at the `BatchedMesh3D` container level but its pointer payload and public batch API do not identify an instance slot. Batch selection therefore cannot be mapped to an ECS entity without an external hit-testing adapter.
 
@@ -88,3 +94,9 @@ For the complete example with movement, selection, visibility, deletion, and int
 Pixi roots, pointer listeners, and factory functions are runtime data. Keep a serializable application-owned prefab identifier component with a stable ID on each visual entity. Before saving, remove `Pixi3DView` and `Pixi3DVisual`; view cleanup removes listeners and roots while preserving shared geometry and material. Then call `world.save()`. After `world.load(snapshot)`, query the prefab identifiers, resolve each one in the application's factory registry, and set a new `Pixi3DVisual` with `setPixi3DVisual`. The feature's render system creates new roots on the next `world.render(0)`. The runnable `examples/minimal.ts` demonstrates this explicit direct-root rebind. It does not serialize runtime objects or provide automatic universal restoration.
 
 Batch slot leases are also runtime data. After loading, allocate fresh leases from the application's `Pixi3DBatchSlotPool` and assign them separately. This package does not automatically restore batch slots. Cloned runtime view and slot components are empty so they cannot double-own a display object or lease.
+
+## Rendering diagnostics
+
+Features expose world-owned runtime contexts through `PixiRenderContexts` / `Pixi3DRenderContexts`. Pass `renderer` for screen-space picking and, for 3D, `view` for camera projection. Optional `focusBounds` delegates explicit framing to the application camera or viewport controller. The contexts are runtime-only and become inactive when the world releases them. The optional [Pixi DevTools integration](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) discovers them without changing the rendering pipeline.
+
+Batch leases provide `setGeometry(geometry, owner?)` and `readSnapshot(owner?)`. A snapshot copies the batch-local matrix and visibility, and reports geometry only when set through the lease. Stale leases or mismatched owners cannot read or modify the slot.

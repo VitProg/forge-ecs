@@ -1,6 +1,6 @@
 # @forge-ecs/pixi
 
-`@forge-ecs/pixi` connects ForgeECS entities to PixiJS 8 display trees. It provides typed per-entity view references, model factories, visibility and transform synchronization, pointer selection requests, and cleanup during component deletion, entity destruction, reset, or world disposal.
+Version 0.2.1 of `@forge-ecs/pixi` connects ForgeECS entities to PixiJS 8 display trees and targets `@forge-ecs/core` 0.5. It provides typed per-entity view references, model factories, visibility and transform synchronization, pointer selection requests, and cleanup during component deletion, entity destruction, reset, or world disposal.
 
 ## Quick start
 
@@ -44,7 +44,9 @@ Each feature receives its parent container at composition time. Separate worlds 
 
 ## Picking
 
-Picking is enabled by default. Each created root gets Pixi's `eventMode = 'static'` and a `pointerdown` listener. The listener sends `PixiSelectionRequest` with the exact immutable `EntityGID`. Register an ECS event receiver to resolve the target with `world.resolve(request.target)` and update application-owned selection components. Removing the `PixiView` also removes the Pixi listener. Set `picking: false` to disable this behavior.
+Picking is enabled by default. Each created root gets Pixi's `eventMode = 'static'` and sends `PixiSelectionRequest` with its exact immutable `EntityGID`. The default `selection.gesture` is `pointerdown`, preserving immediate selection. Opt into a tap with `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. The shared tap tracker requires the same pointer to go down and up, suppresses cancelled and outside releases, and permanently suppresses a gesture after movement exceeds the CSS-pixel threshold.
+
+Set `selection.backgroundTarget` to an interactive display object to receive `PixiSelectionClearRequest` on its own gesture. The adapter does not change that object's `eventMode` or `hitArea`. A bubbled event from a child does not clear selection because its event target is the child. `PixiSelectionRequest.target` always remains an exact `EntityGID`. Consumers resolve the GID and own selection state, and handle the separate clear event when they want to deselect. Removing the `PixiView` unregisters its pointer listeners. `picking: false` disables root and background requests.
 
 `PixiSelectionRequest` is an event descriptor. It is not a selection component and does not retain models or entities. Consumers decide what selection means for their application.
 
@@ -78,3 +80,7 @@ pnpm --filter @forge-ecs/pixi test
 pnpm --filter @forge-ecs/pixi example
 pnpm --filter @forge-ecs/pixi example:browser:build
 ```
+
+## Rendering diagnostics
+
+Features expose world-owned runtime contexts through `PixiRenderContexts` / `Pixi3DRenderContexts`. Pass `renderer` for screen-space picking and, for 3D, `view` for camera projection. Optional `focusBounds` delegates explicit framing to the application camera or viewport controller. The contexts are runtime-only and become inactive when the world releases them. The optional [Pixi DevTools integration](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) discovers them without changing the rendering pipeline.

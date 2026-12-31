@@ -10,6 +10,7 @@ import {
 import { Application, Sprite, Texture } from 'pixi.js';
 import {
     createPixiFeature,
+    PixiSelectionClearRequest,
     PixiSelectionRequest,
     PixiVisible,
     PixiVisual,
@@ -36,6 +37,8 @@ await app.init({
     resizeTo: canvasHost,
 });
 canvasHost.appendChild(app.canvas);
+app.stage.eventMode = 'static';
+app.stage.hitArea = app.screen;
 
 world.features.add(
     createFeature({
@@ -53,6 +56,10 @@ world.features.add(
         parent: app.stage,
         position: Position,
         rotation: Rotation,
+        selection: {
+            gesture: { mode: 'tap', movementThresholdPx: 5 },
+            backgroundTarget: app.stage,
+        },
     }),
 );
 world.systems.addUpdate((dt, ecs) => {
@@ -95,6 +102,13 @@ world.systems.addEventReceiver(PixiSelectionRequest, (request, ecs) => {
 
     entity.setTag(Selected);
     status.textContent = `Selected entity ${request.target.id}, generation ${request.target.generation}`;
+});
+world.systems.addEventReceiver(PixiSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
+    status.textContent = 'Selection cleared.';
 });
 world.initialize();
 

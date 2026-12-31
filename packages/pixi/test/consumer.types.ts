@@ -12,12 +12,15 @@ import {
     createPixiCreateSystem,
     createPixiFeature,
     createPixiSyncSystem,
+    createPointerSelectionGesture,
+    PixiSelectionClearRequest,
     PixiSelectionRequest,
     PixiView,
     PixiVisible,
     PixiVisual,
     setPixiVisual,
     type PixiFeatureOptions,
+    type PixiSelectionClearRequestData,
     type PixiSelectionRequestData,
 } from '@forge-ecs/pixi';
 
@@ -48,6 +51,9 @@ ecs.systems.addEventReceiver(PixiSelectionRequest, (request, world) => {
 
     selected?.setTag(Selected);
 });
+ecs.systems.addEventReceiver(PixiSelectionClearRequest, () => {
+    return undefined;
+});
 ecs.initialize();
 
 const entity = ecs
@@ -68,11 +74,17 @@ entity.gid satisfies EntityGID;
 const root: Container | Sprite | undefined = entity.read(PixiView).root;
 const visible = entity.read(PixiVisible).visible;
 const selection: PixiSelectionRequestData = { target: entity.gid };
+const clearedSelection: PixiSelectionClearRequestData = {};
 const options: PixiFeatureOptions = {
     parent: stage,
     position: Position,
     rotation: Rotation,
+    selection: {
+        gesture: { mode: 'tap', movementThresholdPx: 5 },
+        backgroundTarget: stage,
+    },
 };
+const pointerGesture = createPointerSelectionGesture(5);
 const createSystem = createPixiCreateSystem(stage);
 const syncSystem = createPixiSyncSystem((current) => {
     const position = current.tryGet(Position);
@@ -93,8 +105,10 @@ const badBinding = createPixiFeature({ parent: stage, position: BadPosition });
 void createSystem;
 void syncSystem;
 void root;
+void pointerGesture;
 void visible;
 void selection;
+void clearedSelection;
 void invalidSelection;
 void invalidFeature;
 void badBinding;

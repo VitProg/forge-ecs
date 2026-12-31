@@ -1,5 +1,7 @@
 # @forge-ecs/pixi-3d
 
+Версия 0.2.1 связывает ForgeECS с PixiJS 3D и использует `@forge-ecs/core` 0.5, `@forge-ecs/pixi` 0.2 и `@pixi/3d` 0.2.1 при PixiJS 8.
+
 Пакет связывает ForgeECS с 3D-сценой PixiJS через типизированные view-компоненты и синхронизацию жизненного цикла. Требуются `@forge-ecs/core` 0.5, `@pixi/3d` 0.2.1 и PixiJS 8.
 
 ## Прямые 3D roots
@@ -20,19 +22,25 @@ createPixi3DFeature({ parent, position: Position3D, rotation: Rotation3D });
 
 ## Picking и selection
 
-Picking direct roots включён по умолчанию. Root получает `eventMode = 'static'` и обработчик `pointerdown`. Обработчик отправляет `Pixi3DSelectionRequest` с точным `EntityGID`, включая world, epoch, id и generation. Получатель может разрешить цель в актуальном мире:
+Picking direct roots включён по умолчанию. Root получает Pixi 3D `eventMode = 'static'` и отправляет `Pixi3DSelectionRequest` с точным `EntityGID`, включая world, epoch, id и generation. По умолчанию `selection.gesture` равен `pointerdown`, сохраняя немедленный выбор. Для tap укажите `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. Общий tracker требует down и up одного pointer, подавляет cancel и отпускание вне root, а после превышения порога в CSS-пикселях окончательно подавляет выбор для жеста.
+
+Передайте интерактивный 3D объект в `selection.backgroundTarget`, чтобы получать отдельное событие `Pixi3DSelectionClearRequest` по его собственному жесту. Адаптер не меняет `eventMode` или hit area объекта. Всплывшее событие от ребёнка не очищает выбор, так как 3D event target указывает на ребёнка. `Pixi3DSelectionRequest.target` всегда содержит точный `EntityGID`. Приложение разрешает GID, хранит состояние выбора и отдельно обрабатывает запрос очистки:
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
     const entity = ecs.resolve(request.target);
 
     if (entity) {
         entity.setTag(Selected);
     }
 });
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+});
 ```
 
-Обработчик хранится в компоненте view и снимается при удалении view или сущности, `World.reset()` и `World.dispose()`. Клонированный view пустой, а созданный для копии root получает собственный обработчик и GID. Чтобы отключить picking direct roots, укажите `picking: false` в `createPixi3DFeature`.
+Root listeners хранятся в компоненте view и снимаются при удалении view или сущности, `World.reset()` и `World.dispose()`. Listener фона снимается системой при освобождении world. Клонированный view пустой, а созданный для копии root получает собственные listeners и GID. `picking: false` отключает запросы root и фона.
 
 Picking отдельных `BatchedMesh3D` slots не поддерживается. Установленный engine сообщает pointer target на уровне контейнера batch, но публичный API событий и batch не возвращает индекс instance. Без внешнего hit-testing адаптера сопоставить batch hit с ECS-сущностью нельзя.
 
@@ -49,3 +57,9 @@ Batch synchronizer записывает матрицу с translation, полн�
 Pixi roots, pointer listeners и factory-функции относятся к runtime-данным. Храните serializable prefab identifier в компоненте приложения со stable ID. Перед сохранением удалите `Pixi3DView` и `Pixi3DVisual`: cleanup view снимает listeners и удаляет roots, сохраняя общую geometry и material. Затем вызовите `world.save()`. После `world.load(snapshot)` найдите prefab identifiers, выберите factory из registry приложения и задайте новый `Pixi3DVisual` через `setPixi3DVisual`. Система feature создаст новые roots при следующем `world.render(0)`. Запускаемый `examples/minimal.ts` показывает этот явный rebind для direct roots. Runtime-объекты не сериализуются, универсального автоматического восстановления нет.
 
 Batch slot leases тоже являются runtime-данными. После загрузки отдельно создайте новые leases через `Pixi3DBatchSlotPool` приложения и назначьте их сущностям. Пакет не восстанавливает batch slots автоматически. Clone hooks оставляют runtime view и slot компоненты пустыми, чтобы не было двойного владения объектом или lease.
+
+## Диагностика рендеринга
+
+Фичи предоставляют runtime-контексты мира через `PixiRenderContexts` / `Pixi3DRenderContexts`. Передайте `renderer` для экранного выбора и `view` для проекции камеры в 3D. Необязательный `focusBounds` передаёт явное кадрирование контроллеру камеры или viewport приложения. Контексты существуют только во время выполнения и деактивируются при освобождении мира. Необязательная [интеграция Pixi DevTools](https://www.npmjs.com/package/@forge-ecs/devtools-pixi) обнаруживает их без изменения рендеринга.
+
+Аренда batch-слота предоставляет `setGeometry(geometry, owner?)` и `readSnapshot(owner?)`. Снимок копирует локальную матрицу и видимость. Геометрия известна только после установки через аренду. Устаревшая аренда и несовпадающий владелец не могут читать или менять слот.

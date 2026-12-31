@@ -1,6 +1,6 @@
 {
     "name": "@forge-ecs/pixi-3d",
-    "version": "0.1.1",
+    "version": "0.2.1",
     "private": false,
     "type": "module",
     "author": "VitProg",
@@ -52,6 +52,9 @@
         "example:browser": "vite --config examples/browser/vite.config.ts --host 127.0.0.1",
         "example:browser:build": "vite build --config examples/browser/vite.config.ts",
         "prepack": "corepack pnpm run build"
+    },
+    "dependencies": {
+        "@forge-ecs/pixi": "workspace:^0.2.0"
     },
     "peerDependencies": {
         "@forge-ecs/core": "^0.5.0",

@@ -7,11 +7,12 @@ import {
     numericComponent,
     tag,
 } from '@forge-ecs/core';
-import { CubeGeometry, FlatMaterial, Mesh3D, View3D } from '@pixi/3d';
+import { CubeGeometry, FlatMaterial, Mesh3D, PlaneGeometry, View3D } from '@pixi/3d';
 import { Application } from 'pixi.js';
 import {
     createPixi3DFeature,
     Pixi3DDynamic,
+    Pixi3DSelectionClearRequest,
     Pixi3DSelectionRequest,
     Pixi3DVisual,
     Pixi3DVisible,
@@ -51,6 +52,19 @@ view.camera.position.set(8, 9, 12);
 view.camera.lookAt({ x: 0, y: 0, z: 0 });
 app.stage.addChild(view);
 
+const geometry = new CubeGeometry();
+const material = new FlatMaterial({ baseColor: '#49d5a4' });
+const backgroundGeometry = new PlaneGeometry({ width: 24, height: 24 });
+const backgroundMaterial = new FlatMaterial({ baseColor: '#24324a' });
+const backgroundTarget = new Mesh3D({
+    geometry: backgroundGeometry,
+    material: backgroundMaterial,
+    eventMode: 'static',
+});
+backgroundTarget.rotation.x = -Math.PI / 2;
+backgroundTarget.position.y = -0.75;
+view.root.addChild(backgroundTarget);
+
 const world = createWorld();
 
 world.features.add(
@@ -75,6 +89,10 @@ world.features.add(
         previousPosition: PreviousPosition,
         previousRotation: Heading,
         previousHeight: PreviousHeight,
+        selection: {
+            gesture: { mode: 'tap', movementThresholdPx: 5 },
+            backgroundTarget,
+        },
     }),
 );
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
@@ -93,6 +111,13 @@ world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
     entity.setTag(Selected);
     status.textContent = `Selected entity ${request.target.id}, generation ${request.target.generation}`;
 });
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
+    status.textContent = 'Selection cleared.';
+});
 world.systems.addUpdate((dt, ecs) => {
     ecs.query(all(Position, PreviousPosition, Velocity))
         .forEach((entity) => {
@@ -108,9 +133,6 @@ world.systems.addUpdate((dt, ecs) => {
         });
 });
 world.initialize();
-
-const geometry = new CubeGeometry();
-const material = new FlatMaterial({ baseColor: '#49d5a4' });
 
 for (let index = 0; index < 8; index++) {
     const entity = world.newEntity()
@@ -159,4 +181,6 @@ window.addEventListener('beforeunload', () => {
     app.destroy();
     geometry.destroy();
     material.destroy();
+    backgroundGeometry.destroy();
+    backgroundMaterial.destroy();
 });

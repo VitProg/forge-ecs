@@ -11,6 +11,7 @@ import {
     planarAngleToYaw,
     Pixi3DBatchSlot,
     Pixi3DDynamic,
+    Pixi3DSelectionClearRequest,
     Pixi3DSelectionRequest,
     Pixi3DVisible,
     Pixi3DView,
@@ -571,6 +572,77 @@ test('direct-root picking emits exact entity GIDs and removes clone listeners in
     assert.equal(roots[1]?.destroyed, true);
     original.destroy();
     world.dispose();
+    parent.destroy();
+});
+
+test('tap selection suppresses drags and clears only an explicit 3D background target', () => {
+    const parent = new Container3D();
+    const originalEventMode = parent.eventMode;
+    const world = createWorld();
+    const received = [];
+    const cleared = [];
+
+    world.types.component(CurrentPose)
+        .component(PreviousPose);
+    world.features.add(
+        createPixi3DFeature({
+            parent,
+            readPose: (entity) => {
+                return readPose(entity);
+            },
+            readPreviousPose: (entity) => {
+                return readPose(entity, PreviousPose);
+            },
+            getAlpha: () => {
+                return 1;
+            },
+            mapPose: mapLogicalXYToWorldXZ,
+            selection: {
+                gesture: { mode: 'tap', movementThresholdPx: 5 },
+                backgroundTarget: parent,
+            },
+        }),
+    );
+    world.systems.addEventReceiver(Pixi3DSelectionRequest, (request) => {
+        received.push(request.target);
+    });
+    world.systems.addEventReceiver(Pixi3DSelectionClearRequest, () => {
+        cleared.push(true);
+    });
+    world.initialize();
+    const root = new Mesh3D();
+    const entity = addRoot(world, root, { x: 0, y: 0 });
+
+    world.render(0);
+
+    root.emit('pointerdown', { pointerId: 3, global: { x: 1, y: 1 } });
+    root.emit('pointermove', { pointerId: 3, global: { x: 7, y: 1 } });
+    root.emit('pointerup', { pointerId: 3, global: { x: 1, y: 1 } });
+    root.emit('pointerdown', { pointerId: 4, global: { x: 1, y: 1 } });
+    root.emit('pointercancel', { pointerId: 4, global: { x: 1, y: 1 } });
+    root.emit('pointerup', { pointerId: 4, global: { x: 1, y: 1 } });
+    root.emit('pointerdown', { pointerId: 7, global: { x: 1, y: 1 } });
+    root.emit('pointerupoutside', { pointerId: 7, global: { x: 1, y: 1 } });
+    root.emit('pointerdown', { pointerId: 8, global: { x: 3, y: 3 } });
+    root.emit('pointerup', { pointerId: 8, global: { x: 7, y: 3 } });
+    parent.emit('pointerdown', { pointerId: 5, global: { x: 2, y: 2 }, target3D: root });
+    parent.emit('pointerup', { pointerId: 5, global: { x: 2, y: 2 }, target3D: root });
+    parent.emit('pointerdown', {
+        pointerId: 6,
+        global: { x: 2, y: 2 },
+        target3D: parent,
+    });
+    parent.emit('pointerup', { pointerId: 6, global: { x: 2, y: 2 }, target3D: parent });
+    world.update(0);
+
+    assert.deepEqual(received, [entity.gid]);
+    assert.deepEqual(cleared, [true]);
+    assert.equal(parent.eventMode, originalEventMode);
+    assert.equal(parent.listenerCount('pointerdown'), 1);
+    world.dispose();
+    assert.equal(parent.listenerCount('pointerdown'), 0);
+    assert.equal(root.listenerCount('pointerdown'), 0);
+    assert.equal(entity.isAlive, false);
     parent.destroy();
 });
 

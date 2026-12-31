@@ -20,6 +20,7 @@ import {
     type Entity,
     type EntityGID,
     type ComponentDef,
+    type CallOnceSystem,
     type SystemFunction,
 } from '@forge-ecs/core';
 import { BatchedMesh3D, Container3D, Matrix4, Mesh3D, Quaternion } from '@pixi/3d';
@@ -30,6 +31,11 @@ import type {
     View3D,
     Geometry3D,
 } from '@pixi/3d';
+import {
+    createPointerSelectionGesture,
+    type PointerSelectionPolicy,
+    type PointerSelectionSample,
+} from '@forge-ecs/pixi/pointer-selection';
 
 /** A 3D Pixi scene node owned directly by one ECS entity. */
 export type Pixi3DDisplayObject = Container3D | Mesh3D;
@@ -112,6 +118,10 @@ export interface Pixi3DViewData {
     root: Pixi3DDisplayObject | undefined;
     destroy: ((root: Pixi3DDisplayObject) => void) | undefined;
     pointerDown: ((event: Pointer3DEvent) => void) | undefined;
+    pointerMove: ((event: Pointer3DEvent) => void) | undefined;
+    pointerUp: ((event: Pointer3DEvent) => void) | undefined;
+    pointerUpOutside: ((event: Pointer3DEvent) => void) | undefined;
+    pointerCancel: ((event: Pointer3DEvent) => void) | undefined;
 }
 
 /** Optional entity-owned visibility value. */
@@ -119,15 +129,28 @@ export interface Pixi3DVisibleData {
     visible: boolean;
 }
 
-/** Durable exact entity identity emitted when a direct 3D root receives pointerdown. */
+/** Durable exact entity identity emitted by a direct 3D root selection gesture. */
 export interface Pixi3DSelectionRequestData {
     readonly target: EntityGID;
 }
 
-/** Selection request channel for direct 3D roots. */
+/** Direct-root selection channel. Consumers resolve the GID against their current World. */
 export const Pixi3DSelectionRequest = event<Pixi3DSelectionRequestData>({
     name: 'Pixi3DSelectionRequest',
 });
+
+/** Explicit request to clear application-owned selection from the background target. */
+export type Pixi3DSelectionClearRequestData = Readonly<Record<string, never>>;
+
+export const Pixi3DSelectionClearRequest = event<Pixi3DSelectionClearRequestData>({
+    name: 'Pixi3DSelectionClearRequest',
+});
+
+/** Optional tap policy and explicit interactive background target for 3D selection. */
+export interface Pixi3DSelectionOptions {
+    readonly gesture?: PointerSelectionPolicy;
+    readonly backgroundTarget?: Pixi3DDisplayObject;
+}
 
 /** Releases only the view instance and leaves shared mesh resources intact. */
 function defaultDestroy(root: Pixi3DDisplayObject): void {
@@ -144,29 +167,45 @@ function defaultDestroy(root: Pixi3DDisplayObject): void {
 /** Default 3D scene view reference, with cleanup on every ECS component deletion path. */
 export const Pixi3DView = component<Pixi3DViewData>(
     () => {
-        return { root: undefined, destroy: undefined, pointerDown: undefined };
+        return createEmptyPixi3DView();
     },
     {
         name: 'Pixi3DView',
         clone: () => {
-            return { root: undefined, destroy: undefined, pointerDown: undefined };
+            return createEmptyPixi3DView();
         },
         onDelete(view) {
             const root = view.root;
-            const pointerDown = view.pointerDown;
+            const handlers = [
+                ['pointerdown', view.pointerDown],
+                ['pointermove', view.pointerMove],
+                ['pointerup', view.pointerUp],
+                ['pointerupoutside', view.pointerUpOutside],
+                ['pointercancel', view.pointerCancel],
+            ] as const;
 
             view.root = undefined;
             const destroy = view.destroy ?? defaultDestroy;
 
             view.destroy = undefined;
             view.pointerDown = undefined;
+            view.pointerMove = undefined;
+            view.pointerUp = undefined;
+            view.pointerUpOutside = undefined;
+            view.pointerCancel = undefined;
             const errors: unknown[] = [];
 
-            if (root && pointerDown) {
-                try {
-                    root.off('pointerdown', pointerDown);
-                } catch (error) {
-                    errors.push(error);
+            if (root) {
+                for (const [eventName, handler] of handlers) {
+                    if (!handler) {
+                        continue;
+                    }
+
+                    try {
+                        root.off(eventName, handler);
+                    } catch (error) {
+                        errors.push(error);
+                    }
                 }
             }
 
@@ -190,6 +229,18 @@ export const Pixi3DView = component<Pixi3DViewData>(
         },
     },
 );
+
+function createEmptyPixi3DView(): Pixi3DViewData {
+    return {
+        root: undefined,
+        destroy: undefined,
+        pointerDown: undefined,
+        pointerMove: undefined,
+        pointerUp: undefined,
+        pointerUpOutside: undefined,
+        pointerCancel: undefined,
+    };
+}
 
 /** Model descriptor used by the direct-root creation system. */
 export const Pixi3DVisual = component<Pixi3DVisualData>(
@@ -378,8 +429,10 @@ interface Pixi3DFeatureBaseOptions {
     readonly renderer?: Renderer;
     /** Application-owned camera controller for explicit diagnostic focus. */
     readonly focusBounds?: (bounds: Pixi3DBounds) => void;
-    /** Enables pointerdown selection requests for direct roots. Defaults to true. */
+    /** Enables selection requests for direct roots and the optional background target. Defaults to true. */
     readonly picking?: boolean;
+    /** Pointer gesture policy and optional scene-owned background target. */
+    readonly selection?: Pixi3DSelectionOptions;
     readonly phase?: 'update' | 'render';
     readonly order?: number;
 }
@@ -450,6 +503,7 @@ type Pixi3DCustomFeatureOptions = Pixi3DFeatureBaseOptions & {
 export function createPixi3DCreateSystem(
     parent: Container3D,
     picking = true,
+    selection: Pixi3DSelectionOptions = {},
 ): SystemFunction {
     return (_dt, world) => {
         world.query(all(Pixi3DVisual))
@@ -471,6 +525,10 @@ export function createPixi3DCreateSystem(
                 let root: Pixi3DDisplayObject | undefined;
                 let ownedRoot = false;
                 let pointerDown: ((event: Pointer3DEvent) => void) | undefined;
+                let pointerMove: ((event: Pointer3DEvent) => void) | undefined;
+                let pointerUp: ((event: Pointer3DEvent) => void) | undefined;
+                let pointerUpOutside: ((event: Pointer3DEvent) => void) | undefined;
+                let pointerCancel: ((event: Pointer3DEvent) => void) | undefined;
 
                 try {
                     root = descriptor.create(entity, scope);
@@ -488,28 +546,82 @@ export function createPixi3DCreateSystem(
                     }
 
                     parent.addChild(root);
-                    pointerDown = picking
-                        ? (_event) => {
-                              world.sendEvent(Pixi3DSelectionRequest, {
-                                  target: entity.gid,
-                              });
-                          }
-                        : undefined;
+                    const gesture = selection.gesture ?? { mode: 'pointerdown' as const };
+                    const sendSelection = (): void => {
+                        world.sendEvent(Pixi3DSelectionRequest, { target: entity.gid });
+                    };
+
+                    if (picking && gesture.mode === 'pointerdown') {
+                        pointerDown = sendSelection;
+                    } else if (picking && gesture.mode === 'tap') {
+                        const tracker = createPointerSelectionGesture(
+                            gesture.movementThresholdPx ?? 5,
+                        );
+
+                        pointerDown = (event) => {
+                            tracker.pointerDown(readPointerSelectionSample(event));
+                        };
+                        pointerMove = (event) => {
+                            tracker.pointerMove(readPointerSelectionSample(event));
+                        };
+                        pointerUp = (event) => {
+                            if (tracker.pointerUp(readPointerSelectionSample(event))) {
+                                sendSelection();
+                            }
+                        };
+                        pointerUpOutside = (event) => {
+                            tracker.pointerCancel(event.pointerId);
+                        };
+                        pointerCancel = (event) => {
+                            tracker.pointerCancel(event.pointerId);
+                        };
+                    }
 
                     if (pointerDown) {
                         root.on('pointerdown', pointerDown);
                     }
 
-                    setPixi3DView(entity, root, descriptor.destroy, pointerDown);
+                    if (pointerMove) {
+                        root.on('pointermove', pointerMove);
+                    }
+
+                    if (pointerUp) {
+                        root.on('pointerup', pointerUp);
+                    }
+
+                    if (pointerUpOutside) {
+                        root.on('pointerupoutside', pointerUpOutside);
+                    }
+
+                    if (pointerCancel) {
+                        root.on('pointercancel', pointerCancel);
+                    }
+
+                    setPixi3DView(entity, root, descriptor.destroy, pointerDown, {
+                        pointerMove,
+                        pointerUp,
+                        pointerUpOutside,
+                        pointerCancel,
+                    });
 
                     if (!entity.has(Pixi3DDirty)) {
                         entity.setTag(Pixi3DDirty);
                     }
                 } catch (error) {
                     if (root && ownedRoot) {
-                        if (pointerDown) {
+                        for (const [eventName, handler] of [
+                            ['pointerdown', pointerDown],
+                            ['pointermove', pointerMove],
+                            ['pointerup', pointerUp],
+                            ['pointerupoutside', pointerUpOutside],
+                            ['pointercancel', pointerCancel],
+                        ] as const) {
+                            if (!handler) {
+                                continue;
+                            }
+
                             try {
-                                root.off('pointerdown', pointerDown);
+                                root.off(eventName, handler);
                             } catch {
                                 // Preserve the creation error while still attempting root cleanup.
                             }
@@ -571,6 +683,129 @@ export function createPixi3DCreateSystem(
                 }
             });
     };
+}
+
+/** Registers one explicit background target without changing its hit area or event mode. */
+function createPixi3DBackgroundSelectionSystem(
+    target: Pixi3DDisplayObject,
+    picking: boolean,
+    selection: Pixi3DSelectionOptions,
+): CallOnceSystem {
+    let pointerDown: ((event: Pointer3DEvent) => void) | undefined;
+    let pointerMove: ((event: Pointer3DEvent) => void) | undefined;
+    let pointerUp: ((event: Pointer3DEvent) => void) | undefined;
+    let pointerUpOutside: ((event: Pointer3DEvent) => void) | undefined;
+    let pointerCancel: ((event: Pointer3DEvent) => void) | undefined;
+
+    return {
+        init(world): void {
+            if (!picking) {
+                return;
+            }
+
+            const gesture = selection.gesture ?? { mode: 'pointerdown' as const };
+            const sendClear = (): void => {
+                world.sendEvent(Pixi3DSelectionClearRequest, {});
+            };
+
+            if (gesture.mode === 'pointerdown') {
+                pointerDown = (event) => {
+                    if (event.target3D === target) {
+                        sendClear();
+                    }
+                };
+            } else {
+                const tracker = createPointerSelectionGesture(
+                    gesture.movementThresholdPx ?? 5,
+                );
+
+                pointerDown = (event) => {
+                    if (event.target3D === target) {
+                        tracker.pointerDown(readPointerSelectionSample(event));
+                    }
+                };
+                pointerMove = (event) => {
+                    tracker.pointerMove(readPointerSelectionSample(event));
+                };
+                pointerUp = (event) => {
+                    if (
+                        event.target3D === target &&
+                        tracker.pointerUp(readPointerSelectionSample(event))
+                    ) {
+                        sendClear();
+                    } else {
+                        tracker.pointerCancel(event.pointerId);
+                    }
+                };
+                pointerUpOutside = (event) => {
+                    tracker.pointerCancel(event.pointerId);
+                };
+                pointerCancel = (event) => {
+                    tracker.pointerCancel(event.pointerId);
+                };
+            }
+
+            target.on('pointerdown', pointerDown);
+
+            if (pointerMove) {
+                target.on('pointermove', pointerMove);
+                target.on('pointerup', pointerUp!);
+                target.on('pointerupoutside', pointerUpOutside!);
+                target.on('pointercancel', pointerCancel!);
+            }
+        },
+        destroy(): void {
+            if (pointerDown) {
+                target.off('pointerdown', pointerDown);
+            }
+
+            if (pointerMove) {
+                target.off('pointermove', pointerMove);
+            }
+
+            if (pointerUp) {
+                target.off('pointerup', pointerUp);
+            }
+
+            if (pointerUpOutside) {
+                target.off('pointerupoutside', pointerUpOutside);
+            }
+
+            if (pointerCancel) {
+                target.off('pointercancel', pointerCancel);
+            }
+
+            pointerDown = undefined;
+            pointerMove = undefined;
+            pointerUp = undefined;
+            pointerUpOutside = undefined;
+            pointerCancel = undefined;
+        },
+    };
+}
+
+function readPointerSelectionSample(event: Pointer3DEvent): PointerSelectionSample {
+    return {
+        pointerId: event.pointerId,
+        x: event.global.x,
+        y: event.global.y,
+    };
+}
+
+function validatePixi3DSelectionOptions(
+    selection: Pixi3DSelectionOptions | undefined,
+): void {
+    const gesture = selection?.gesture;
+
+    if (gesture?.mode === 'tap') {
+        const threshold = gesture.movementThresholdPx ?? 5;
+
+        if (!Number.isFinite(threshold) || threshold < 0) {
+            throw new RangeError(
+                'Pointer movement threshold must be a finite non-negative number.',
+            );
+        }
+    }
 }
 
 function applyPose(
@@ -716,6 +951,8 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>
         );
     }
 
+    validatePixi3DSelectionOptions(options.selection);
+
     return createFeature({
         registerServices(world) {
             const context: Pixi3DRenderContext = {
@@ -761,6 +998,7 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>
                 .tag(Pixi3DDynamic)
                 .tag(Pixi3DDirty)
                 .event(Pixi3DSelectionRequest);
+            world.types.event(Pixi3DSelectionClearRequest);
 
             if (boundOptions) {
                 registerPixi3DBindings(world, boundOptions);
@@ -774,9 +1012,24 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>
                     : world.systems.addUpdate.bind(world.systems);
 
             add(
-                createPixi3DCreateSystem(options.parent, options.picking ?? true),
+                createPixi3DCreateSystem(
+                    options.parent,
+                    options.picking ?? true,
+                    options.selection,
+                ),
                 options.order,
             );
+
+            if (options.selection?.backgroundTarget) {
+                world.systems.addCallOnce(
+                    createPixi3DBackgroundSelectionSystem(
+                        options.selection.backgroundTarget,
+                        options.picking ?? true,
+                        options.selection,
+                    ),
+                );
+            }
+
             const direct = createPixi3DSyncSystem(
                 readPose,
                 readPreviousPose,
@@ -997,26 +1250,35 @@ export function setPixi3DView(
     root: Pixi3DDisplayObject,
     destroy?: Pixi3DViewData['destroy'],
     pointerDown?: Pixi3DViewData['pointerDown'],
+    pointerHandlers: Pick<
+        Pixi3DViewData,
+        'pointerMove' | 'pointerUp' | 'pointerUpOutside' | 'pointerCancel'
+    > = {
+        pointerMove: undefined,
+        pointerUp: undefined,
+        pointerUpOutside: undefined,
+        pointerCancel: undefined,
+    },
 ): Entity {
     const current = entity.tryGet(Pixi3DView);
 
     if (current?.root === root) {
         current.destroy = destroy ?? undefined;
         current.pointerDown = pointerDown ?? undefined;
+        Object.assign(current, pointerHandlers);
 
         return entity;
     }
 
     entity.set(Pixi3DView, {
-        root: undefined,
-        destroy: undefined,
-        pointerDown: undefined,
+        ...createEmptyPixi3DView(),
     });
     const view = entity.ref(Pixi3DView);
 
     view.root = root;
     view.destroy = destroy ?? undefined;
     view.pointerDown = pointerDown ?? undefined;
+    Object.assign(view, pointerHandlers);
 
     return entity;
 }

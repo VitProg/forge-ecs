@@ -1,6 +1,7 @@
 import { component, createWorld } from '@forge-ecs/core';
 import type { Entity, EntityGID } from '@forge-ecs/core';
 import { BatchedMesh3D, Container3D, Mesh3D } from '@pixi/3d';
+import { createPointerSelectionGesture } from '@forge-ecs/pixi/pointer-selection';
 import {
     createPixi3DBatchSlotPool,
     createPixi3DFeature,
@@ -9,6 +10,7 @@ import {
     planarAngleToYaw,
     Pixi3DBatchSlot,
     Pixi3DDynamic,
+    Pixi3DSelectionClearRequest,
     Pixi3DSelectionRequest,
     Pixi3DVisible,
     Pixi3DView,
@@ -42,6 +44,10 @@ world.features.add(
         plane: 'xz',
         rotation: Rotation,
         previousPosition: Position,
+        selection: {
+            gesture: { mode: 'tap', movementThresholdPx: 5 },
+            backgroundTarget: stage,
+        },
     }),
 );
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
@@ -51,12 +57,16 @@ world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
         target.has(Pixi3DDynamic);
     }
 });
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, () => {
+    return undefined;
+});
 world.initialize();
 
 const entity = world.newEntity()
     .set(Position, { x: 1, y: 2 })
     .set(Rotation, { angle: Math.PI / 2 });
 const mesh: Mesh3D | Container3D = new Mesh3D();
+const pointerGesture = createPointerSelectionGesture(5);
 
 setPixi3DVisual(entity, () => {
     return mesh;
@@ -122,3 +132,4 @@ void invalidMap;
 void invalidFeature;
 void bad3DBinding;
 void wrongRoot;
+void pointerGesture;
