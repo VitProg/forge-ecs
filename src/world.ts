@@ -13,8 +13,9 @@ import type {
 import { EventBus } from './events.js';
 import type { EventReceiver } from './events.js';
 import { CoreState } from './state.js';
+import type { StateDef } from './state.js';
 import { FeatureRegistry, SystemRegistry } from './features.js';
-import type { FeatureDef } from './features.js';
+import type { FeatureDef, SystemRegistrationInfo } from './features.js';
 import { MultiValue } from './multi.js';
 import { NumericSlots } from './numeric.js';
 import type {
@@ -369,8 +370,40 @@ export function flatCodec<T extends object>(template: T): Codec<T> {
     };
 }
 
+/** Снимок определений, доступных в конкретном мире. */
+export interface WorldCatalog {
+    readonly descriptors: readonly EntityTypeDef[];
+    readonly resources: readonly ResourceDef<any>[];
+    readonly events: readonly EventDef<any>[];
+    readonly states: readonly StateDef<any, any, any, any>[];
+    readonly systems: readonly SystemRegistrationInfo[];
+}
+
 /** Type registration is separate from entity creation and returns a fluent registry. */
 export class TypeRegistry {
+    private declaredEvents: Map<symbol, EventDef<any>> | undefined;
+
+    private declaredResources: Map<symbol, ResourceDef<any>> | undefined;
+
+    /** Возвращает явно объявленные определения событий и ресурсов. */
+    getDefinitions(): {
+        events: readonly EventDef<any>[];
+        resources: readonly ResourceDef<any>[];
+    } {
+        return {
+            events: [...(this.declaredEvents?.values() ?? [])],
+            resources: [...(this.declaredResources?.values() ?? [])],
+        };
+    }
+
+    /** Освобождает определения при уничтожении мира. */
+    clear(): void {
+        this.declaredEvents?.clear();
+        this.declaredEvents = undefined;
+        this.declaredResources?.clear();
+        this.declaredResources = undefined;
+    }
+
     constructor(private readonly world: World) {
         // No additional action is required.
     }
@@ -401,14 +434,14 @@ export class TypeRegistry {
 
     event<T>(def: EventDef<T>): this {
         this.world.assertOpen();
-        void def;
+        (this.declaredEvents ??= new Map()).set(def.key, def);
 
         return this;
     }
 
     resource<T>(def: ResourceDef<T>): this {
         this.world.assertOpen();
-        void def;
+        (this.declaredResources ??= new Map()).set(def.key, def);
 
         return this;
     }
@@ -879,6 +912,49 @@ export class World {
     private callbackDepth = 0;
 
     private phaseDepth = 0;
+
+    /** Собирает каталог по таблицам мира только при явном запросе. */
+    getCatalog(): WorldCatalog {
+        const declared = this.types.getDefinitions();
+        const events = new Map(
+            declared.events.map((def) => {
+                return [def.key, def];
+            }),
+        );
+        const resources = new Map(
+            declared.resources.map((def) => {
+                return [def.key, def];
+            }),
+        );
+
+        for (const def of this.events.getDefinitions()) {
+            events.set(def.key, def);
+        }
+
+        for (const entry of this.resources.values()) {
+            if (entry.def.kind === 'resource') {
+                resources.set(entry.def.key, entry.def as ResourceDef<any>);
+            }
+        }
+
+        const states = this.state.getDefinitions();
+
+        // Алиасы состояний также доступны как ресурсы и события.
+        for (const state of states) {
+            resources.set(state.resource.key, state.resource);
+            events.set(state.changedEvent.key, state.changedEvent);
+        }
+
+        return {
+            descriptors: Array.from(this.stores.values(), (store) => {
+                return store.def;
+            }),
+            resources: [...resources.values()],
+            events: [...events.values()],
+            states,
+            systems: this.systems.getRegistrations(),
+        };
+    }
 
     get entityCount(): number {
         let n = 0;
@@ -3782,6 +3858,7 @@ export class World {
         this.cachedBindings.clear();
         this.runtimeStores.length = 0;
         this.stores.clear();
+        this.types.clear();
         this.stableTypes.clear();
         this.disposed = true;
 

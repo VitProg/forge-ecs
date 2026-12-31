@@ -10,6 +10,10 @@ Para una primera lectura, consulta [conceptos básicos](01-concepts.md), [instal
 
 Si necesitas acceder a la entidad y a sus datos, empieza por `forEachEntityComponents` y `forEachStableEntityComponents` en el capítulo de consultas. Para usar `for...of`, puedes recorrer la consulta directamente o usar `iterate` y `iterateComponents`.
 
+## Paquetes opcionales
+
+[ForgeECS DevTools](devtools.md) añade un panel de Chrome de solo lectura para mundos, entidades, consultas, recursos, estado, eventos y sistemas. La guía ilustrada explica la instalación gratuita desde GitHub, la integración solo en desarrollo y las actualizaciones manuales. [Descargar la extensión y el adaptador](https://github.com/VitProg/forge-ecs-devtools/releases).
+
 ## Referencias adicionales
 
 | Documento                                 | Descripción                                                  |
