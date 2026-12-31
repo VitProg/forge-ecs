@@ -2,6 +2,29 @@
 
 ForgeECS DevTools показывает зарегистрированные миры приложения в Chrome DevTools. Для работы нужны расширение Chrome и development-адаптер в приложении. Панель доступна только для чтения.
 
+## Инспекция Pixi
+
+Установите необязательный адаптер Pixi вместе с DevTools. Он обнаруживает контексты рендеринга 2D и 3D в мире. Вкладка **Scene** показывает представления и слоты батча.
+
+```sh
+npm install --save-dev @forge-ecs/devtools @forge-ecs/devtools-pixi
+```
+
+Используйте это подключение вместо подключения адаптера из шага 3. Не подключайте один мир дважды.
+
+```ts
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools-pixi');
+    const connection = attachDevtools(world);
+
+    import.meta.hot?.dispose(() => {
+        connection.dispose();
+    });
+}
+```
+
+[Pixi 2D](pixi.md) · [Pixi 3D](pixi-3d.md) · [Подробная настройка](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools-pixi/README.ru.md)
+
 ## Установка
 
 1. Скачайте `forge-ecs-devtools-chrome.zip` из Assets [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Архив Source code содержит исходники и не подходит для установки расширения.

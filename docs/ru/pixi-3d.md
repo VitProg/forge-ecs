@@ -4,8 +4,6 @@
 
 ## DevTools
 
-[DevTools](devtools.md)
-
 Установите необязательный инспектор рендерера через `pnpm add -D @forge-ecs/devtools @forge-ecs/devtools-pixi`. Подключите его после создания мира в режиме разработки. Вкладка Scene показывает представления и слоты батча. Интеграции 2D и 3D обнаруживаются в мире.
 
 ```ts
@@ -18,6 +16,8 @@ if (import.meta.env.DEV) {
     });
 }
 ```
+
+[DevTools](devtools.md) · [@forge-ecs/devtools-pixi](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools-pixi/README.ru.md)
 
 ## Установка
 

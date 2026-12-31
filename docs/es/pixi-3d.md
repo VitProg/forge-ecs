@@ -4,8 +4,6 @@ Conecta entidades ECS con modelos de @pixi/3d. Sirve para ciudades, vehículos y
 
 ## DevTools
 
-[DevTools](devtools.md)
-
 Instala el inspector opcional con `pnpm add -D @forge-ecs/devtools @forge-ecs/devtools-pixi`. Conéctalo después de crear el mundo en desarrollo. La pestaña Scene permite inspeccionar vistas y posiciones del lote. Las integraciones 2D y 3D se detectan en el mundo.
 
 ```ts
@@ -18,6 +16,8 @@ if (import.meta.env.DEV) {
     });
 }
 ```
+
+[DevTools](devtools.md) · [@forge-ecs/devtools-pixi](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools-pixi/README.es.md)
 
 ## Instalación
 
