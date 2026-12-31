@@ -421,11 +421,15 @@ export function createSpatialIndex<TPosition extends object>(
         assertUsable();
 
         if (!('numeric' in position) || !position.numeric) {
-            throw new TypeError('updateNumericColumns requires a numeric position component.');
+            throw new TypeError(
+                'updateNumericColumns requires a numeric position component.',
+            );
         }
 
         if (!('x' in position.numeric) || !('y' in position.numeric)) {
-            throw new TypeError('Numeric position component must provide x and y fields.');
+            throw new TypeError(
+                'Numeric position component must provide x and y fields.',
+            );
         }
 
         const numericPosition = position as unknown as NumericDef<NumericXYSchema>;
@@ -442,7 +446,9 @@ export function createSpatialIndex<TPosition extends object>(
                 const entity = entitiesById.get(id);
 
                 if (!entity || !ecs.isEntityAlive(entity)) {
-                    throw new Error('Numeric column IDs must belong to live entities in this world.');
+                    throw new Error(
+                        'Numeric column IDs must belong to live entities in this world.',
+                    );
                 }
 
                 upsertEntityAt(entity, columns.x[id], columns.y[id]);

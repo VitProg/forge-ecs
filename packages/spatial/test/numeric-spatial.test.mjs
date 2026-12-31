@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { F32, F64, all, component, createWorld, numericComponent, tag } from '@forge-ecs/core';
+import {
+    F32,
+    F64,
+    all,
+    component,
+    createWorld,
+    numericComponent,
+    tag,
+} from '@forge-ecs/core';
 import { createSpatialIndex } from '../dist/src/index.js';
 
 function verifyNumericPosition(kind, points, expectedArrayType) {
@@ -154,14 +162,11 @@ test('numeric column bulk sync matches ordinary updates and isolates stale gener
         cellSize: 4,
     });
     const numericEntity = ecs.newEntity()
-.set(NumericPosition, { x: 1, y: 2 });
+        .set(NumericPosition, { x: 1, y: 2 });
     const ordinaryEntity = ecs.newEntity()
-.set(OrdinaryPosition, { x: 1, y: 2 });
+        .set(OrdinaryPosition, { x: 1, y: 2 });
     const syncNumeric = () => {
-        ecs.query(all(NumericPosition))
-.forEachColumns((ids, columns) => {
-            numericSpatial.updateNumericColumns(ids, columns);
-        });
+        numericSpatial.updateNumericColumns();
     };
     const syncOrdinary = () => {
         ordinarySpatial.updateMany(ecs.query(all(OrdinaryPosition)));
@@ -187,21 +192,29 @@ test('numeric column bulk sync matches ordinary updates and isolates stale gener
 
     ecs.reset();
     const replacementNumeric = ecs.newEntity()
-.set(NumericPosition, { x: -3, y: 4 });
+        .set(NumericPosition, { x: -3, y: 4 });
     const replacementOrdinary = ecs.newEntity()
-.set(OrdinaryPosition, { x: -3, y: 4 });
+        .set(OrdinaryPosition, { x: -3, y: 4 });
 
     syncNumeric();
     syncOrdinary();
     assert.deepEqual(numericSpatial.queryRadius({ x: 9, y: 10 }, 0), []);
     assert.deepEqual(ordinarySpatial.queryRadius({ x: 9, y: 10 }, 0), []);
-    assert.deepEqual(numericSpatial.queryRadius({ x: -3, y: 4 }, 0), [replacementNumeric]);
-    assert.deepEqual(ordinarySpatial.queryRadius({ x: -3, y: 4 }, 0), [replacementOrdinary]);
+    assert.deepEqual(numericSpatial.queryRadius({ x: -3, y: 4 }, 0), [
+        replacementNumeric,
+    ]);
+    assert.deepEqual(ordinarySpatial.queryRadius({ x: -3, y: 4 }, 0), [
+        replacementOrdinary,
+    ]);
 
     numericSpatial.remove(numericEntity);
     ordinarySpatial.remove(ordinaryEntity);
-    assert.deepEqual(numericSpatial.queryRadius({ x: -3, y: 4 }, 0), [replacementNumeric]);
-    assert.deepEqual(ordinarySpatial.queryRadius({ x: -3, y: 4 }, 0), [replacementOrdinary]);
+    assert.deepEqual(numericSpatial.queryRadius({ x: -3, y: 4 }, 0), [
+        replacementNumeric,
+    ]);
+    assert.deepEqual(ordinarySpatial.queryRadius({ x: -3, y: 4 }, 0), [
+        replacementOrdinary,
+    ]);
     assert.equal(numericSpatial.remove(replacementNumeric), true);
     assert.equal(ordinarySpatial.remove(replacementOrdinary), true);
     assert.deepEqual(numericSpatial.queryRadius({ x: -3, y: 4 }, 0), []);

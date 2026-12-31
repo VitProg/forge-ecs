@@ -96,7 +96,10 @@ export function createCrowdResolver(
     };
     const index: SpatialIndex = createSpatialIndex(world, indexOptions);
     const candidateBuffer: Entity[] = [];
-    const preferredSides = new Map<string, { readonly gid: EntityGID; readonly side: -1 | 1 }>();
+    const preferredSides = new Map<
+        string,
+        { readonly gid: EntityGID; readonly side: -1 | 1 }
+    >();
 
     const readBody = (
         entity: Entity,
@@ -205,9 +208,7 @@ export function createCrowdResolver(
                     ? preferredSides.get(entityKey)?.side
                     : undefined;
             const preferredSide =
-                corridor?.preferredSide ??
-                storedSide ??
-                (entity.id % 2 === 0 ? 1 : -1);
+                corridor?.preferredSide ?? storedSide ?? (entity.id % 2 === 0 ? 1 : -1);
             const movementDirection = {
                 x: request.desiredMovement.x / desiredLength,
                 y: request.desiredMovement.y / desiredLength,
@@ -348,8 +349,7 @@ export function createCrowdResolver(
                 const preferenceCost =
                     lateralOffset === 0 ? 0 : Math.abs(lateralOffset) * 0.05;
                 const sideSwitchPenalty =
-                    storedSide !== undefined &&
-                    lateralOffset * storedSide < -EPSILON
+                    storedSide !== undefined && lateralOffset * storedSide < -EPSILON
                         ? maximumLateralStep * SIDE_SWITCH_PENALTY_FACTOR
                         : 0;
                 const cost =
@@ -363,7 +363,12 @@ export function createCrowdResolver(
                 if (cost < bestCost) {
                     bestCost = cost;
                     chosen = movement;
-                    chosenSide = lateralOffset > EPSILON ? 1 : lateralOffset < -EPSILON ? -1 : undefined;
+                    chosenSide =
+                        lateralOffset > EPSILON
+                            ? 1
+                            : lateralOffset < -EPSILON
+                              ? -1
+                              : undefined;
                 }
             }
 
