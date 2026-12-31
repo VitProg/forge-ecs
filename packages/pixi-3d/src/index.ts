@@ -2,14 +2,16 @@ import {
     all,
     component,
     createFeature,
+    event,
     none,
     tag,
     type Entity,
     type EntityGID,
+    type ComponentDef,
     type SystemFunction,
 } from '@forge-ecs/core';
 import { BatchedMesh3D, Container3D, Matrix4, Mesh3D, Quaternion } from '@pixi/3d';
-import type { Destroy3DOptions, PointData3D } from '@pixi/3d';
+import type { Destroy3DOptions, PointData3D, Pointer3DEvent } from '@pixi/3d';
 
 /** A 3D Pixi scene node owned directly by one ECS entity. */
 export type Pixi3DDisplayObject = Container3D | Mesh3D;
@@ -23,6 +25,47 @@ export interface Pixi3DPose {
     readonly pitch?: number;
     readonly roll?: number;
     readonly scale?: number | Pixi3DScale;
+    readonly quaternion?: Pixi3DQuaternion;
+}
+
+/** Local-space quaternion shape used by component bindings. */
+export interface Pixi3DQuaternion {
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+    readonly w: number;
+}
+
+/** Ordinary or numeric component data with a 3D position shape. */
+export interface Pixi3DPosition {
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+}
+
+/** Logical planar position shape mapped to world X/Z by `plane: 'xz'`. */
+export interface Pixi3DPlanarPosition {
+    readonly x: number;
+    readonly y: number;
+}
+
+/** Euler XYZ rotation values in radians. */
+export interface Pixi3DEulerRotation {
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+}
+
+/** Logical planar heading in radians, converted to world yaw for local +X forward. */
+export interface Pixi3DPlanarRotation {
+    readonly angle: number;
+}
+
+/** XYZ scale component shape. */
+export interface Pixi3DScaleComponent {
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
 }
 
 /** Per-axis scale for a 3D pose. */
@@ -50,12 +93,23 @@ export interface Pixi3DVisualData {
 export interface Pixi3DViewData {
     root: Pixi3DDisplayObject | undefined;
     destroy: ((root: Pixi3DDisplayObject) => void) | undefined;
+    pointerDown: ((event: Pointer3DEvent) => void) | undefined;
 }
 
 /** Optional entity-owned visibility value. */
 export interface Pixi3DVisibleData {
     visible: boolean;
 }
+
+/** Durable exact entity identity emitted when a direct 3D root receives pointerdown. */
+export interface Pixi3DSelectionRequestData {
+    readonly target: EntityGID;
+}
+
+/** Selection request channel for direct 3D roots. */
+export const Pixi3DSelectionRequest = event<Pixi3DSelectionRequestData>({
+    name: 'Pixi3DSelectionRequest',
+});
 
 /** Releases only the view instance and leaves shared mesh resources intact. */
 function defaultDestroy(root: Pixi3DDisplayObject): void {
@@ -72,36 +126,48 @@ function defaultDestroy(root: Pixi3DDisplayObject): void {
 /** Default 3D scene view reference, with cleanup on every ECS component deletion path. */
 export const Pixi3DView = component<Pixi3DViewData>(
     () => {
-        return { root: undefined, destroy: undefined };
+        return { root: undefined, destroy: undefined, pointerDown: undefined };
     },
     {
         name: 'Pixi3DView',
         clone: () => {
-            return { root: undefined, destroy: undefined };
+            return { root: undefined, destroy: undefined, pointerDown: undefined };
         },
         onDelete(view) {
             const root = view.root;
+            const pointerDown = view.pointerDown;
 
             view.root = undefined;
             const destroy = view.destroy ?? defaultDestroy;
 
             view.destroy = undefined;
+            view.pointerDown = undefined;
+            const errors: unknown[] = [];
+
+            if (root && pointerDown) {
+                try {
+                    root.off('pointerdown', pointerDown);
+                } catch (error) {
+                    errors.push(error);
+                }
+            }
 
             if (root) {
                 try {
                     destroy(root);
                 } catch (error) {
+                    errors.push(error);
+
                     try {
                         defaultDestroy(root);
                     } catch (fallbackError) {
-                        throw new AggregateError(
-                            [error, fallbackError],
-                            'Pixi3D view cleanup and fallback failed',
-                        );
+                        errors.push(fallbackError);
                     }
-
-                    throw error;
                 }
+            }
+
+            if (errors.length > 0) {
+                throw new AggregateError(errors, 'Pixi3D view cleanup failed');
             }
         },
     },
@@ -219,7 +285,64 @@ export function interpolatePixi3DPose(
         yaw: interpolateYaw(previous?.yaw, current.yaw ?? 0, t),
         pitch: interpolateNumber(previous?.pitch, current.pitch ?? 0, t),
         roll: interpolateNumber(previous?.roll, current.roll ?? 0, t),
+        ...(current.quaternion
+            ? {
+                  quaternion: interpolateQuaternion(
+                      previous?.quaternion,
+                      current.quaternion,
+                      t,
+                  ),
+              }
+            : {}),
         ...(scale ? { scale } : {}),
+    };
+}
+
+function interpolateQuaternion(
+    previous: Pixi3DQuaternion | undefined,
+    current: Pixi3DQuaternion,
+    alpha: number,
+): Pixi3DQuaternion {
+    if (!previous) {
+        return current;
+    }
+
+    let dot =
+        previous.x * current.x +
+        previous.y * current.y +
+        previous.z * current.z +
+        previous.w * current.w;
+    const sign = dot < 0 ? -1 : 1;
+
+    dot = Math.abs(dot);
+
+    let fromScale: number;
+    let toScale: number;
+
+    if (dot > 0.9995) {
+        fromScale = 1 - alpha;
+        toScale = alpha * sign;
+    } else {
+        const theta = Math.acos(Math.max(-1, Math.min(1, dot)));
+        const inverseSine = 1 / Math.sin(theta);
+
+        fromScale = Math.sin((1 - alpha) * theta) * inverseSine;
+        toScale = Math.sin(alpha * theta) * inverseSine * sign;
+    }
+
+    const result = {
+        x: previous.x * fromScale + current.x * toScale,
+        y: previous.y * fromScale + current.y * toScale,
+        z: previous.z * fromScale + current.z * toScale,
+        w: previous.w * fromScale + current.w * toScale,
+    };
+    const length = Math.hypot(result.x, result.y, result.z, result.w) || 1;
+
+    return {
+        x: result.x / length,
+        y: result.y / length,
+        z: result.z / length,
+        w: result.w / length,
     };
 }
 
@@ -230,18 +353,81 @@ export type Pixi3DReadPose = (entity: Entity) => Pixi3DPose | undefined;
 export type Pixi3DMapPose = (pose: Readonly<Pixi3DPose>) => Pixi3DWorldPosition;
 
 /** Feature options for direct 3D roots. */
-export interface Pixi3DFeatureOptions {
+interface Pixi3DFeatureBaseOptions {
     readonly parent: Container3D;
-    readonly readPose: Pixi3DReadPose;
-    readonly readPreviousPose?: Pixi3DReadPose;
-    readonly getAlpha: () => number;
-    readonly mapPose: Pixi3DMapPose;
+    /** Enables pointerdown selection requests for direct roots. Defaults to true. */
+    readonly picking?: boolean;
     readonly phase?: 'update' | 'render';
     readonly order?: number;
 }
 
+/** Typed descriptor bindings or an explicitly selected custom reader mode. */
+export type Pixi3DFeatureOptions<
+    TPosition extends Pixi3DPosition = Pixi3DPosition,
+    TRotation extends Pixi3DEulerRotation | Pixi3DQuaternion = Pixi3DEulerRotation,
+    TScale extends Pixi3DScaleComponent = Pixi3DScaleComponent,
+> = Pixi3DFeatureBaseOptions &
+    (
+        | {
+              readonly position: ComponentDef<TPosition>;
+              readonly plane?: never;
+              readonly rotation?: ComponentDef<TRotation>;
+              readonly scale?: ComponentDef<TScale>;
+              readonly previousPosition?: ComponentDef<TPosition>;
+              readonly previousRotation?: ComponentDef<TRotation>;
+              readonly previousScale?: ComponentDef<TScale>;
+              readonly previousHeight?: never;
+              readonly readPose?: never;
+          }
+        | {
+              readonly position: ComponentDef<Pixi3DPlanarPosition>;
+              readonly plane: 'xz';
+              readonly rotation?: ComponentDef<Pixi3DPlanarRotation>;
+              readonly scale?: ComponentDef<TScale>;
+              readonly height?: ComponentDef<{ readonly height: number }>;
+              readonly previousHeight?: ComponentDef<{ readonly height: number }>;
+              readonly previousPosition?: ComponentDef<Pixi3DPlanarPosition>;
+              readonly previousRotation?: ComponentDef<Pixi3DPlanarRotation>;
+              readonly previousScale?: ComponentDef<TScale>;
+              readonly readPose?: never;
+          }
+        | {
+              readonly position?: never;
+              readonly plane?: never;
+              readonly rotation?: never;
+              readonly scale?: never;
+              readonly previousPosition?: never;
+              readonly previousRotation?: never;
+              readonly previousScale?: never;
+              readonly height?: never;
+              readonly readPose: Pixi3DReadPose;
+              readonly readPreviousPose?: Pixi3DReadPose;
+              readonly getAlpha: () => number;
+              readonly mapPose: Pixi3DMapPose;
+          }
+    );
+
+type Pixi3DCustomFeatureOptions = Pixi3DFeatureBaseOptions & {
+    readonly position?: never;
+    readonly plane?: never;
+    readonly rotation?: never;
+    readonly scale?: never;
+    readonly previousPosition?: never;
+    readonly previousRotation?: never;
+    readonly previousScale?: never;
+    readonly height?: never;
+    readonly previousHeight?: never;
+    readonly readPose: Pixi3DReadPose;
+    readonly readPreviousPose?: Pixi3DReadPose;
+    readonly getAlpha: () => number;
+    readonly mapPose: Pixi3DMapPose;
+};
+
 /** Creates entity roots and parent-attaches them once. */
-export function createPixi3DCreateSystem(parent: Container3D): SystemFunction {
+export function createPixi3DCreateSystem(
+    parent: Container3D,
+    picking = true,
+): SystemFunction {
     return (_dt, world) => {
         world.query(all(Pixi3DVisual))
             .forEach((entity) => {
@@ -261,6 +447,7 @@ export function createPixi3DCreateSystem(parent: Container3D): SystemFunction {
                 };
                 let root: Pixi3DDisplayObject | undefined;
                 let ownedRoot = false;
+                let pointerDown: ((event: Pointer3DEvent) => void) | undefined;
 
                 try {
                     root = descriptor.create(entity, scope);
@@ -272,14 +459,39 @@ export function createPixi3DCreateSystem(parent: Container3D): SystemFunction {
                     }
 
                     ownedRoot = true;
+
+                    if (picking) {
+                        root.eventMode = 'static';
+                    }
+
                     parent.addChild(root);
-                    setPixi3DView(entity, root, descriptor.destroy);
+                    pointerDown = picking
+                        ? (_event) => {
+                              world.sendEvent(Pixi3DSelectionRequest, {
+                                  target: entity.gid,
+                              });
+                          }
+                        : undefined;
+
+                    if (pointerDown) {
+                        root.on('pointerdown', pointerDown);
+                    }
+
+                    setPixi3DView(entity, root, descriptor.destroy, pointerDown);
 
                     if (!entity.has(Pixi3DDirty)) {
                         entity.setTag(Pixi3DDirty);
                     }
                 } catch (error) {
                     if (root && ownedRoot) {
+                        if (pointerDown) {
+                            try {
+                                root.off('pointerdown', pointerDown);
+                            } catch {
+                                // Preserve the creation error while still attempting root cleanup.
+                            }
+                        }
+
                         try {
                             (descriptor.destroy ?? defaultDestroy)(root);
                         } catch {
@@ -346,7 +558,12 @@ function applyPose(
     const position = mapPose(pose);
 
     root.position.set(position.x, position.y, position.z);
-    root.rotation.set(pose.pitch ?? 0, pose.yaw ?? 0, pose.roll ?? 0);
+
+    if (pose.quaternion) {
+        root.quaternion.copyFrom(pose.quaternion);
+    } else {
+        root.rotation.set(pose.pitch ?? 0, pose.yaw ?? 0, pose.roll ?? 0);
+    }
 
     if (pose.scale !== undefined) {
         const scale = scaleAsVector(pose.scale);
@@ -411,7 +628,71 @@ export function createPixi3DSyncSystem(
 }
 
 /** Creates a per-world 3D feature. Transform components remain owned by the application. */
-export function createPixi3DFeature(options: Pixi3DFeatureOptions) {
+export function createPixi3DFeature<
+    TPosition extends Pixi3DPosition,
+    TRotation extends Pixi3DEulerRotation | Pixi3DQuaternion = Pixi3DEulerRotation,
+    TScale extends Pixi3DScaleComponent = Pixi3DScaleComponent,
+>(
+    options: Pixi3DFeatureBaseOptions & {
+        readonly position: ComponentDef<TPosition>;
+        readonly plane?: never;
+        readonly rotation?: ComponentDef<TRotation>;
+        readonly scale?: ComponentDef<TScale>;
+        readonly previousPosition?: ComponentDef<TPosition>;
+        readonly previousRotation?: ComponentDef<TRotation>;
+        readonly previousScale?: ComponentDef<TScale>;
+        readonly readPose?: never;
+    },
+): ReturnType<typeof createFeature>;
+export function createPixi3DFeature<
+    TPosition extends Pixi3DPlanarPosition,
+    TRotation extends Pixi3DPlanarRotation = Pixi3DPlanarRotation,
+    TScale extends Pixi3DScaleComponent = Pixi3DScaleComponent,
+>(
+    options: Pixi3DFeatureBaseOptions & {
+        readonly position: ComponentDef<TPosition>;
+        readonly plane: 'xz';
+        readonly rotation?: ComponentDef<TRotation>;
+        readonly scale?: ComponentDef<TScale>;
+        readonly height?: ComponentDef<{ readonly height: number }>;
+        readonly previousHeight?: ComponentDef<{ readonly height: number }>;
+        readonly previousPosition?: ComponentDef<TPosition>;
+        readonly previousRotation?: ComponentDef<TRotation>;
+        readonly previousScale?: ComponentDef<TScale>;
+        readonly readPose?: never;
+    },
+): ReturnType<typeof createFeature>;
+export function createPixi3DFeature(
+    options: Pixi3DCustomFeatureOptions,
+): ReturnType<typeof createFeature>;
+export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>) {
+    let alpha = 1;
+    const boundOptions = 'position' in options && options.position ? options : undefined;
+    const customOptions =
+        'readPose' in options ? (options as Pixi3DCustomFeatureOptions) : undefined;
+    const readPose = boundOptions
+        ? (entity: Entity) => {
+              return readBoundPixi3DPose(entity, boundOptions);
+          }
+        : customOptions?.readPose;
+    const readPreviousPose = boundOptions
+        ? (entity: Entity) => {
+              return readPreviousBoundPixi3DPose(entity, boundOptions);
+          }
+        : customOptions?.readPreviousPose;
+    const getAlpha = boundOptions
+        ? () => {
+              return alpha;
+          }
+        : customOptions?.getAlpha;
+    const mapPose = boundOptions ? mapLogicalXYToWorldXZ : customOptions?.mapPose;
+
+    if (!readPose || !getAlpha || !mapPose) {
+        throw new Error(
+            'Pixi3D feature requires typed bindings or the complete custom reader mode.',
+        );
+    }
+
     return createFeature({
         registerTypes(world) {
             world.types
@@ -420,7 +701,12 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions) {
                 .component(Pixi3DVisible)
                 .component(Pixi3DBatchSlot)
                 .tag(Pixi3DDynamic)
-                .tag(Pixi3DDirty);
+                .tag(Pixi3DDirty)
+                .event(Pixi3DSelectionRequest);
+
+            if (boundOptions) {
+                registerPixi3DBindings(world, boundOptions);
+            }
         },
         registerSystems(world) {
             const phase = options.phase ?? 'render';
@@ -429,27 +715,189 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions) {
                     ? world.systems.addRender.bind(world.systems)
                     : world.systems.addUpdate.bind(world.systems);
 
-            add(createPixi3DCreateSystem(options.parent), options.order);
             add(
-                createPixi3DSyncSystem(
-                    options.readPose,
-                    options.readPreviousPose,
-                    options.getAlpha,
-                    options.mapPose,
-                ),
+                createPixi3DCreateSystem(options.parent, options.picking ?? true),
                 options.order,
             );
-            add(
-                createPixi3DBatchSyncSystem(
-                    options.readPose,
-                    options.readPreviousPose,
-                    options.getAlpha,
-                    options.mapPose,
-                ),
-                options.order,
+            const direct = createPixi3DSyncSystem(
+                readPose,
+                readPreviousPose,
+                getAlpha,
+                mapPose,
             );
+            const batch = createPixi3DBatchSyncSystem(
+                readPose,
+                readPreviousPose,
+                getAlpha,
+                mapPose,
+            );
+
+            if (boundOptions) {
+                add((dt, ecs) => {
+                    alpha = phase === 'render' ? clampPixi3DAlpha(dt) : 1;
+                    direct(dt, ecs);
+                }, options.order);
+                add((dt, ecs) => {
+                    alpha = phase === 'render' ? clampPixi3DAlpha(dt) : 1;
+                    batch(dt, ecs);
+                }, options.order);
+            } else {
+                add(direct, options.order);
+                add(batch, options.order);
+            }
         },
     });
+}
+
+type Pixi3DBoundFeatureOptions = Pixi3DFeatureBaseOptions &
+    (
+        | {
+              readonly position: ComponentDef<Pixi3DPosition>;
+              readonly plane?: never;
+              readonly rotation?: ComponentDef<Pixi3DEulerRotation | Pixi3DQuaternion>;
+              readonly scale?: ComponentDef<Pixi3DScaleComponent>;
+              readonly previousPosition?: ComponentDef<Pixi3DPosition>;
+              readonly previousRotation?: ComponentDef<
+                  Pixi3DEulerRotation | Pixi3DQuaternion
+              >;
+              readonly previousScale?: ComponentDef<Pixi3DScaleComponent>;
+              readonly previousHeight?: never;
+              readonly readPose?: never;
+          }
+        | {
+              readonly position: ComponentDef<Pixi3DPlanarPosition>;
+              readonly plane: 'xz';
+              readonly rotation?: ComponentDef<Pixi3DPlanarRotation>;
+              readonly scale?: ComponentDef<Pixi3DScaleComponent>;
+              readonly height?: ComponentDef<{ readonly height: number }>;
+              readonly previousHeight?: ComponentDef<{ readonly height: number }>;
+              readonly previousPosition?: ComponentDef<Pixi3DPlanarPosition>;
+              readonly previousRotation?: ComponentDef<Pixi3DPlanarRotation>;
+              readonly previousScale?: ComponentDef<Pixi3DScaleComponent>;
+              readonly readPose?: never;
+          }
+    );
+
+function registerPixi3DBindings(
+    world: import('@forge-ecs/core').World,
+    options: Pixi3DBoundFeatureOptions,
+): void {
+    world.types.component(options.position as unknown as ComponentDef<object>);
+
+    for (const component of [
+        options.rotation,
+        options.scale,
+        options.previousPosition,
+        options.previousRotation,
+        options.previousScale,
+        'plane' in options ? options.previousHeight : undefined,
+    ]) {
+        if (component) {
+            world.types.component(component as unknown as ComponentDef<object>);
+        }
+    }
+
+    if ('plane' in options && options.plane === 'xz' && options.height) {
+        world.types.component(options.height);
+    }
+}
+
+function readPreviousBoundPixi3DPose(
+    entity: Entity,
+    options: Pixi3DBoundFeatureOptions,
+): Pixi3DPose | undefined {
+    return readBoundPixi3DPose(entity, options, true);
+}
+
+function readBoundPixi3DPose(
+    entity: Entity,
+    options: Pixi3DBoundFeatureOptions,
+    previous = false,
+): Pixi3DPose | undefined {
+    const positionComponent = previous ? options.previousPosition : options.position;
+    const position = positionComponent
+        ? (entity.tryGet(positionComponent as unknown as ComponentDef<object>) as
+              { readonly x: number; readonly y: number; readonly z?: number } | undefined)
+        : undefined;
+
+    if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.y)) {
+        return undefined;
+    }
+
+    const planar = 'plane' in options && options.plane === 'xz';
+    const rotationComponent = previous ? options.previousRotation : options.rotation;
+    const rotation = rotationComponent
+        ? (entity.tryGet(rotationComponent as unknown as ComponentDef<object>) as
+              Record<string, number> | undefined)
+        : undefined;
+    const scaleComponent = previous ? options.previousScale : options.scale;
+    const scale = scaleComponent
+        ? (entity.tryGet(scaleComponent as unknown as ComponentDef<object>) as
+              { readonly x: number; readonly y: number; readonly z: number } | undefined)
+        : undefined;
+    const heightComponent = planar
+        ? previous
+            ? options.previousHeight
+            : options.height
+        : undefined;
+    const height = heightComponent ? entity.tryGet(heightComponent)?.height : undefined;
+
+    if (
+        scale &&
+        (!Number.isFinite(scale.x) ||
+            !Number.isFinite(scale.y) ||
+            !Number.isFinite(scale.z))
+    ) {
+        return undefined;
+    }
+
+    const pose: Pixi3DPose = {
+        x: position.x,
+        y: planar ? position.y : (position as Pixi3DPosition).z,
+        height: planar ? (height ?? 0) : position.y,
+        ...(scale ? { scale: { x: scale.x, y: scale.y, z: scale.z } } : {}),
+    };
+
+    if (rotation && planar && 'angle' in rotation && Number.isFinite(rotation.angle)) {
+        return { ...pose, yaw: planarAngleToYaw(rotation.angle) };
+    }
+
+    if (rotation && 'w' in rotation) {
+        const q = rotation as unknown as Pixi3DQuaternion;
+
+        if ([q.x, q.y, q.z, q.w].every(Number.isFinite)) {
+            const length = Math.hypot(q.x, q.y, q.z, q.w);
+
+            if (length > 1e-8) {
+                return {
+                    ...pose,
+                    quaternion: {
+                        x: q.x / length,
+                        y: q.y / length,
+                        z: q.z / length,
+                        w: q.w / length,
+                    },
+                };
+            }
+        }
+
+        return undefined;
+    }
+
+    if (rotation && 'x' in rotation && 'y' in rotation && 'z' in rotation) {
+        if (![rotation.x, rotation.y, rotation.z].every(Number.isFinite)) {
+            return undefined;
+        }
+
+        return {
+            ...pose,
+            pitch: rotation['x'],
+            yaw: rotation['y'],
+            roll: rotation['z'],
+        };
+    }
+
+    return pose;
 }
 
 /** Marks a static entity's 3D pose or visibility for one render synchronization. */
@@ -490,20 +938,27 @@ export function setPixi3DView(
     entity: Entity,
     root: Pixi3DDisplayObject,
     destroy?: Pixi3DViewData['destroy'],
+    pointerDown?: Pixi3DViewData['pointerDown'],
 ): Entity {
     const current = entity.tryGet(Pixi3DView);
 
     if (current?.root === root) {
         current.destroy = destroy ?? undefined;
+        current.pointerDown = pointerDown ?? undefined;
 
         return entity;
     }
 
-    entity.set(Pixi3DView, { root: undefined, destroy: undefined });
+    entity.set(Pixi3DView, {
+        root: undefined,
+        destroy: undefined,
+        pointerDown: undefined,
+    });
     const view = entity.ref(Pixi3DView);
 
     view.root = root;
     view.destroy = destroy ?? undefined;
+    view.pointerDown = pointerDown ?? undefined;
 
     return entity;
 }
@@ -827,11 +1282,13 @@ export function createPixi3DBatchSyncSystem(
 
                 matrix.compose(
                     position,
-                    quaternion.setFromEuler({
-                        x: pose.pitch ?? 0,
-                        y: pose.yaw ?? 0,
-                        z: pose.roll ?? 0,
-                    }),
+                    pose.quaternion
+                        ? quaternion.copyFrom(pose.quaternion)
+                        : quaternion.setFromEuler({
+                              x: pose.pitch ?? 0,
+                              y: pose.yaw ?? 0,
+                              z: pose.roll ?? 0,
+                          }),
                     scale,
                 );
 

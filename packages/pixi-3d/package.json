@@ -25,6 +25,8 @@
         "dist/src",
         "examples",
         "README.md",
+        "README.ru.md",
+        "README.es.md",
         "LICENSE"
     ],
     "scripts": {

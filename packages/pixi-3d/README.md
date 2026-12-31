@@ -4,33 +4,60 @@ Typed lifecycle and render synchronization between ForgeECS and PixiJS 3D. The p
 
 ## Direct 3D roots
 
-Register your own pose component types, then add `createPixi3DFeature` with a runtime `Container3D` parent, a `readPose(entity)` adapter, `getAlpha()`, and a `mapPose` adapter. The feature registers view and visibility types, creates visual roots, and synchronizes them in the render phase. Pose components remain application-owned. `Pixi3DPose` uses logical `x` and `y`, optional `height`, Euler angles in radians, and optional uniform or per-axis scale.
+Bind application-owned components directly. A 3D position component has numeric `x`, `y`, and `z`. A rotation component may hold Euler XYZ radians or a quaternion with `x`, `y`, `z`, and `w`. Scale uses numeric XYZ and defaults to `(1, 1, 1)` when omitted.
+
+```ts
+const Position3D = component(() => {
+    return { x: 0, y: 0, z: 0 };
+});
+const Rotation3D = component(() => {
+    return { x: 0, y: 0, z: 0 };
+});
+
+createPixi3DFeature({ parent, position: Position3D, rotation: Rotation3D });
+```
+
+For logical 2D coordinates, use `position: Position2D` together with `plane: 'xz'`. The component shape is numeric `x` and `y`, mapped to world X and Z. An optional `height` component with a numeric `height` field supplies world Y. `rotation` in this mode has an `angle` field in radians and is converted to engine yaw for a model facing local +X. `previousPosition`, `previousRotation`, `previousScale`, and `previousHeight` can bind prior-frame descriptors for render-alpha interpolation. Components may be ordinary or numeric ForgeECS components. `readPose`, `getAlpha`, and `mapPose` remain available together as a mutually exclusive custom-reader mode.
 
 `mapLogicalXYToWorldXZ` maps logical XY into world XZ and uses `height` as world Y. For a model whose forward direction is local +X, `planarAngleToYaw(angle)` converts a logical XY heading to Pixi world yaw. Keep engine yaw values as engine yaw when constructing a pose directly.
 
 `Pixi3DVisual.create(entity, scope)` returns one unattached `Container3D` or `Mesh3D` root. `scope.track` can register partial roots for cleanup if a factory throws. Each live root is owned by one entity. Deleting its `Pixi3DView` detaches and destroys the root while preserving shared geometry, material, and texture resources. Core entity cloning copies the logical visual descriptor while `Pixi3DView` cloning creates an empty runtime reference. The render system recreates an independent root for the copy from its factory. Batch slot leases are not cloned and must be allocated separately.
 
-Static roots synchronize at creation and when marked with `markPixi3DDirty`. `setPixi3DVisible` updates visibility and schedules that synchronization. Add the `Pixi3DDynamic` tag to entities whose poses should be synchronized every render. The optional `readPreviousPose` adapter and `getAlpha` enable linear pose interpolation and shortest-path yaw interpolation.
+Static roots synchronize at creation and when marked with `markPixi3DDirty`. `setPixi3DVisible` updates visibility and schedules that synchronization. Add the `Pixi3DDynamic` tag to entities whose poses should be synchronized every render. In typed-binding mode, `world.render(alpha)` supplies the interpolation alpha. Yaw interpolation takes the shortest angular path and quaternion bindings use spherical interpolation.
+
+## Picking and selection
+
+Picking is enabled for direct roots by default. Each root receives Pixi 3D `eventMode = 'static'` and a `pointerdown` listener. The listener sends `Pixi3DSelectionRequest` with the exact immutable `EntityGID`, including world, epoch, id, and generation. Register an event receiver to resolve the target in its current world:
+
+```ts
+world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
+    const entity = ecs.resolve(request.target);
+
+    if (entity) {
+        entity.setTag(Selected);
+    }
+});
+```
+
+The view component owns the pointer handler. Entity deletion, view deletion, reset, and world disposal unregister it. Cloned views start empty and receive a listener for their recreated root, so events from a clone carry its own exact GID. Set `picking: false` on `createPixi3DFeature` to disable direct-root listeners.
+
+Per-slot picking for `BatchedMesh3D` is not supported. The installed engine exposes pointer targets at the `BatchedMesh3D` container level but its pointer payload and public batch API do not identify an instance slot. Batch selection therefore cannot be mapped to an ECS entity without an external hit-testing adapter.
 
 ## Batched slots
 
 Create one `Pixi3DBatchSlotPool` for each `BatchedMesh3D` and assign returned leases with `setPixi3DBatchSlot(entity, lease)`. The feature synchronizes direct roots and owned batch slots. A lease is bound to the exact entity identity, including generation. Deletion hides and releases only that entity's current slot. The pool owns batch slot bookkeeping, while ECS components carry the per-entity lease. Dispose the pool and destroy the batch according to the application's resource ownership policy.
 
-The batch synchronizer composes translation, full Euler rotation, and scale into each slot matrix. Batch geometry and material remain externally owned.
+The batch synchronizer composes translation, full Euler or quaternion rotation, and scale into each slot matrix. Batch geometry and material remain externally owned.
 
 ## Minimal example
 
 ```ts
 import { component, createWorld } from '@forge-ecs/core';
 import { Container3D, Mesh3D } from '@pixi/3d';
-import {
-    createPixi3DFeature,
-    mapLogicalXYToWorldXZ,
-    Pixi3DVisual,
-} from '@forge-ecs/pixi-3d';
+import { createPixi3DFeature, Pixi3DVisual } from '@forge-ecs/pixi-3d';
 
 const Position = component(() => {
-    return { x: 0, y: 0, height: 0, yaw: 0 };
+    return { x: 0, y: 0 };
 });
 const parent = new Container3D();
 const world = createWorld();
@@ -39,18 +66,13 @@ world.types.component(Position);
 world.features.add(
     createPixi3DFeature({
         parent,
-        readPose: (entity) => {
-            return entity.tryGet(Position);
-        },
-        getAlpha: () => {
-            return 1;
-        },
-        mapPose: mapLogicalXYToWorldXZ,
+        position: Position,
+        plane: 'xz',
     }),
 );
 world.initialize();
 world.newEntity()
-    .set(Position, { x: 0, y: 0, height: 0, yaw: 0 })
+    .set(Position, { x: 0, y: 0 })
     .set(Pixi3DVisual, {
         create: () => {
             return new Mesh3D();

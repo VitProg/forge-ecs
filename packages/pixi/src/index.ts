@@ -5,6 +5,7 @@ import {
     event,
     type Entity,
     type EntityGID,
+    type ComponentDef,
     type SystemFunction,
 } from '@forge-ecs/core';
 import type { Container, FederatedPointerEvent, Sprite } from 'pixi.js';
@@ -28,6 +29,7 @@ export interface PixiTransform {
     readonly x: number;
     readonly y: number;
     readonly rotation?: number;
+    readonly scale?: PixiScale2D;
 }
 
 /** ECS reference to a live Pixi root. Removing this component releases its instance. */
@@ -132,11 +134,9 @@ export const PixiVisible = component<PixiVisibleData>(
     { name: 'PixiVisible' },
 );
 
-export interface PixiFeatureOptions {
+export interface PixiFeatureBaseOptions {
     /** World-owned parent container, supplied when composing this world's feature. */
     readonly parent: Container;
-    /** Reads any registered transform components or returns undefined when no transform is present. */
-    readonly readTransform: (entity: Entity) => PixiTransform | undefined;
     /** Enables pointerdown selection requests. Defaults to true. */
     readonly picking?: boolean;
     /** ECS phase used for view creation and synchronization. Defaults to render. */
@@ -144,6 +144,44 @@ export interface PixiFeatureOptions {
     /** Order inside the selected ECS phase. */
     readonly order?: number;
 }
+
+/** Ordinary or numeric component data with Pixi's standard 2D position shape. */
+export interface PixiPosition2D {
+    readonly x: number;
+    readonly y: number;
+}
+
+/** Optional rotation component shape, expressed in radians. */
+export interface PixiRotation2D {
+    readonly angle: number;
+}
+
+/** Optional non-uniform 2D scale component shape. */
+export interface PixiScale2D {
+    readonly x: number;
+    readonly y: number;
+}
+
+/** Primary typed binding API, with an explicit advanced reader alternative. */
+export type PixiFeatureOptions<
+    TPosition extends PixiPosition2D = PixiPosition2D,
+    TRotation extends PixiRotation2D = PixiRotation2D,
+    TScale extends PixiScale2D = PixiScale2D,
+> = PixiFeatureBaseOptions &
+    (
+        | {
+              readonly position: ComponentDef<TPosition>;
+              readonly rotation?: ComponentDef<TRotation>;
+              readonly scale?: ComponentDef<TScale>;
+              readonly readTransform?: never;
+          }
+        | {
+              readonly position?: never;
+              readonly rotation?: never;
+              readonly scale?: never;
+              readonly readTransform: (entity: Entity) => PixiTransform | undefined;
+          }
+    );
 
 /** Creates missing entity views and attaches each successful result to its parent. */
 export function createPixiCreateSystem(
@@ -299,6 +337,10 @@ export function createPixiSyncSystem(
                     root.rotation = transform.rotation;
                 }
 
+                if (transform.scale) {
+                    root.scale.set(transform.scale.x, transform.scale.y);
+                }
+
                 root.visible = entity.has(PixiVisible)
                     ? entity.ref(PixiVisible).visible
                     : true;
@@ -307,13 +349,84 @@ export function createPixiSyncSystem(
 }
 
 /** Creates a world-specific Pixi feature without retaining shared mutable app state. */
-export function createPixiFeature(options: PixiFeatureOptions) {
+export function createPixiFeature<
+    TPosition extends PixiPosition2D = PixiPosition2D,
+    TRotation extends PixiRotation2D = PixiRotation2D,
+    TScale extends PixiScale2D = PixiScale2D,
+>(options: PixiFeatureOptions<TPosition, TRotation, TScale>) {
+    if ('position' in options && options.position) {
+        return createBoundPixiFeature(options);
+    }
+
+    return createPixiFeatureWithReader(options, options.readTransform);
+}
+
+function createBoundPixiFeature<
+    TPosition extends PixiPosition2D,
+    TRotation extends PixiRotation2D,
+    TScale extends PixiScale2D,
+>(
+    options: PixiFeatureBaseOptions & {
+        readonly position: ComponentDef<TPosition>;
+        readonly rotation?: ComponentDef<TRotation>;
+        readonly scale?: ComponentDef<TScale>;
+    },
+) {
+    return createPixiFeatureWithReader(
+        options,
+        (entity) => {
+            const position = entity.tryGet(options.position);
+
+            if (
+                !position ||
+                !Number.isFinite(position.x) ||
+                !Number.isFinite(position.y)
+            ) {
+                return undefined;
+            }
+
+            const rotation = options.rotation
+                ? entity.tryGet(options.rotation)
+                : undefined;
+            const scale = options.scale ? entity.tryGet(options.scale) : undefined;
+
+            return {
+                x: position.x,
+                y: position.y,
+                ...(rotation && Number.isFinite(rotation.angle)
+                    ? { rotation: rotation.angle }
+                    : {}),
+                ...(scale && Number.isFinite(scale.x) && Number.isFinite(scale.y)
+                    ? { scale }
+                    : {}),
+            };
+        },
+        (world) => {
+            world.types.component(options.position);
+
+            if (options.rotation) {
+                world.types.component(options.rotation);
+            }
+
+            if (options.scale) {
+                world.types.component(options.scale);
+            }
+        },
+    );
+}
+
+function createPixiFeatureWithReader(
+    options: PixiFeatureBaseOptions,
+    readTransform: (entity: Entity) => PixiTransform | undefined,
+    registerBindings?: (world: import('@forge-ecs/core').World) => void,
+) {
     return createFeature({
         registerTypes(world) {
             world.types.component(PixiVisual);
             world.types.component(PixiView);
             world.types.component(PixiVisible);
             world.types.event(PixiSelectionRequest);
+            registerBindings?.(world);
         },
         registerSystems(world) {
             const phase = options.phase ?? 'render';
@@ -326,7 +439,7 @@ export function createPixiFeature(options: PixiFeatureOptions) {
                 createPixiCreateSystem(options.parent, options.picking ?? true),
                 options.order,
             );
-            add(createPixiSyncSystem(options.readTransform), options.order);
+            add(createPixiSyncSystem(readTransform), options.order);
         },
     });
 }

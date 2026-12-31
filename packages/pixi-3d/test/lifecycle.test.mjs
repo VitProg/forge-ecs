@@ -11,6 +11,7 @@ import {
     planarAngleToYaw,
     Pixi3DBatchSlot,
     Pixi3DDynamic,
+    Pixi3DSelectionRequest,
     Pixi3DVisible,
     Pixi3DView,
     Pixi3DVisual,
@@ -83,7 +84,7 @@ function readPose(entity, definition = CurrentPose) {
     };
 }
 
-function setup(options = {}) {
+function setup(options = {}, configureWorld) {
     const parent = new Container3D();
     const alpha = { value: 0.5 };
     const world = createWorld();
@@ -106,6 +107,7 @@ function setup(options = {}) {
             ...options,
         }),
     );
+    configureWorld?.(world);
     world.initialize();
 
     return { alpha, parent, world };
@@ -176,6 +178,118 @@ test('maps logical XY to world XZ and interpolates yaw over the short arc', () =
         assert.ok(Math.abs(Math.cos(yaw) - direction.expectedX) < 1e-10);
         assert.ok(Math.abs(-Math.sin(yaw) - direction.expectedZ) < 1e-10);
     }
+});
+
+test('typed planar bindings map XY, interpolate height and heading, and apply scale', () => {
+    const parent = new Container3D();
+    const world = createWorld();
+    const Position2D = component(() => {
+        return { x: 0, y: 0 };
+    });
+    const PreviousPosition2D = component(() => {
+        return { x: 0, y: 0 };
+    });
+    const Height = component(() => {
+        return { height: 0 };
+    });
+    const PreviousHeight = component(() => {
+        return { height: 0 };
+    });
+    const Heading = component(() => {
+        return { angle: 0 };
+    });
+    const PreviousHeading = component(() => {
+        return { angle: 0 };
+    });
+    const Scale = component(() => {
+        return { x: 1, y: 1, z: 1 };
+    });
+
+    world.types.component(Position2D)
+        .component(PreviousPosition2D)
+        .component(Height)
+        .component(PreviousHeight)
+        .component(Heading)
+        .component(PreviousHeading)
+        .component(Scale);
+    world.features.add(
+        createPixi3DFeature({
+            parent,
+            position: Position2D,
+            plane: 'xz',
+            height: Height,
+            previousPosition: PreviousPosition2D,
+            previousHeight: PreviousHeight,
+            rotation: Heading,
+            previousRotation: PreviousHeading,
+            scale: Scale,
+        }),
+    );
+    world.initialize();
+
+    const root = new Container3D();
+    const entity = world.newEntity()
+        .set(Position2D, { x: 4, y: 6 })
+        .set(PreviousPosition2D, { x: 0, y: 2 })
+        .set(Height, { height: 4 })
+        .set(PreviousHeight, { height: 2 })
+        .set(Heading, { angle: Math.PI / 2 })
+        .set(PreviousHeading, { angle: 0 })
+        .set(Scale, { x: 2, y: 3, z: 4 })
+        .set(Pixi3DVisual, {
+            create: () => {
+                return root;
+            },
+        })
+        .setTag(Pixi3DDynamic);
+
+    world.render(0.5);
+
+    assert.equal(root.position.x, 2);
+    assert.equal(root.position.y, 3);
+    assert.equal(root.position.z, 4);
+    assert.ok(Math.abs(root.rotation.y + Math.PI / 4) < 1e-8);
+    assert.equal(root.scale.x, 2);
+    assert.equal(root.scale.y, 3);
+    assert.equal(root.scale.z, 4);
+    entity.destroy();
+    world.dispose();
+    parent.destroy();
+});
+
+test('typed quaternion bindings set a direct 3D root quaternion', () => {
+    const parent = new Container3D();
+    const world = createWorld();
+    const Position3D = component(() => {
+        return { x: 0, y: 0, z: 0 };
+    });
+    const Rotation3D = component(() => {
+        return { x: 0, y: 0, z: 0, w: 1 };
+    });
+
+    world.features.add(
+        createPixi3DFeature({ parent, position: Position3D, rotation: Rotation3D }),
+    );
+    world.initialize();
+
+    const root = new Container3D();
+    world.newEntity()
+        .set(Position3D, { x: 1, y: 2, z: 3 })
+        .set(Rotation3D, { x: 0, y: Math.SQRT1_2, z: 0, w: Math.SQRT1_2 })
+        .set(Pixi3DVisual, {
+            create: () => {
+                return root;
+            },
+        });
+    world.render(1);
+
+    assert.equal(root.position.x, 1);
+    assert.equal(root.position.y, 2);
+    assert.equal(root.position.z, 3);
+    assert.ok(Math.abs(root.quaternion.y - Math.SQRT1_2) < 1e-8);
+    assert.ok(Math.abs(root.quaternion.w - Math.SQRT1_2) < 1e-8);
+    world.dispose();
+    parent.destroy();
 });
 
 test('interpolates dynamic roots every frame and static roots only after a dirty marker', () => {
@@ -283,6 +397,75 @@ test('cloning logical pose and visual data creates an independent root on render
     parent.destroy();
 });
 
+test('direct-root picking emits exact entity GIDs and removes clone listeners independently', () => {
+    const received = [];
+    const roots = [];
+    const { parent, world } = setup({}, (configuredWorld) => {
+        configuredWorld.systems.addEventReceiver(Pixi3DSelectionRequest, (request) => {
+            received.push(request.target);
+        });
+    });
+    const original = world.newEntity()
+        .set(CurrentPose, poseRecord({ x: 0, y: 0 }))
+        .set(PreviousPose, poseRecord({ x: 0, y: 0 }))
+        .set(Pixi3DVisual, {
+            create: () => {
+                const root = new Mesh3D();
+
+                roots.push(root);
+
+                return root;
+            },
+        });
+
+    world.render(0);
+    const clone = original.clone();
+
+    world.render(0);
+    assert.equal(roots.length, 2);
+    assert.equal(roots[0]?.eventMode, 'static');
+    assert.equal(roots[0]?.listenerCount('pointerdown'), 1);
+    assert.equal(roots[1]?.listenerCount('pointerdown'), 1);
+
+    roots[0]?.emit('pointerdown', {});
+    roots[1]?.emit('pointerdown', {});
+    world.update(0);
+
+    assert.equal(received.length, 2);
+    assert.equal(received[0], original.gid);
+    assert.equal(received[1], clone.gid);
+    assert.notEqual(received[0], received[1]);
+
+    clone.delete(Pixi3DView);
+    assert.equal(roots[1]?.listenerCount('pointerdown'), 0);
+    assert.equal(roots[0]?.listenerCount('pointerdown'), 1);
+    roots[1]?.emit('pointerdown', {});
+    roots[0]?.emit('pointerdown', {});
+    world.update(0);
+
+    assert.equal(received.length, 3);
+    assert.equal(received[2], original.gid);
+    assert.equal(roots[0]?.destroyed, false);
+    assert.equal(roots[1]?.destroyed, true);
+    original.destroy();
+    world.dispose();
+    parent.destroy();
+});
+
+test('picking can be disabled for direct roots', () => {
+    const { parent, world } = setup({ picking: false });
+    const root = new Mesh3D();
+    const entity = addRoot(world, root, { x: 0, y: 0 });
+
+    world.render(0);
+
+    assert.notEqual(root.eventMode, 'static');
+    assert.equal(root.listenerCount('pointerdown'), 0);
+    entity.destroy();
+    world.dispose();
+    parent.destroy();
+});
+
 test('a failing custom destroy still falls back to safe instance cleanup', () => {
     const { parent, world } = setup();
     const geometry = new CubeGeometry();
@@ -301,22 +484,17 @@ test('a failing custom destroy still falls back to safe instance cleanup', () =>
 
     world.render(0);
 
-    assert.throws(
-        () => {
-            entity.destroy();
-        },
-        (error) => {
-            return (
-                error instanceof AggregateError &&
-                error.errors.some((cleanupError) => {
-                    return (
-                        cleanupError instanceof Error &&
-                        cleanupError.message === 'custom cleanup failed'
-                    );
-                })
-            );
-        },
-    );
+    const hasCustomCleanupError = (error) => {
+        if (error instanceof AggregateError) {
+            return error.errors.some(hasCustomCleanupError);
+        }
+
+        return error instanceof Error && error.message === 'custom cleanup failed';
+    };
+
+    assert.throws(() => {
+        entity.destroy();
+    }, hasCustomCleanupError);
     assert.equal(mesh.destroyed, true);
     assert.equal(material.destroyed, false);
     assert.equal(parent.children.length, 0);

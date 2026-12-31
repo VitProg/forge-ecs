@@ -12,18 +12,19 @@ import { createPixiFeature, PixiVisual, setPixiVisual } from '@forge-ecs/pixi';
 const Position = component(() => {
     return { x: 0, y: 0 };
 });
+const Rotation = component(() => {
+    return { angle: 0 };
+});
 const stage = new Container();
 const world = createWorld();
 
-world.types.component(Position);
+world.types.component(Position)
+    .component(Rotation);
 world.features.add(
     createPixiFeature({
         parent: stage,
-        readTransform(entity) {
-            const position = entity.tryGet(Position);
-
-            return position ? { x: position.x, y: position.y } : undefined;
-        },
+        position: Position,
+        rotation: Rotation,
     }),
 );
 world.initialize();
@@ -37,7 +38,7 @@ setPixiVisual(
 world.render(1 / 60);
 ```
 
-A `PixiVisual` value holds a factory for one entity's model. `PixiView` holds its actual `Container` or `Sprite`. `PixiVisible` optionally overrides visibility and defaults to visible when absent. The feature's `readTransform(entity)` can read one transform component or combine separately registered `Position` and `Rotation` components. Return `undefined` when an entity has no transform yet. Transform descriptors are owned and registered by the application, not by the Pixi feature.
+A `PixiVisual` value holds a factory for one entity's model. `PixiView` holds its actual `Container` or `Sprite`. `PixiVisible` optionally overrides visibility and defaults to visible when absent. The primary API binds `position` to a component with numeric `x` and `y`, plus optional `rotation` with numeric `angle` in radians and `scale` with numeric `x` and `y`. Ordinary and numeric components are both supported. The feature registers the supplied descriptors and hides a view while its position component is absent. `readTransform` remains available only as an explicit custom-reader mode when an application uses a different transform layout.
 
 Each feature receives its parent container at composition time. Separate worlds should create separate feature instances and stage trees. The default cleanup detaches and destroys the root and its children while preserving textures and texture sources. A `PixiVisual.destroy` callback can release per-instance resources. Shared textures, geometry, and other shared resources remain the responsibility of their owner. Factories that can fail after allocating a partial tree should call `scope.track(root, cleanup)` as soon as the root exists. The scope releases tracked roots if the factory throws before returning and de-duplicates roots and nested trees.
 

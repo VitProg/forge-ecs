@@ -9,6 +9,7 @@ import {
     planarAngleToYaw,
     Pixi3DBatchSlot,
     Pixi3DDynamic,
+    Pixi3DSelectionRequest,
     Pixi3DVisible,
     Pixi3DView,
     Pixi3DVisual,
@@ -25,7 +26,7 @@ const Position = component(() => {
     return { x: 0, y: 0 };
 });
 const Rotation = component(() => {
-    return { yaw: 0 };
+    return { angle: 0 };
 });
 const stage = new Container3D();
 const batch = new BatchedMesh3D({ size: 2 });
@@ -37,32 +38,24 @@ world.types.component(Position)
 world.features.add(
     createPixi3DFeature({
         parent: stage,
-        readPose(entity: Entity) {
-            const position = entity.tryGet(Position);
-            const rotation = entity.tryGet(Rotation);
-
-            return position
-                ? {
-                      x: position.x,
-                      y: position.y,
-                      yaw: rotation ? planarAngleToYaw(rotation.yaw) : 0,
-                  }
-                : undefined;
-        },
-        readPreviousPose(entity) {
-            return entity.tryGet(Position);
-        },
-        getAlpha: () => {
-            return 0.5;
-        },
-        mapPose: mapLogicalXYToWorldXZ,
+        position: Position,
+        plane: 'xz',
+        rotation: Rotation,
+        previousPosition: Position,
     }),
 );
+world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
+    const target = ecs.resolve(request.target);
+
+    if (target) {
+        target.has(Pixi3DDynamic);
+    }
+});
 world.initialize();
 
 const entity = world.newEntity()
     .set(Position, { x: 1, y: 2 })
-    .set(Rotation, { yaw: Math.PI / 2 });
+    .set(Rotation, { angle: Math.PI / 2 });
 const mesh: Mesh3D | Container3D = new Mesh3D();
 
 setPixi3DVisual(entity, () => {
@@ -86,13 +79,9 @@ const request: Pixi3DPose = interpolatePixi3DPose(
 const adapter: Pixi3DMapPose = mapLogicalXYToWorldXZ;
 const options: Pixi3DFeatureOptions = {
     parent: stage,
-    readPose: (current) => {
-        return current.tryGet(Position);
-    },
-    getAlpha: () => {
-        return 1;
-    },
-    mapPose: adapter,
+    position: Position,
+    plane: 'xz',
+    rotation: Rotation,
 };
 const identity: EntityGID = entity.gid;
 
@@ -100,16 +89,28 @@ const identity: EntityGID = entity.gid;
 const invalidMap: Pixi3DMapPose = () => {
     return { x: 1, y: 2 };
 };
-// @ts-expect-error direct 3D feature requires an explicit world-space adapter.
 const invalidFeature = createPixi3DFeature({
     parent: stage,
-    readPose: () => {
-        return undefined;
-    },
-    getAlpha: () => {
-        return 1;
-    },
+    // @ts-expect-error logical XY bindings require the explicit XZ plane mapping.
+    position: Position,
 });
+const Position3D = component(() => {
+    return { x: 0, y: 0, z: 0 };
+});
+const QuaternionRotation = component(() => {
+    return { x: 0, y: 0, z: 0, w: 1 };
+});
+
+createPixi3DFeature({
+    parent: stage,
+    position: Position3D,
+    rotation: QuaternionRotation,
+});
+const BadPosition3D = component(() => {
+    return { x: 0, y: 0 };
+});
+// @ts-expect-error a 3D position component must provide numeric x, y, and z.
+const bad3DBinding = createPixi3DFeature({ parent: stage, position: BadPosition3D });
 // @ts-expect-error the 2D Container type is not accepted as a Container3D.
 const wrongRoot: Container3D =
     new Container3D() as unknown as import('pixi.js').Container;
@@ -119,4 +120,5 @@ void request;
 void options;
 void invalidMap;
 void invalidFeature;
+void bad3DBinding;
 void wrongRoot;

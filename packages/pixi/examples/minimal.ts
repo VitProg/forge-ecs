@@ -3,7 +3,7 @@ import { all, component, createWorld } from '@forge-ecs/core';
 import { createPixiFeature, PixiView, PixiVisible, PixiVisual } from '@forge-ecs/pixi';
 
 const Position = component(() => {
-    return { x: 0, y: 0, angle: 0 };
+    return { x: 0, y: 0 };
 });
 const Rotation = component(() => {
     return { angle: 0 };
@@ -17,23 +17,15 @@ ecs.types.component(Position)
 ecs.features.add(
     createPixiFeature({
         parent: stage,
-        readTransform(entity) {
-            const position = entity.tryGet(Position);
-            const rotation = entity.tryGet(Rotation);
-
-            if (!position) {
-                return undefined;
-            }
-
-            return { x: position.x, y: position.y, rotation: rotation?.angle ?? 0 };
-        },
+        position: Position,
+        rotation: Rotation,
     }),
 );
 ecs.initialize();
 
 const view = new Container();
 const entity = ecs.newEntity()
-    .set(Position, { x: 4, y: 8, angle: 0.5 })
+    .set(Position, { x: 4, y: 8 })
     .set(Rotation, { angle: 0.5 })
     .set(PixiVisible, { visible: false })
     .set(PixiVisual, {

@@ -66,6 +66,52 @@ test('creates and synchronizes a view and removes it when the component is delet
     world.dispose();
 });
 
+test('typed bindings synchronize ordinary component position, rotation, and scale', () => {
+    const stage = new Container();
+    const world = createWorld();
+    const BoundPosition = component(() => {
+        return { x: 0, y: 0 };
+    });
+    const BoundRotation = component(() => {
+        return { angle: 0 };
+    });
+    const BoundScale = component(() => {
+        return { x: 1, y: 1 };
+    });
+
+    world.types.component(BoundPosition)
+        .component(BoundRotation)
+        .component(BoundScale);
+    world.features.add(
+        createPixiFeature({
+            parent: stage,
+            position: BoundPosition,
+            rotation: BoundRotation,
+            scale: BoundScale,
+        }),
+    );
+    world.initialize();
+
+    const root = new Container();
+    world.newEntity()
+        .set(BoundPosition, { x: 5, y: 8 })
+        .set(BoundRotation, { angle: 0.75 })
+        .set(BoundScale, { x: 2, y: 3 })
+        .set(PixiVisual, {
+            create: () => {
+                return root;
+            },
+        });
+    world.render(0);
+
+    assert.equal(root.x, 5);
+    assert.equal(root.y, 8);
+    assert.equal(root.rotation, 0.75);
+    assert.equal(root.scale.x, 2);
+    assert.equal(root.scale.y, 3);
+    world.dispose();
+});
+
 test('entity destruction, reset, and world disposal release live roots', () => {
     for (const remove of ['destroy', 'reset', 'dispose']) {
         const { stage, world } = setup();

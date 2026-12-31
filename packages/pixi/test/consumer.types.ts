@@ -39,14 +39,8 @@ ecs.features.add(applicationTypes);
 ecs.features.add(
     createPixiFeature({
         parent: stage,
-        readTransform(entity: Entity) {
-            const position = entity.tryGet(Position);
-            const rotation = entity.tryGet(Rotation);
-
-            return position
-                ? { x: position.x, y: position.y, rotation: rotation?.angle ?? 0 }
-                : undefined;
-        },
+        position: Position,
+        rotation: Rotation,
     }),
 );
 ecs.systems.addEventReceiver(PixiSelectionRequest, (request, world) => {
@@ -76,19 +70,25 @@ const visible = entity.read(PixiVisible).visible;
 const selection: PixiSelectionRequestData = { target: entity.gid };
 const options: PixiFeatureOptions = {
     parent: stage,
-    readTransform(current) {
-        const position = current.tryGet(Position);
-
-        return position ? { x: position.x, y: position.y } : undefined;
-    },
+    position: Position,
+    rotation: Rotation,
 };
 const createSystem = createPixiCreateSystem(stage);
-const syncSystem = createPixiSyncSystem(options.readTransform);
+const syncSystem = createPixiSyncSystem((current) => {
+    const position = current.tryGet(Position);
+
+    return position ? { x: position.x, y: position.y } : undefined;
+});
 
 // @ts-expect-error Pixi selection payloads require an exact ECS entity identity.
 const invalidSelection: PixiSelectionRequestData = { target: entity.id };
-// @ts-expect-error createPixiFeature requires an entity transform reader.
+// @ts-expect-error createPixiFeature requires a position component or explicit custom reader.
 const invalidFeature = createPixiFeature({ parent: stage });
+const BadPosition = component(() => {
+    return { x: 0 };
+});
+// @ts-expect-error a 2D position component must provide both x and y numeric properties.
+const badBinding = createPixiFeature({ parent: stage, position: BadPosition });
 
 void createSystem;
 void syncSystem;
@@ -97,3 +97,4 @@ void visible;
 void selection;
 void invalidSelection;
 void invalidFeature;
+void badBinding;

@@ -16,7 +16,7 @@ import {
 } from '@forge-ecs/pixi';
 
 const Position = numericComponent({ x: F64, y: F64 });
-const Rotation = numericComponent({ radians: F64 });
+const Rotation = numericComponent({ angle: F64 });
 const Velocity = numericComponent({ x: F64, y: F64 });
 const Selected = tag({ name: 'Selected' });
 const app = new Application();
@@ -51,20 +51,8 @@ world.features.add(
 world.features.add(
     createPixiFeature({
         parent: app.stage,
-        readTransform(entity) {
-            const position = entity.tryGet(Position);
-            const rotation = entity.tryGet(Rotation);
-
-            if (!position) {
-                return undefined;
-            }
-
-            return {
-                x: position.x,
-                y: position.y,
-                rotation: rotation?.radians ?? 0,
-            };
-        },
+        position: Position,
+        rotation: Rotation,
     }),
 );
 world.systems.addUpdate((dt, ecs) => {
@@ -116,7 +104,7 @@ function spawnSprite(
 ) {
     const entity = world.newEntity()
         .set(Position, { x, y })
-        .set(Rotation, { radians: 0 })
+        .set(Rotation, { angle: 0 })
         .set(Velocity, { x: (Math.random() - 0.5) * 90, y: (Math.random() - 0.5) * 90 })
         .set(PixiVisible, { visible: true })
         .set(PixiVisual, {

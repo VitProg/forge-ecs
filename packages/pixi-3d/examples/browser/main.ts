@@ -11,15 +11,17 @@ import { CubeGeometry, FlatMaterial, Mesh3D, View3D } from '@pixi/3d';
 import { Application } from 'pixi.js';
 import {
     createPixi3DFeature,
-    mapLogicalXYToWorldXZ,
     Pixi3DDynamic,
+    Pixi3DSelectionRequest,
     Pixi3DVisual,
     Pixi3DVisible,
     setPixi3DVisible,
 } from '@forge-ecs/pixi-3d';
 
-const Position = numericComponent({ x: F64, y: F64, height: F64 });
-const PreviousPosition = numericComponent({ x: F64, y: F64, height: F64 });
+const Position = numericComponent({ x: F64, y: F64 });
+const PreviousPosition = numericComponent({ x: F64, y: F64 });
+const Height = numericComponent({ height: F64 });
+const PreviousHeight = numericComponent({ height: F64 });
 const Heading = component(() => {
     return { angle: 0 };
 });
@@ -66,28 +68,31 @@ world.features.add(
 world.features.add(
     createPixi3DFeature({
         parent: view.root,
-        readPose(entity) {
-            const position = entity.tryGet(Position);
-            const heading = entity.tryGet(Heading);
-
-            return position
-                ? {
-                      x: position.x,
-                      y: position.y,
-                      height: position.height,
-                      yaw: -(heading?.angle ?? 0),
-                  }
-                : undefined;
-        },
-        readPreviousPose(entity) {
-            return entity.tryGet(PreviousPosition);
-        },
-        getAlpha: () => {
-            return renderAlpha;
-        },
-        mapPose: mapLogicalXYToWorldXZ,
+        position: Position,
+        plane: 'xz',
+        rotation: Heading,
+        height: Height,
+        previousPosition: PreviousPosition,
+        previousRotation: Heading,
+        previousHeight: PreviousHeight,
     }),
 );
+world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            selected.delete(Selected);
+        });
+    const entity = ecs.resolve(request.target);
+
+    if (!entity) {
+        status.textContent = 'Selection target no longer exists.';
+
+        return;
+    }
+
+    entity.setTag(Selected);
+    status.textContent = `Selected entity ${request.target.id}, generation ${request.target.generation}`;
+});
 world.systems.addUpdate((dt, ecs) => {
     ecs.query(all(Position, PreviousPosition, Velocity))
         .forEach((entity) => {
@@ -97,7 +102,7 @@ world.systems.addUpdate((dt, ecs) => {
 
             previous.x = current.x;
             previous.y = current.y;
-            previous.height = current.height;
+            entity.ref(PreviousHeight).height = entity.read(Height).height;
             current.x += velocity.x * dt;
             current.y += velocity.y * dt;
         });
@@ -109,24 +114,15 @@ const material = new FlatMaterial({ baseColor: '#49d5a4' });
 
 for (let index = 0; index < 8; index++) {
     const entity = world.newEntity()
-        .set(Position, { x: index * 1.8 - 6.3, y: 0, height: 0 })
-        .set(PreviousPosition, { x: index * 1.8 - 6.3, y: 0, height: 0 })
+        .set(Position, { x: index * 1.8 - 6.3, y: 0 })
+        .set(PreviousPosition, { x: index * 1.8 - 6.3, y: 0 })
+        .set(Height, { height: 0 })
+        .set(PreviousHeight, { height: 0 })
         .set(Heading, { angle: 0 })
         .set(Velocity, { x: (index % 2 === 0 ? 1 : -1) * 0.4, y: 0.2 })
         .set(Pixi3DVisual, {
             create: () => {
-                const mesh = new Mesh3D({ geometry, material, eventMode: 'static' });
-
-                mesh.on('pointerdown', () => {
-                    world.query(all(Selected))
-                        .forEach((selected) => {
-                            return selected.delete(Selected);
-                        });
-                    entity.setTag(Selected);
-                    status.textContent = `Selected entity ${entity.id}`;
-                });
-
-                return mesh;
+                return new Mesh3D({ geometry, material });
             },
         })
         .setTag(Pixi3DDynamic);

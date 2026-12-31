@@ -1,0 +1,49 @@
+# @forge-ecs/pixi-3d
+
+Este paquete integra ForgeECS con escenas PixiJS 3D mediante vistas tipadas y sincronización de ciclo de vida. Requiere `@forge-ecs/core` 0.5, `@pixi/3d` 0.2.1 y PixiJS 8.
+
+## Roots 3D directos
+
+La API principal enlaza directamente los componentes de la aplicación. Una posición 3D tiene `x`, `y`, `z` numéricos. La rotación puede contener Euler XYZ en radianes o un quaternion con `x`, `y`, `z`, `w`. El componente scale usa XYZ y toma `(1, 1, 1)` por defecto.
+
+```ts
+createPixi3DFeature({ parent, position: Position3D, rotation: Rotation3D });
+```
+
+Para coordenadas lógicas 2D, usa `position: Position2D` junto con `plane: 'xz'`. Los valores `x`, `y` numéricos se mapean a X y Z mundiales. Un componente `height` opcional con campo numérico homónimo define Y mundial. En este modo, rotation contiene `angle` en radianes y se convierte a yaw del engine para modelos orientados hacia +X local. Los componentes pueden ser normales o numeric. `previousPosition`, `previousRotation`, `previousScale` y `previousHeight` enlazan valores del cuadro anterior para interpolación con el alpha de `world.render(alpha)`. El modo custom con `readPose`, `getAlpha` y `mapPose` sigue siendo una opción mutuamente excluyente.
+
+`mapLogicalXYToWorldXZ` lleva el plano lógico XY al plano mundial XZ y usa `height` como Y mundial. Para un modelo orientado hacia +X local, `planarAngleToYaw(angle)` convierte el rumbo lógico XY a yaw mundial Pixi. Si ya proporcionas un yaw del engine, pásalo sin otra conversión.
+
+`Pixi3DVisual.create(entity, scope)` devuelve un `Container3D` o `Mesh3D` sin parent. `scope.track` registra roots parciales para limpiarlos si falla la factory. Cada root pertenece a una entidad ECS. Al eliminar `Pixi3DView` se separa y destruye el instance, conservando geometry, material y texture compartidos. Core copia el descriptor visual lógico durante `clone()` y `copyFrom()`, mientras que el clone hook de `Pixi3DView` devuelve una referencia runtime vacía. En el siguiente render, la factory crea un root independiente para la copia. Los leases de batch slot no se copian y deben asignarse por separado.
+
+Los roots estáticos se sincronizan al crearse y después de `markPixi3DDirty`. `setPixi3DVisible` cambia la visibilidad y marca el root para sincronización. Añade la etiqueta `Pixi3DDynamic` para sincronizar la pose en cada render. Yaw se interpola por el arco angular más corto y quaternion usa interpolación esférica.
+
+## Picking y selección
+
+El picking de roots directos está activado de forma predeterminada. Cada root recibe `eventMode = 'static'` y un listener `pointerdown`. El listener envía `Pixi3DSelectionRequest` con el `EntityGID` exacto, incluidos world, epoch, id y generation. Un receptor puede resolver el objetivo en su mundo actual:
+
+```ts
+world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
+    const entity = ecs.resolve(request.target);
+
+    if (entity) {
+        entity.setTag(Selected);
+    }
+});
+```
+
+El componente de vista posee el listener y lo elimina al borrar la vista o entidad, durante `World.reset()` y `World.dispose()`. Las vistas clonadas empiezan vacías y el root recreado recibe su propio listener y GID. Usa `picking: false` en `createPixi3DFeature` para desactivarlo en roots directos.
+
+El picking por slot de `BatchedMesh3D` no está soportado. El engine instalado expone el target pointer a nivel del contenedor batch, pero el payload público y la API batch no identifican un índice de instancia. Sin un adaptador externo de hit-testing, no se puede asociar el hit con una entidad ECS.
+
+## Batch slots
+
+Crea un `Pixi3DBatchSlotPool` por cada `BatchedMesh3D` y asigna leases con `setPixi3DBatchSlot(entity, lease)`. La feature sincroniza roots directos y batch slots. Cada lease se vincula a la identity exacta de la entidad, incluida su generation. Al eliminar la entidad se oculta y libera únicamente su slot actual. La geometry y el material del batch siguen bajo la responsabilidad de su propietario externo.
+
+El sincronizador batch compone translation, rotación Euler completa o quaternion y scale en la matriz de cada slot. Libera el pool y destruye el batch según la política de ownership de la aplicación.
+
+## Ejemplo y snapshots
+
+El ejemplo completo de browser incluye movimiento, selección, visibilidad, eliminación e interpolación. Ejecútalo con `corepack pnpm --filter @forge-ecs/pixi-3d example:browser`. El desarrollo con Vite 8 requiere Node.js 24. Comprueba el bundle de producción con `corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build`.
+
+La restauración automática de vistas y snapshots no está implementada. Los roots runtime y los leases no forman parte de los datos lógicos. Después de cargar un mundo, reconstruye los descriptors visuales y crea leases batch por separado.
