@@ -44,10 +44,10 @@ const move: SystemFunction = (dt, ecs) => {
             p.x += speed * dt;
         });
 };
-let measuredMove: SystemFunction | undefined;
 
-world.systems.addUpdate((dt, ecs) => {
-    return (measuredMove ?? move)(dt, ecs);
+world.systems.addUpdate(move, 0, {
+    name: 'Movement',
+    description: 'Moves positions using the configured speed',
 });
 world.systems.addRateLimitedUpdate(1, () => {
     const ticks = simulation.read().ticks + 1;
@@ -67,35 +67,9 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
                 return;
             }
 
-            const devtools = attachDevtools({
-                enabled: true,
-                worlds: [
-                    {
-                        world,
-                        label: 'Game',
-                        observeCore: true,
-                        descriptors: [{ id: 'position', definition: Position }],
-                        resources: [
-                            { id: 'settings', definition: Settings },
-                            {
-                                id: 'simulation',
-                                definition: Simulation.resource,
-                                stateId: 'simulation',
-                            },
-                        ],
-                        states: [{ id: 'simulation', definition: Simulation }],
-                        events: [{ id: 'pulse', definition: Pulse }],
-                        systems: [{ id: 'move', label: 'Movement', phase: 'update' }],
-                    },
-                ],
-            });
+            const devtools = attachDevtools(world, { label: 'Game' });
 
             connection = devtools;
-            measuredMove = devtools.instrumentSystem(
-                devtools.worldId(world)!,
-                'move',
-                move,
-            );
         })
         .catch(console.error);
 }
@@ -106,7 +80,6 @@ export function dispose() {
     }
 
     stopped = true;
-    measuredMove = undefined;
     connection?.dispose();
     world.dispose();
 }

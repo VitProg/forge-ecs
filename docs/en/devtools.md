@@ -51,27 +51,28 @@ In your application's root, install the adapter from npm:
 npm install --save-dev @forge-ecs/devtools
 ```
 
-Use `@forge-ecs/core` 0.5.2 or newer for the full feature set.
+Use `@forge-ecs/core` 0.5.3 or newer for the full feature set.
 
 Add the following to the module that creates your existing `world`:
 
 ```ts
 if (import.meta.env.DEV) {
     const { attachDevtools } = await import('@forge-ecs/devtools');
-    const connection = attachDevtools({
-        enabled: true,
-        worlds: [{ world, label: 'Game' }],
-    });
+    const connection = attachDevtools(world);
 
     import.meta.hot?.dispose(() => {
-        return connection.dispose();
+        connection.dispose();
     });
 }
 ```
 
-This connects the existing world. To inspect component values, add their definitions under `descriptors`; register resources, state and events only when needed. System wrappers are needed only for profiling. Dispose the connection before replacing or destroying the world. [Optional extended setup](devtools-integration.md).
+This connects the existing world. With core 0.5.3, the adapter discovers registered components, tags, relations, resources, states, events and systems. Optional names and descriptions appear in the catalog. Dispose the connection before replacing or destroying the world. [Advanced setup](devtools-integration.md).
 
-Add stable IDs for components, tags, numeric/Multi definitions and relations under `descriptors`; register `resources`, `states`, `events` and `systems` separately. Empty catalogs produce empty corresponding views. Registration does not automatically discover private core storage. See [the complete integration example on the main site](https://forge-ecs.vikbite.eu/devtools) and [the adapter contract](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools/CONTRACT.md) for projectors, aliases, providers and profiling.
+## Catalog and recording
+
+Names and descriptions can be supplied when defining descriptors and systems. Optional overrides provide custom IDs, labels and projectors. For a state resource alias, use `stateId`. See the [integration reference](devtools-integration.md).
+
+Start Events History, State Change Log or Systems profiling before reproducing the action. Capture lasts 30 seconds and is renewed explicitly. Native observations cover sends, dispatches and synchronous system executions. State dispatch history does not track every field assignment.
 
 ## 4. Open your application
 
@@ -105,7 +106,7 @@ Give a query a name and click **Save preset**. Use **Export draft** and **Import
 
 ### Resources
 
-Browse explicitly registered resources, presence metadata and captured values. Application projectors can expose useful portions of complex values. A state resource alias can point at its corresponding state. Missing resources and registered `undefined` values can be distinguished when the application supplies presence metadata.
+Browse registered resources and captured values. Optional projectors expose application-specific views. A state resource alias can point at its corresponding state.
 
 ### State
 
@@ -121,7 +122,7 @@ The channel list shows registered event definitions and available metadata. **Hi
 
 ### Systems
 
-Register system metadata, wrap actual callbacks with `instrumentSystem` or system definitions with `instrumentDefinition`, then click **Start profiling**. Merely registering a name does not measure a system. For rate-limited systems, wrap the inner callback so measurements represent actual executions.
+Click **Start profiling** to measure synchronous system executions. Core 0.5.3 supplies native execution observations. System names and descriptions appear when provided. Timing excludes asynchronous completion and panel polling.
 
 ![Systems in the light theme; an uninstrumented system is explicitly labelled](/devtools/systems-light.png)
 
@@ -155,9 +156,9 @@ Check **all** emitted JavaScript chunks, source maps and module graphs for the a
 | Chrome says the manifest is missing            | Extract the installable extension ZIP and select the directory directly containing `manifest.json`.                                       |
 | ForgeECS tab is missing                        | Enable the extension, reopen DevTools, and check its tab overflow menu.                                                                   |
 | **No bridge**                                  | Confirm a development build, successful guarded import, actual `attachDevtools` call and correct inspected frame; check the page console. |
-| No worlds or types                             | Register the world and definitions; confirm they have not been disposed.                                                                  |
+| No worlds or types                             | Check core 0.5.3, the selected world and whether types were registered with that world.                                                   |
 | **Unsupported**, **Not captured**, **Unknown** | Check source capabilities and registration; enable recording/profiling before reproducing the action.                                     |
-| **Not instrumented**                           | Wrap the actual system callback and register the same system ID; then enable profiling.                                                   |
+| **Not instrumented**                           | Check that profiling is active and the system has executed.                                                                               |
 | Stale handle or invalid cursor                 | Return to the first page and select a live entity again after reset/load/structural changes.                                              |
 | Sluggish inspection                            | Narrow filters, reduce page size and refresh frequency, and review legacy-source cost warnings or expensive projectors.                   |
 | An iframe cannot be selected                   | Use a unique exact URL for a direct iframe. Nested frames and workers are unsupported.                                                    |
