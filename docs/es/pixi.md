@@ -52,7 +52,9 @@ PixiVisual define la fábrica, PixiView contiene la referencia viva y PixiVisibl
 
 ## Responsabilidades y límites
 
-Al eliminar el componente o la entidad, hacer reset o dispose, se liberan el objeto y sus listeners sin destruir las texturas compartidas. Un clic emite PixiSelectionRequest con GID exacto; el consumidor lo valida con ecs.resolve. Las fábricas de modelos Pixi independientes están en otra biblioteca. La restauración automática de vistas desde snapshots aún no está implementada.
+Al eliminar el componente o la entidad, hacer reset o dispose, se liberan el objeto y sus listeners sin destruir las texturas compartidas. De forma predeterminada, la raíz visual solicita la selección en `pointerdown`. El gesto opcional de tap en `selection.gesture` requiere el mismo puntero y que el movimiento no supere el umbral en píxeles CSS. El arrastre, la cancelación y la liberación fuera del objeto suprimen la solicitud. El umbral predeterminado es de 5 píxeles CSS.
+
+Configura un fondo interactivo explícito con `selection.backgroundTarget` para emitir `PixiSelectionClearRequest` al tocar ese objeto. `PixiSelectionRequest` contiene el GID exacto de la entidad, que la aplicación puede validar con `ecs.resolve`. Ambos eventos solo comunican solicitudes. La aplicación es propietaria del estado de selección y decide cómo aplicarlo o borrarlo. Las fábricas de modelos Pixi independientes están en otra biblioteca. La restauración automática de vistas desde snapshots aún no está implementada.
 
 [Código del ejemplo](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/minimal.ts).
 

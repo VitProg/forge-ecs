@@ -78,6 +78,12 @@ Source: [packages/path-following/CHANGELOG.md](https://github.com/VitProg/forge-
 
 Source: [packages/pixi/CHANGELOG.md](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/CHANGELOG.md)
 
+#### 0.2.0
+
+- Added opt-in tap selection with same-pointer and CSS-pixel movement checks. Drag, cancellation, and outside release suppress selection, while `pointerdown` remains the default.
+- Added `PixiSelectionClearRequest` for an explicitly configured interactive background target. Selection state remains application-owned.
+- Exported the shared pure `@forge-ecs/pixi/pointer-selection` gesture helper.
+
 #### 0.1.0
 
 - Added entity-owned PixiJS 8 visual factories with transform and visibility synchronization, pointer-selection events, and lifecycle cleanup.
@@ -86,6 +92,12 @@ Source: [packages/pixi/CHANGELOG.md](https://github.com/VitProg/forge-ecs/blob/m
 ### Pixi 3D — [@forge-ecs/pixi-3d](pixi-3d.md)
 
 Source: [packages/pixi-3d/CHANGELOG.md](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/CHANGELOG.md)
+
+#### 0.2.0
+
+- Added opt-in tap selection for direct 3D roots with same-pointer and CSS-pixel movement checks. Drag, cancellation, and outside release suppress selection, while `pointerdown` remains the default.
+- Added `Pixi3DSelectionClearRequest` for an explicitly configured interactive 3D background target. Selection state remains application-owned.
+- Reused the shared gesture helper from `@forge-ecs/pixi` `^0.2.0`.
 
 #### 0.1.0
 

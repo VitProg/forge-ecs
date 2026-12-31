@@ -58,6 +58,12 @@ ecs.dispose();
 
 The browser demo shows movement, pointer selection, visibility toggling, entity deletion, and pose interpolation. From the workspace root, run `corepack pnpm --filter @forge-ecs/pixi-3d example:browser`. The Vite 8 development server requires Node.js 24 and listens at `http://127.0.0.1:4179`. The browser entry is [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/examples/browser/main.ts). To build the browser example for production, run `corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build`.
 
+## Selection
+
+Direct 3D roots request selection on `pointerdown` by default. Opt in to tap gestures through `selection.gesture` to require the same pointer and keep movement within the CSS-pixel threshold. Dragging, cancellation, and release outside suppress the request. The default threshold is 5 CSS pixels.
+
+Set `selection.backgroundTarget` to an explicit interactive 3D background object to emit `Pixi3DSelectionClearRequest` on tap. `Pixi3DSelectionRequest` carries the exact entity GID, which the application can validate with `ecs.resolve`. These events are requests only. The application owns selection state and decides how to apply or clear it.
+
 ## Coordinates and smooth movement
 
 mapLogicalXYToWorldXZ maps logical x/y to ground x/z; height sets elevation. yaw is the engine rotation around the vertical axis. Use planarAngleToYaw for a logical Rotation.angle: positive XY rotation maps to negative yaw for a model facing +X.

@@ -58,6 +58,12 @@ ecs.dispose();
 
 La demo para navegador muestra movimiento, selección con el puntero, cambio de visibilidad, eliminación de entidades e interpolación de poses. Desde la raíz del workspace, ejecuta `corepack pnpm --filter @forge-ecs/pixi-3d example:browser`. El servidor de desarrollo Vite 8 requiere Node.js 24 y escucha en `http://127.0.0.1:4179`. La entrada del navegador es [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/examples/browser/main.ts). Para compilar el ejemplo de navegador para producción, ejecuta `corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build`.
 
+## Selección
+
+De forma predeterminada, las raíces 3D solicitan la selección en `pointerdown`. El gesto opcional de tap en `selection.gesture` requiere el mismo puntero y que el movimiento no supere el umbral en píxeles CSS. El arrastre, la cancelación y la liberación fuera del objeto suprimen la solicitud. El umbral predeterminado es de 5 píxeles CSS.
+
+Configura un fondo 3D interactivo explícito con `selection.backgroundTarget` para emitir `Pixi3DSelectionClearRequest` al tocar ese objeto. `Pixi3DSelectionRequest` contiene el GID exacto de la entidad, que la aplicación puede validar con `ecs.resolve`. Estos eventos solo comunican solicitudes. La aplicación es propietaria del estado de selección y decide cómo aplicarlo o borrarlo.
+
 ## Coordenadas y movimiento suave
 
 mapLogicalXYToWorldXZ transforma x/y lógicos al suelo x/z; height determina la altura. yaw es el giro del motor sobre el eje vertical. Use planarAngleToYaw para Rotation.angle: un giro positivo en XY corresponde a yaw negativo cuando el modelo mira hacia +X.

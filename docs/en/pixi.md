@@ -52,7 +52,9 @@ PixiVisual provides the factory, PixiView owns the live reference, and PixiVisib
 
 ## Responsibilities and limits
 
-Component or entity deletion, reset, and dispose release the instance and its listeners while preserving shared textures. A click emits PixiSelectionRequest with an exact GID; consumers validate it with ecs.resolve. Pure Pixi model factories live in a separate library. Automatic view restoration from snapshots is not implemented yet.
+Component or entity deletion, reset, and dispose release the instance and its listeners while preserving shared textures. Direct roots request selection on `pointerdown` by default. Opt in to a tap gesture with `selection.gesture` to require the same pointer and keep movement within the CSS-pixel threshold. Dragging, cancellation, and release outside suppress the request. The default threshold is 5 CSS pixels.
+
+Set `selection.backgroundTarget` to an explicit interactive background object to emit `PixiSelectionClearRequest` when that target is tapped. `PixiSelectionRequest` carries the exact entity GID, which the application can validate with `ecs.resolve`. Both events are requests. The application owns selection state and decides how to apply or clear it. Pure Pixi model factories live in a separate library. Automatic view restoration from snapshots is not implemented yet.
 
 [Example source](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/minimal.ts).
 

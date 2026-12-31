@@ -78,6 +78,12 @@ Fuente: [packages/path-following/CHANGELOG.md](https://github.com/VitProg/forge-
 
 Fuente: [packages/pixi/CHANGELOG.md](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/CHANGELOG.md)
 
+#### 0.2.0
+
+- Añadió selección opcional mediante tap, con comprobación del mismo puntero y del movimiento en píxeles CSS. El arrastre, la cancelación y la liberación fuera del objeto suprimen la selección; `pointerdown` sigue siendo el comportamiento predeterminado.
+- Añadió `PixiSelectionClearRequest` para un fondo interactivo configurado explícitamente. La aplicación conserva la propiedad del estado de selección.
+- Exportó el helper puro compartido `@forge-ecs/pixi/pointer-selection`.
+
 #### 0.1.0
 
 - Añadió fábricas visuales de PixiJS 8 vinculadas a entidades, sincronización de transformaciones y visibilidad, eventos de selección con el puntero y limpieza del ciclo de vida.
@@ -86,6 +92,12 @@ Fuente: [packages/pixi/CHANGELOG.md](https://github.com/VitProg/forge-ecs/blob/m
 ### Pixi 3D — [@forge-ecs/pixi-3d](pixi-3d.md)
 
 Fuente: [packages/pixi-3d/CHANGELOG.md](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/CHANGELOG.md)
+
+#### 0.2.0
+
+- Añadió selección opcional mediante tap para raíces 3D directas, con comprobación del mismo puntero y del movimiento en píxeles CSS. El arrastre, la cancelación y la liberación fuera del objeto suprimen la selección; `pointerdown` sigue siendo el comportamiento predeterminado.
+- Añadió `Pixi3DSelectionClearRequest` para un fondo 3D interactivo configurado explícitamente. La aplicación conserva la propiedad del estado de selección.
+- Reutilizó el helper compartido de `@forge-ecs/pixi` `^0.2.0`.
 
 #### 0.1.0
 
