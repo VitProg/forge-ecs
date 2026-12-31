@@ -134,7 +134,7 @@ export default defineConfig({
     vite: { publicDir: fileURLToPath(new URL('../public/', import.meta.url)) },
     transformHead: brandSeoHead,
     cleanUrls: true,
-    markdown: { html: false },
+    markdown: { html: true },
     lastUpdated: true,
     sitemap: { hostname: process.env.VITEPRESS_SITE_ORIGIN ?? 'https://forge-ecs.vikbite.eu/' },
     rewrites: (sourcePath) => sourcePath.startsWith('en/') ? sourcePath.slice(3) : sourcePath,
