@@ -6,6 +6,29 @@ ForgeECS DevTools is a read-only Chrome DevTools panel for inspecting worlds, en
 
 The supported free distribution is **GitHub Releases + Load unpacked**. No Chrome Web Store account or payment is needed to install this build.
 
+## Pixi renderer inspection
+
+Install the optional Pixi adapter alongside DevTools. It discovers the 2D and 3D rendering contexts in your world. Open **Scene** to inspect views and batch slots.
+
+```sh
+npm install --save-dev @forge-ecs/devtools @forge-ecs/devtools-pixi
+```
+
+Use this connection instead of the adapter connection in step 3. Do not attach the same world twice.
+
+```ts
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools-pixi');
+    const connection = attachDevtools(world);
+
+    import.meta.hot?.dispose(() => {
+        connection.dispose();
+    });
+}
+```
+
+[Pixi 2D](pixi.md) · [Pixi 3D](pixi-3d.md) · [Full setup](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools-pixi/README.md)
+
 ## 1. Download the Chrome extension
 
 Download `forge-ecs-devtools-chrome.zip` from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Choose the extension ZIP under **Assets**, not the source-code archive. Install the application adapter from npm in step 3.

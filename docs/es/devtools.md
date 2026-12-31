@@ -2,6 +2,29 @@
 
 El panel de Chrome inspecciona mundos ForgeECS registrados explícitamente. Es de solo lectura y funciona con el adaptador de desarrollo en la página.
 
+## Inspección de Pixi
+
+Instala el adaptador opcional de Pixi junto con DevTools. Detecta los contextos de renderizado 2D y 3D del mundo. La pestaña **Scene** muestra vistas y posiciones del lote.
+
+```sh
+npm install --save-dev @forge-ecs/devtools @forge-ecs/devtools-pixi
+```
+
+Usa esta conexión en lugar de la conexión del adaptador del paso 3. Evita conectar el mismo mundo dos veces.
+
+```ts
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools-pixi');
+    const connection = attachDevtools(world);
+
+    import.meta.hot?.dispose(() => {
+        connection.dispose();
+    });
+}
+```
+
+[Pixi 2D](pixi.md) · [Pixi 3D](pixi-3d.md) · [Guía completa](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools-pixi/README.es.md)
+
 ## Instalación
 
 1. Descarga `forge-ecs-devtools-chrome.zip` desde **Assets** de [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). No elijas el archivo Source code.

@@ -4,8 +4,6 @@ Connects ECS entities to PixiJS 2D display objects. Components and systems manag
 
 ## DevTools
 
-[DevTools](devtools.md)
-
 Install the optional renderer inspector with `pnpm add -D @forge-ecs/devtools @forge-ecs/devtools-pixi`. Attach it after creating the world in development. Open the Scene tab to inspect views and batch slots. The 2D and 3D integrations are discovered from the world.
 
 ```ts
@@ -18,6 +16,8 @@ if (import.meta.env.DEV) {
     });
 }
 ```
+
+[DevTools](devtools.md) · [@forge-ecs/devtools-pixi](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools-pixi/README.md)
 
 ## Install
 
