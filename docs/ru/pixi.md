@@ -56,4 +56,14 @@ PixiVisual задаёт фабрику модели, PixiView содержит �
 
 [Исходник примера](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/minimal.ts).
 
+## Пример в браузере
+
+Браузерное демо показывает создание Sprite, числовое перемещение, выбор указателем, переключение видимости и удаление сущности. Используется общая `Texture.WHITE` из PixiJS, чтобы показать, что очистка сущности сохраняет владение общей текстурой. Из корня workspace выполните:
+
+```sh
+pnpm --filter @forge-ecs/pixi example:browser
+```
+
+Откройте `http://127.0.0.1:4178`. Входной файл браузерного примера — [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/browser/main.ts). Чтобы собрать браузерный пример для production, выполните `pnpm --filter @forge-ecs/pixi example:browser:build`.
+
 Если игровая пауза останавливает ecs.update(), обработку выбора оставьте в кадровой фазе: отдельный receiver события можно читать из render-системы. Это сохраняет выбор объектов при остановленной симуляции.

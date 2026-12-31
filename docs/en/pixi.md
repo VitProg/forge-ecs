@@ -56,4 +56,14 @@ Component or entity deletion, reset, and dispose release the instance and its li
 
 [Example source](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/minimal.ts).
 
+## Browser example
+
+The browser demo shows Sprite creation, numeric movement, pointer selection, visibility toggling, and entity deletion. It uses PixiJS's shared `Texture.WHITE` to demonstrate that entity cleanup preserves shared texture ownership. From the workspace root, run:
+
+```sh
+pnpm --filter @forge-ecs/pixi example:browser
+```
+
+Open `http://127.0.0.1:4178`. The browser entry is [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/browser/main.ts). To build the browser example for production, run `pnpm --filter @forge-ecs/pixi example:browser:build`.
+
 If gameplay pause stops ecs.update(), keep selection processing in the frame phase: an explicit event receiver can be consumed by a render system. Picking then remains available while the simulation is stopped.

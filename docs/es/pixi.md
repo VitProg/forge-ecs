@@ -56,4 +56,14 @@ Al eliminar el componente o la entidad, hacer reset o dispose, se liberan el obj
 
 [Código del ejemplo](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/minimal.ts).
 
+## Ejemplo para navegador
+
+La demo para navegador muestra la creación de Sprite, movimiento numérico, selección con el puntero, cambio de visibilidad y eliminación de entidades. Usa la `Texture.WHITE` compartida de PixiJS para mostrar que la limpieza de una entidad conserva la propiedad compartida de la textura. Desde la raíz del workspace, ejecuta:
+
+```sh
+pnpm --filter @forge-ecs/pixi example:browser
+```
+
+Abre `http://127.0.0.1:4178`. La entrada del navegador es [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi/examples/browser/main.ts). Para compilar el ejemplo de navegador para producción, ejecuta `pnpm --filter @forge-ecs/pixi example:browser:build`.
+
 Si la pausa detiene ecs.update(), procese la selección en la fase de fotograma: un receptor explícito puede leerse desde un sistema render. Así se pueden seleccionar objetos con la simulación detenida.
