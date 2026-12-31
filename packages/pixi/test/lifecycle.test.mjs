@@ -93,6 +93,7 @@ test('typed bindings synchronize ordinary component position, rotation, and scal
     world.initialize();
 
     const root = new Container();
+
     world.newEntity()
         .set(BoundPosition, { x: 5, y: 8 })
         .set(BoundRotation, { angle: 0.75 })

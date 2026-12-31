@@ -273,6 +273,7 @@ test('typed quaternion bindings set a direct 3D root quaternion', () => {
     world.initialize();
 
     const root = new Container3D();
+
     world.newEntity()
         .set(Position3D, { x: 1, y: 2, z: 3 })
         .set(Rotation3D, { x: 0, y: Math.SQRT1_2, z: 0, w: Math.SQRT1_2 })
