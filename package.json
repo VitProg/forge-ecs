@@ -1,6 +1,6 @@
 {
     "name": "@forge-ecs/core",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "type": "module",
     "private": false,
     "author": "VitProg",
@@ -32,6 +32,8 @@
         "dist/src",
         "src",
         "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
         "README.md",
         "README.ru.md",
         "CONTRIBUTING.md",
