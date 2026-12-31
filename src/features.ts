@@ -2,8 +2,16 @@ import type { EventDef } from './descriptors.js';
 import type { EventReceiver } from './events.js';
 import type { World } from './world.js';
 
+/** Необязательные сведения о системе для диагностического каталога. */
+export interface SystemMetadata {
+    readonly name?: string;
+    readonly description?: string;
+}
+
+const systemMetadata = new WeakMap<object, SystemMetadata>();
+
 /** A system receives explicit world and dt arguments. */
-export interface System {
+export interface System extends SystemMetadata {
     init?(world: World): void;
 
     update(dt: number, world: World): void;
@@ -15,7 +23,7 @@ export interface System {
 export type SystemFunction = (dt: number, world: World) => void;
 
 /** A system descriptor owns no mutable per-world state. */
-export interface SystemDefinition<Context extends object> {
+export interface SystemDefinition<Context extends object> extends SystemMetadata {
     readonly createContext: (ecs: World) => Context;
 
     readonly init?: (context: Context, ecs: World) => void;
@@ -35,14 +43,14 @@ export interface SystemFactory {
 export type SystemInput = System | SystemFunction | SystemFactory;
 
 /** One-time work runs during Init and is released during Dispose. */
-export interface CallOnceSystem {
+export interface CallOnceSystem extends SystemMetadata {
     init(world: World): void;
 
     destroy?(world: World): void;
 }
 
 /** Handler payload type is determined by the event descriptor. */
-export interface EventSystem<T> {
+export interface EventSystem<T> extends SystemMetadata {
     readonly handle: (value: T, world: World) => void;
 
     readonly init?: (world: World) => void;
@@ -57,25 +65,37 @@ type ExactSystem<S, Contract> = S & Record<Exclude<keyof S, keyof Contract>, nev
 /** Creates a stateful descriptor whose context is isolated for every registration. */
 export function createSystem<Context extends object, S extends SystemDefinition<Context>>(
     definition: ExactSystem<S, SystemDefinition<Context>>,
+    metadata?: SystemMetadata,
 ): SystemFactory;
 
 /** Checks a stateless lifecycle object while preserving its inferred methods. */
-export function createSystem<S extends System>(system: ExactSystem<S, System>): S;
+export function createSystem<S extends System>(
+    system: ExactSystem<S, System>,
+    metadata?: SystemMetadata,
+): S;
 
 /** Checks a stateless update function while preserving inferred arguments. */
-export function createSystem(system: SystemFunction): SystemFunction;
+export function createSystem(
+    system: SystemFunction,
+    metadata?: SystemMetadata,
+): SystemFunction;
 
 export function createSystem(
     system: System | SystemFunction | SystemDefinition<object>,
+    metadata?: SystemMetadata,
 ): System | SystemFunction | SystemFactory {
     if (typeof system === 'function') {
+        if (metadata) {
+            systemMetadata.set(system, metadata);
+        }
+
         return system;
     }
 
     if ('createContext' in system) {
         const definition = system;
 
-        return Object.freeze({
+        const factory = Object.freeze({
             [systemRunnerFactory]: (): System => {
                 let context: object | undefined;
                 let contextCreated = false;
@@ -107,6 +127,18 @@ export function createSystem(
                 };
             },
         });
+
+        const details = metadata ?? definition;
+
+        if (details.name !== undefined || details.description !== undefined) {
+            systemMetadata.set(factory, details);
+        }
+
+        return factory;
+    }
+
+    if (metadata) {
+        systemMetadata.set(system, metadata);
     }
 
     return system;
@@ -145,7 +177,26 @@ export function createEventSystem<T>(
     return system;
 }
 
-type Phase = 'update' | 'fixed' | 'late' | 'render' | 'once';
+/** Группа выполнения системы. */
+export type SystemPhase = 'update' | 'fixed' | 'late' | 'render' | 'once';
+type Phase = SystemPhase;
+
+/** Стабильная в пределах регистрации запись системного каталога. */
+export interface SystemRegistrationInfo extends SystemMetadata {
+    readonly id: number;
+    readonly phase: SystemPhase;
+    readonly order: number;
+    readonly sequence: number;
+}
+
+/** Результат фактического вызова системы. */
+export interface SystemExecutionObservation {
+    readonly system: SystemRegistrationInfo;
+    readonly durationMs: number;
+    readonly error?: unknown;
+}
+
+type ExecutionObserver = (entry: SystemExecutionObservation) => void;
 
 interface SystemEntry {
     readonly phase: Phase;
@@ -154,16 +205,207 @@ interface SystemEntry {
 
     readonly sequence: number;
 
-    readonly system: System;
+    system: System;
 
     attempted: boolean;
 
     destroyed: boolean;
 }
 
+type SystemInstrumenter = (wrap: (system: System) => System) => () => void;
+
+interface ExecutionProfile {
+    readonly observers: Set<ExecutionObserver>;
+    readonly restore: (() => void)[];
+    notifying: boolean;
+}
+
+// Диагностические таблицы создаются только при первом использовании.
+let executionProfiles: WeakMap<SystemRegistry, ExecutionProfile> | undefined;
+let registrationInfos: WeakMap<SystemEntry, SystemRegistrationInfo> | undefined;
+let entryMetadata: WeakMap<SystemEntry, SystemMetadata> | undefined;
+let entryInstrumenters: WeakMap<SystemEntry, SystemInstrumenter> | undefined;
+
 /** System groups use numeric order, then registration order. */
 export class SystemRegistry {
     private readonly entries: SystemEntry[] = [];
+
+    /** Возвращает записи регистраций без изменения порядка выполнения. */
+    getRegistrations(): readonly SystemRegistrationInfo[] {
+        return (
+            this.entries
+                .map((entry) => {
+                    return this.registrationInfo(entry);
+                })
+                .sort((a, b) => {
+                    return a.sequence - b.sequence;
+                })
+        );
+    }
+
+    /** Создаёт неизменяемую запись только при первом чтении. */
+    private registrationInfo(entry: SystemEntry): SystemRegistrationInfo {
+        const cache = (registrationInfos ??= new WeakMap());
+        let info = cache.get(entry);
+
+        if (!info) {
+            const details = entryMetadata?.get(entry);
+
+            info = Object.freeze({
+                id: entry.sequence,
+                phase: entry.phase,
+                order: entry.order,
+                sequence: entry.sequence,
+                ...(details?.name === undefined ? {} : { name: details.name }),
+                ...(details?.description === undefined
+                    ? {}
+                    : { description: details.description }),
+            });
+            cache.set(entry, info);
+        }
+
+        return info;
+    }
+
+    /** Подключает измерение вызовов. Последняя отписка восстанавливает исходные функции. */
+    observeExecutions(observer: ExecutionObserver): () => void {
+        this.assertOpen();
+
+        if (typeof observer !== 'function') {
+            throw new TypeError('Expected a system observer');
+        }
+
+        const subscription: ExecutionObserver = (entry) => {
+            return observer(entry);
+        };
+
+        const profiles = (executionProfiles ??= new WeakMap());
+        let profile = profiles.get(this);
+
+        if (!profile) {
+            profile = { observers: new Set(), restore: [], notifying: false };
+            profiles.set(this, profile);
+
+            for (const entry of this.entries) {
+                this.instrumentEntry(entry, profile);
+            }
+        }
+
+        profile.observers.add(subscription);
+        const activeProfile = profile;
+
+        return () => {
+            activeProfile.observers.delete(subscription);
+
+            if (
+                activeProfile.observers.size === 0 &&
+                profiles.get(this) === activeProfile
+            ) {
+                this.restoreExecutions(activeProfile);
+            }
+        };
+    }
+
+    /** Устанавливает обёртку вне обычного цикла систем. */
+    private instrumentEntry(entry: SystemEntry, profile: ExecutionProfile): void {
+        const wrap = (original: System): System => {
+            return {
+                update: (dt, world) => {
+                    if (profile.notifying) {
+                        original.update(dt, world);
+
+                        return;
+                    }
+
+                    const start = performance.now();
+                    let failed = false;
+                    let failure: unknown;
+
+                    try {
+                        original.update(dt, world);
+                    } catch (error) {
+                        failed = true;
+                        failure = error;
+
+                        throw error;
+                    } finally {
+                        const observation: SystemExecutionObservation = {
+                            system: this.registrationInfo(entry),
+                            durationMs: performance.now() - start,
+                            ...(failed ? { error: failure } : {}),
+                        };
+
+                        if (!profile.notifying) {
+                            profile.notifying = true;
+
+                            try {
+                                for (const observer of [...profile.observers]) {
+                                    try {
+                                        observer(observation);
+                                    } catch {
+                                        /* Диагностика изолирована. */
+                                    }
+                                }
+                            } finally {
+                                profile.notifying = false;
+                            }
+                        }
+                    }
+                },
+                init: (world) => {
+                    return original.init?.(world);
+                },
+                destroy: (world) => {
+                    return original.destroy?.(world);
+                },
+            };
+        };
+
+        const instrument = entryInstrumenters?.get(entry);
+
+        if (instrument) {
+            profile.restore.push(instrument(wrap));
+        } else {
+            const original = entry.system;
+
+            if (entry.phase === 'once') {
+                const measured = wrap({
+                    update: (_dt, world) => {
+                        return original.init?.(world);
+                    },
+                });
+
+                entry.system = {
+                    init: (world) => {
+                        return measured.update(0, world);
+                    },
+                    update: (dt, world) => {
+                        return original.update(dt, world);
+                    },
+                    destroy: (world) => {
+                        return original.destroy?.(world);
+                    },
+                };
+            } else {
+                entry.system = wrap(original);
+            }
+
+            profile.restore.push(() => {
+                entry.system = original;
+            });
+        }
+    }
+
+    /** Возвращает исходные системы после отключения наблюдения. */
+    private restoreExecutions(profile: ExecutionProfile): void {
+        for (const restore of profile.restore) {
+            restore();
+        }
+
+        profile.restore.length = 0;
+        profile.observers.clear();
+        executionProfiles?.delete(this);
+    }
 
     private readonly running = new Set<Phase>();
 
@@ -185,23 +427,27 @@ export class SystemRegistry {
         return this.running.size > 0 || this.lifecycleDepth > 0;
     }
 
-    addUpdate(system: SystemInput, order = 0): this {
-        return this.add('update', system, order);
+    addUpdate(system: SystemInput, order = 0, metadata?: SystemMetadata): this {
+        return this.add('update', system, order, metadata);
     }
 
-    addFixed(system: SystemInput, order = 0): this {
-        return this.add('fixed', system, order);
+    addFixed(system: SystemInput, order = 0, metadata?: SystemMetadata): this {
+        return this.add('fixed', system, order, metadata);
     }
 
-    addLate(system: SystemInput, order = 0): this {
-        return this.add('late', system, order);
+    addLate(system: SystemInput, order = 0, metadata?: SystemMetadata): this {
+        return this.add('late', system, order, metadata);
     }
 
-    addRender(system: SystemInput, order = 0): this {
-        return this.add('render', system, order);
+    addRender(system: SystemInput, order = 0, metadata?: SystemMetadata): this {
+        return this.add('render', system, order, metadata);
     }
 
-    addCallOnce(system: CallOnceSystem | ((world: World) => void), order = 0): this {
+    addCallOnce(
+        system: CallOnceSystem | ((world: World) => void),
+        order = 0,
+        metadata?: SystemMetadata,
+    ): this {
         const lifecycle = typeof system === 'function' ? { init: system } : system;
 
         return this.add(
@@ -218,15 +464,21 @@ export class SystemRegistry {
                 },
             },
             order,
+            metadata ?? this.metadataOf(system),
         );
     }
 
-    addRateLimitedUpdate(hz: number, system: SystemInput, order = 0): this {
+    addRateLimitedUpdate(
+        hz: number,
+        system: SystemInput,
+        order = 0,
+        metadata?: SystemMetadata,
+    ): this {
         if (!Number.isFinite(hz)) {
             throw new Error('System frequency must be finite');
         }
 
-        const inner = this.normalize(system);
+        let inner = this.normalize(system);
         const interval = hz > 0 ? 1 / hz : 0;
         let accumulator = 0;
 
@@ -257,6 +509,16 @@ export class SystemRegistry {
                 },
             },
             order,
+            metadata ?? this.metadataOf(system),
+            (wrap) => {
+                const original = inner;
+
+                inner = wrap(original);
+
+                return () => {
+                    inner = original;
+                };
+            },
         );
     }
 
@@ -264,9 +526,10 @@ export class SystemRegistry {
         def: EventDef<T>,
         handler: EventHandler<NoInfer<T>> | EventSystem<NoInfer<T>>,
         order = 0,
+        metadata?: SystemMetadata,
     ): this {
         let receiver: EventReceiver<T> | undefined;
-        const inner: EventSystem<T> =
+        let inner: EventSystem<T> =
             typeof handler === 'function' ? { handle: handler } : handler;
 
         return this.add(
@@ -291,6 +554,31 @@ export class SystemRegistry {
                 },
             },
             order,
+            metadata ?? this.metadataOf(handler),
+            (wrap) => {
+                const original = inner;
+                const measured = wrap({
+                    update: (value, world) => {
+                        return original.handle(value as T, world);
+                    },
+                });
+
+                inner = {
+                    handle: (value, world) => {
+                        return measured.update(value as number, world);
+                    },
+                    init: (world) => {
+                        return original.init?.(world);
+                    },
+                    destroy: (world) => {
+                        return original.destroy?.(world);
+                    },
+                };
+
+                return () => {
+                    inner = original;
+                };
+            },
         );
     }
 
@@ -381,6 +669,12 @@ export class SystemRegistry {
             }
         }
 
+        const profile = executionProfiles?.get(this);
+
+        if (profile) {
+            this.restoreExecutions(profile);
+        }
+
         this.entries.length = 0;
 
         if (errors.length) {
@@ -388,7 +682,31 @@ export class SystemRegistry {
         }
     }
 
-    private add(phase: Phase, system: SystemInput, order: number): this {
+    private metadataOf(system: object): SystemMetadata | undefined {
+        const explicit = systemMetadata.get(system);
+
+        if (explicit) {
+            return explicit;
+        }
+
+        if (typeof system === 'function') {
+            return undefined;
+        }
+
+        const details = system as SystemMetadata;
+
+        return details.name === undefined && details.description === undefined
+            ? undefined
+            : details;
+    }
+
+    private add(
+        phase: Phase,
+        system: SystemInput,
+        order: number,
+        metadata?: SystemMetadata,
+        instrument?: SystemInstrumenter,
+    ): this {
         this.assertOpen();
 
         if (this.started) {
@@ -399,14 +717,32 @@ export class SystemRegistry {
             throw new Error('Порядок системы должен быть конечным');
         }
 
-        this.entries.push({
+        const sequence = this.sequence++;
+        const details = metadata ?? this.metadataOf(system);
+        const entry: SystemEntry = {
             phase,
             order,
-            sequence: this.sequence++,
+            sequence,
             system: this.normalize(system),
             attempted: false,
             destroyed: false,
-        });
+        };
+
+        if (details) {
+            (entryMetadata ??= new WeakMap()).set(entry, details);
+        }
+
+        if (instrument) {
+            (entryInstrumenters ??= new WeakMap()).set(entry, instrument);
+        }
+
+        this.entries.push(entry);
+
+        const profile = executionProfiles?.get(this);
+
+        if (profile) {
+            this.instrumentEntry(entry, profile);
+        }
 
         return this;
     }

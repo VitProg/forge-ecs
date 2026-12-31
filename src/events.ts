@@ -268,6 +268,13 @@ export class EventBus {
         return count;
     }
 
+    /** Возвращает определения каналов, использованных этой шиной. */
+    getDefinitions(): readonly EventDef<any>[] {
+        return Array.from(this.#channels.values(), (channel) => {
+            return channel.definition as EventDef<any>;
+        });
+    }
+
     /** Number of active subscriptions across all channels. */
     get receiverCount(): number {
         let count = 0;
