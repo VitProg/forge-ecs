@@ -54,6 +54,10 @@ actor.destroy();
 ecs.dispose();
 ```
 
+## Ejemplo para navegador
+
+La demo para navegador muestra movimiento, selección con el puntero, cambio de visibilidad, eliminación de entidades e interpolación de poses. Desde la raíz del workspace, ejecuta `corepack pnpm --filter @forge-ecs/pixi-3d example:browser`. El servidor de desarrollo Vite 8 requiere Node.js 24 y escucha en `http://127.0.0.1:4179`. La entrada del navegador es [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/examples/browser/main.ts). Para compilar el ejemplo de navegador para producción, ejecuta `corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build`.
+
 ## Coordenadas y movimiento suave
 
 mapLogicalXYToWorldXZ transforma x/y lógicos al suelo x/z; height determina la altura. yaw es el giro del motor sobre el eje vertical. Use planarAngleToYaw para Rotation.angle: un giro positivo en XY corresponde a yaw negativo cuando el modelo mira hacia +X.

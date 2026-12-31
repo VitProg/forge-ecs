@@ -36,4 +36,6 @@ node examples/browser/serve.mjs
 
 The browser server listens only on `127.0.0.1:4178`. Open `http://127.0.0.1:4178/` and drag the target with a mouse or touch. The example shows a three-link constrained arm and the solver's current endpoint error.
 
+Browser source: [`arm-canvas.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/ik/examples/browser/arm-canvas.ts).
+
 See the package [README](https://github.com/VitProg/forge-ecs/tree/main/packages/ik) for the full input validation and limits. It is published under the MIT license.

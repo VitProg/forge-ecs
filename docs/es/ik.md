@@ -36,4 +36,6 @@ node examples/browser/serve.mjs
 
 El servidor del navegador solo escucha en `127.0.0.1:4178`. Abre `http://127.0.0.1:4178/` y arrastra el objetivo con ratón o touch. El ejemplo muestra un brazo de tres segmentos con restricciones y el error actual del extremo.
 
+Código del navegador: [`arm-canvas.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/ik/examples/browser/arm-canvas.ts).
+
 Consulta el [README del paquete](https://github.com/VitProg/forge-ecs/tree/main/packages/ik) para ver los límites completos de entrada. La licencia es MIT.

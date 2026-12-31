@@ -54,6 +54,10 @@ actor.destroy();
 ecs.dispose();
 ```
 
+## Пример в браузере
+
+Браузерное демо показывает движение, выбор указателем, переключение видимости, удаление сущностей и интерполяцию позы. Из корня workspace запустите `corepack pnpm --filter @forge-ecs/pixi-3d example:browser`. Для dev-сервера на Vite 8 требуется Node.js 24; сервер доступен по адресу `http://127.0.0.1:4179`. Входной файл браузерного примера — [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/examples/browser/main.ts). Чтобы собрать production-версию браузерного примера, выполните `corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build`.
+
 ## Координаты и плавное движение
 
 mapLogicalXYToWorldXZ отображает логические x/y на землю x/z, height задаёт высоту. yaw — угол движка вокруг вертикальной оси. Для направления Rotation.angle в логической плоскости используйте planarAngleToYaw: положительный поворот XY соответствует отрицательному yaw при модели, направленной вдоль +X.
