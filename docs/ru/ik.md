@@ -36,4 +36,6 @@ node examples/browser/serve.mjs
 
 Браузерный сервер слушает только `127.0.0.1:4178`. Откройте `http://127.0.0.1:4178/` и перетаскивайте цель мышью или touch. Пример показывает руку из трёх ограниченных звеньев и текущую ошибку конечной точки.
 
+Исходник браузерного примера: [`arm-canvas.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/ik/examples/browser/arm-canvas.ts).
+
 Полные ограничения входных данных описаны в [README пакета](https://github.com/VitProg/forge-ecs/tree/main/packages/ik). Лицензия пакета — MIT.

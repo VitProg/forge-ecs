@@ -117,3 +117,11 @@ pnpm --filter @forge-ecs/spatial example
 ```
 
 [Package source](https://github.com/VitProg/forge-ecs/tree/main/packages/spatial) · [Package README](https://github.com/VitProg/forge-ecs/tree/main/packages/spatial/README.md)
+
+## Group updates and reusable results
+
+updateMany(entities) updates the supplied set in iteration order and retains other entries. It is a convenient group of normal updates, not automatic ECS tracking or direct numeric-column iteration. If the iterator or position reader throws, earlier updates remain applied.
+
+queryRadiusInto(center, radius, target, options) clears and fills your array with exact matches. queryCandidatesInto applies the same tags and exclude filters but returns cell candidates without an exact radius check; the caller performs its own geometry test. Do not treat this buffer as distance-sorted.
+
+The index stores the last published position. Call update or updateMany after coordinates change. Removing the position component does not automatically remove an entry: use remove. Destroyed entities are filtered using exact identity.

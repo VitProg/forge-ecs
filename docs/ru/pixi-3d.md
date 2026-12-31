@@ -1,100 +1,128 @@
-# Pixi: трёхмерные представления
+# Pixi 3D представления
 
-Связывает ECS-сущности с моделями @pixi/3d. Подходит для городов, транспорта и других 3D-сцен: логика хранится в компонентах, графические объекты — в типизированных ссылках Pixi3DView.
-
-## DevTools
-
-Установите необязательный инспектор рендерера через `pnpm add -D @forge-ecs/devtools @forge-ecs/devtools-pixi`. Подключите его после создания мира в режиме разработки. Вкладка Scene показывает представления и слоты батча. Интеграции 2D и 3D обнаруживаются в мире.
-
-```ts
-if (import.meta.env.DEV) {
-    const { attachDevtools } = await import('@forge-ecs/devtools-pixi');
-    const connection = attachDevtools(ecs);
-
-    import.meta.hot?.dispose(() => {
-        connection.dispose();
-    });
-}
-```
-
-[DevTools](devtools.md) · [@forge-ecs/devtools-pixi](https://github.com/VitProg/forge-ecs-devtools/blob/main/packages/devtools-pixi/README.ru.md)
+`@forge-ecs/pixi-3d` связывает сущности ForgeECS с 3D-объектами PixiJS. Игровые данные хранятся в компонентах ECS. Feature создаёт Pixi root из фабрики `Pixi3DVisual` каждой визуальной сущности и синхронизирует root с её данными.
 
 ## Установка
 
+Peer requirements пакета — ForgeECS Core `^0.5.0`, PixiJS `^8.24.0` и `@pixi/3d` `^0.2.1`. Пакет использует `@forge-ecs/pixi` `^0.2.1` как dependency.
+
 ```sh
-pnpm add @forge-ecs/core @forge-ecs/pixi-3d pixi.js @pixi/3d
+pnpm add @forge-ecs/core@^0.5.0 @forge-ecs/pixi-3d@^0.2.1 pixi.js@^8.24.0 @pixi/3d@^0.2.1
 ```
 
-## Пример
+## Первая сцена
+
+Родительский `Container3D` задаёт место в дереве сцены Pixi, куда feature добавляет корни сущностей. В примере позиция игры состоит из двух чисел и отображается на плоскость земли. Для наглядности фабрика создаёт куб.
 
 ```ts
 import { component, createWorld } from '@forge-ecs/core';
-import { Container3D } from '@pixi/3d';
-import {
-    createPixi3DFeature,
-    mapLogicalXYToWorldXZ,
-    Pixi3DDynamic,
-    Pixi3DVisual,
-} from '@forge-ecs/pixi-3d';
+import { CubeGeometry, FlatMaterial, Mesh3D, View3D } from '@pixi/3d';
+import { createPixi3DFeature, Pixi3DVisual, setPixi3DVisual } from '@forge-ecs/pixi-3d';
+import { Application } from 'pixi.js';
 
 const Position = component(() => {
     return { x: 0, y: 0 };
 });
-const parent = new Container3D();
-const ecs = createWorld();
+const world = createWorld();
+const application = new Application();
+await application.init();
+document.body.appendChild(application.canvas);
+const view = new View3D({ autoResize: true });
+view.camera.position.set(8, 9, 12);
+view.camera.lookAt({ x: 0, y: 0, z: 0 });
+application.stage.addChild(view);
+const geometry = new CubeGeometry();
+const material = new FlatMaterial({ baseColor: '#49d5a4' });
 
-ecs.types.component(Position);
-ecs.addFeature(
+world.features.add(
     createPixi3DFeature({
-        parent,
-        readPose(entity) {
-            return entity.tryGet(Position);
-        },
-        getAlpha() {
-            return 1;
-        },
-        mapPose: mapLogicalXYToWorldXZ,
+        parent: view.root,
+        position: Position,
+        plane: 'xz',
     }),
 );
-ecs.initialize();
-const actor = ecs.newEntity()
-    .set(Position, { x: 2, y: 3 })
-    .setTag(Pixi3DDynamic)
-    .set(Pixi3DVisual, {
-        create() {
-            return new Container3D();
-        },
-    });
+world.initialize();
 
-ecs.render(0);
+const actor = world.newEntity().set(Position, { x: 2, y: 3 });
+setPixi3DVisual(actor, () => {
+    return new Mesh3D({ geometry, material });
+});
+world.render(1);
 actor.destroy();
-ecs.dispose();
+world.dispose();
 ```
 
-## Пример в браузере
+Feature регистрирует привязанные к ней дескрипторы компонентов. Добавьте features до `world.initialize()`. Visual можно установить до или после инициализации. На следующем render-pass система создаст root и применит позу. Canvas и цикл рендеринга остаются ответственностью host application PixiJS.
 
-Браузерное демо показывает движение, выбор указателем, переключение видимости, удаление сущностей и интерполяцию позы. Из корня workspace запустите `corepack pnpm --filter @forge-ecs/pixi-3d example:browser`. Для dev-сервера на Vite 8 требуется Node.js 24; сервер доступен по адресу `http://127.0.0.1:4179`. Входной файл браузерного примера — [`main.ts`](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/examples/browser/main.ts). Чтобы собрать production-версию браузерного примера, выполните `corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build`.
+## Позиция и движение
+
+Для позиции в мировом 3D-пространстве используйте компонент с числовыми `x`, `y` и `z`. Необязательный rotation содержит углы Эйлера XYZ в радианах или quaternion. Необязательный scale содержит числовые XYZ и по умолчанию равен `(1, 1, 1)`.
+
+Для логических координат игры в 2D передайте компонент с числовыми `x` и `y` и настройте `plane: 'xz'`. Мост отображает координаты на мировые X и Z. Необязательный компонент `height` с одноимённым числовым полем задаёт мировую Y. В этом режиме rotation содержит `angle` в радианах. Экспортируемые `mapLogicalXYToWorldXZ` и `planarAngleToYaw` выполняют преобразования координат.
+
+Подходят обычные и numeric-компоненты ForgeECS. Для интерполяции между тиками привяжите предыдущие значения через `previousPosition`, `previousRotation`, `previousScale` или `previousHeight`. В типизированном режиме `world.render(alpha)` передаёт alpha интерполяции. Tag `Pixi3DDynamic` включает синхронизацию каждый render. Статические roots синхронизируются при создании и после `markPixi3DDirty(entity)`.
+
+Если структура данных приложения отличается от этих форм, используйте пользовательские callbacks `readPose`, `getAlpha` и `mapPose` вместе. `readPreviousPose` необязателен. `Pixi3DPose` — форма логической позы, `Pixi3DWorldPosition` — преобразованной мировой позиции.
+
+## Видимость
+
+Root видим, если у сущности нет `Pixi3DVisible`. Вызов `setPixi3DVisible(entity, false)` записывает значение и помечает статический root для синхронизации. Передайте `true`, чтобы снова его показать. Для динамического root видимость применяется при следующем render.
+
+## Контекст рендеринга во время работы
+
+После инициализации `createPixi3DFeature` добавляет `Pixi3DRenderContext` в ресурс мира `Pixi3DRenderContexts`. Runtime-контекст предоставляет настроенного родителя, необязательные `View3D` и renderer, функции чтения позы, а также доступ к существующим корням и batch-lease. Он подходит для интеграций вроде диагностики или инструментов редактора. Читайте его из ресурса мира, пока мир активен. При сбросе или уничтожении мира контексты становятся неактивными и не попадают в снимок состояния.
+
+Необязательный `Pixi3DFeatureOptions.focusBounds` — callback приложения. Интеграция может передать ему `Pixi3DBounds`, чтобы запросить кадрирование камеры. Пакет сам камеру не перемещает и не настраивает. Явно задайте `view`, `renderer` и `focusBounds`, если они нужны интеграции.
 
 ## Выбор
 
-По умолчанию корень 3D-визуала отправляет запрос выбора на `pointerdown`. Необязательный жест tap в `selection.gesture` требует совпадения указателя и движения в пределах порога в CSS-пикселях. Перетаскивание, отмена и отпускание за пределами объекта подавляют запрос. Порог по умолчанию — 5 CSS-пикселей.
+По умолчанию прямые корни `Container3D` и `Mesh3D` отправляют запрос выбора на `pointerdown`. Чтобы выбирать tap-жестом, задайте `selection.gesture` как `{ mode: 'tap', movementThresholdPx: 5 }`. Жест должен завершиться тем же указателем, которым начался, и остаться в пределах порога движения в CSS-пикселях. Перетаскивание, отмена и отпускание за пределами root подавляют запрос.
 
-Укажите явный интерактивный 3D-фон через `selection.backgroundTarget`, чтобы при tap на нём отправлялось событие `Pixi3DSelectionClearRequest`. `Pixi3DSelectionRequest` содержит точный GID сущности, который приложение может проверить через `ecs.resolve`. Эти события только передают запросы. Состоянием выбора владеет приложение, оно же решает, как применить или очистить выбор.
+Передайте явный интерактивный объект в `selection.backgroundTarget`, чтобы tap на нём отправлял `Pixi3DSelectionClearRequest`. Адаптер не меняет `eventMode` и hit area. Всплывшее событие от ребёнка не очищает выбор, потому что его target отличается от настроенного фона.
 
-## Координаты и плавное движение
+`Pixi3DSelectionRequest` содержит точный GID сущности. Это только запрос. Приложение разрешает GID и само хранит состояние выбранных объектов. `Pixi3DSelectionClearRequest` отдельно запрашивает очистку этого состояния. Pointer event для `BatchedMesh3D` не сообщает индекс instance, поэтому выбор отдельного batch-slot недоступен.
 
-mapLogicalXYToWorldXZ отображает логические x/y на землю x/z, height задаёт высоту. yaw — угол движка вокруг вертикальной оси. Для направления Rotation.angle в логической плоскости используйте planarAngleToYaw: положительный поворот XY соответствует отрицательному yaw при модели, направленной вдоль +X.
+## Очистка и batch
 
-Передайте readPreviousPose и getAlpha, чтобы система интерполировала положение и кратчайший поворот между тиками. Pixi3DDynamic включает обновление каждый кадр. Статичные объекты синхронизируются при создании и после markPixi3DDirty; setPixi3DVisible также помечает изменение.
+Удаление `Pixi3DView`, сущности, reset или dispose мира снимает listeners root и освобождает его display object. `setPixi3DVisual(entity, create, destroy?)` устанавливает фабрику. Необязательный callback `destroy` очищает ресурсы отдельного экземпляра. Фабрика должна вернуть root без parent.
 
-## Владение моделями и batching
+`Pixi3DView` и `Pixi3DVisual` содержат runtime-ссылки и функции и не сериализуются. Для snapshot храните принадлежащий приложению сериализуемый prefab ID. Перед сохранением удалите runtime view и visual components, после загрузки создайте их заново через фабрики приложения.
 
-Удаление Pixi3DView освобождает экземпляр, сохраняя общую геометрию и материалы. Runtime-ссылки не сериализуются и не должны копироваться как обычные игровые данные: копируйте описание модели и создавайте новое представление.
+Геометрия, материалы, текстуры и batch остаются ресурсами приложения. `Pixi3DBatchSlotPool` выделяет leases с проверкой поколения для одного `BatchedMesh3D`. Назначьте lease через `setPixi3DBatchSlot(entity, lease)`. Удаление сущности скрывает и освобождает только её текущий lease. Слоты синхронизируются feature или `createPixi3DBatchSyncSystem` в пользовательском pipeline.
 
-Для BatchedMesh3D используется отдельная lease слота. Удаление сущности освобождает только свой слот. Старое поколение lease не должно скрывать нового владельца или менять его матрицу; общий batch и ресурсы принадлежат приложению.
+Lease также предоставляет защищённые низкоуровневые операции `setGeometry`, `setMatrix`, `setVisible` и `readSnapshot`. Для lease сущности передавайте GID владельца. `readSnapshot` возвращает копию batch-local матрицы и состояние видимости, а геометрию включает только после её установки через этот lease. Устаревшие поколения и несовпадающий владелец безопасно отклоняются.
 
-## Независимые фабрики моделей
+```ts
+const pool = createPixi3DBatchSlotPool(batch);
+const lease = pool.allocate();
+if (lease) setPixi3DBatchSlot(actor, lease);
+// Держите pool, пока slots используются, затем вызовите pool.dispose().
+```
 
-Готовые дома, деревья, скамейки, фонари, остановки, машины и автобусы разрабатываются в отдельной библиотеке Pixi Procedural без зависимости от ECS. Для связи её моделей с сущностями используется этот мост.
+Batch hit нельзя сопоставить с ECS-сущностью через этот пакет, так как событие не сообщает индекс instance.
 
-[Pixi Procedural](https://github.com/VitProg/pixi-procedural).
+## Частые проблемы
+
+- Root скрыт, если отсутствует связанный компонент позиции. Проверьте descriptor и компоненты сущности.
+- Изменение статической позы не появится до `markPixi3DDirty(entity)`. Используйте `Pixi3DDynamic`, если нужна синхронизация каждый render.
+- Для очистки фона нужна интерактивная цель с подходящей hit area. Адаптер не настраивает эти свойства.
+- При обработке запроса снова проверьте GID через `ecs.resolve`. Сущность могла быть удалена после отправки события.
+- Hit по `BatchedMesh3D` не определяет slot. Для выбора slot нужен внешний hit-testing adapter приложения.
+
+## Пример в браузере
+
+Из корня workspace запустите `corepack pnpm --filter @forge-ecs/pixi-3d example:browser`. Dev server Vite 8 требует Node.js 24 и слушает `http://127.0.0.1:4179`. Демо показывает движение, интерполяцию, видимость, выбор, очистку фона и удаление. См. [входной файл browser demo](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/examples/browser/main.ts). Production bundle собирается командой `corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build`.
+
+## Справочник публичного API
+
+| API                                                                                                                                                | Контракт                                                                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPixi3DFeature(options: Pixi3DFeatureOptions)`                                                                                               | Создаёт typed 3D, planar или custom-reader feature. `Pixi3DReadPose` и `Pixi3DMapPose` описывают пользовательские callbacks.                                                                                        |
+| `Pixi3DVisual`, `Pixi3DView`, `Pixi3DVisible`, `Pixi3DDynamic`, `Pixi3DDirty`                                                                      | Компоненты и tags фабрики, runtime-root, видимости, обновления каждый render и dirty-синхронизации. Helpers: `setPixi3DVisual`, `setPixi3DVisible`, `markPixi3DDirty`; `setPixi3DView` устанавливает root напрямую. |
+| `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Низкоуровневые фабрики систем для создания roots и синхронизации roots или batch slots.                                                                                                                             |
+| `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Helpers координат и интерполяции.                                                                                                                                                                                   |
+| `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Дескрипторы событий выбора, payload и настройки жеста/фоновой цели.                                                                                                                                                 |
+| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Компонент, данные, lease, allocator и API назначения batch-slot.                                                                                                                                                    |
+| `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime-ресурс и контекст для интеграций с живыми корнями, batch-слотами, родителем, renderer или view. После удаления ресурса мира контексты становятся неактивными. `focusBounds` — callback камеры, предоставленный приложением. |
+
+Формы позы — `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale` и `Pixi3DWorldPosition`. Другие экспортируемые типы — `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData`, `Pixi3DCreationScope`, `Pixi3DDisplayObject` и `Pixi3DBatchSlotData`. Пакет повторно экспортирует только как types `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D` и `PointData3D`. См. [объявления API](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).

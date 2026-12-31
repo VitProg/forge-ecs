@@ -1,8 +1,24 @@
 # Historial de cambios
 
-## 0.5.3
+## 0.5.2
 
-- Se añade `World.getCatalog()` para obtener las definiciones registradas bajo demanda. Los metadatos de descriptores y sistemas admiten nombres y descripciones opcionales.
-- Se añade `world.systems.observeExecutions()` para observar las llamadas síncronas de sistemas de forma opcional. Al cancelar la última suscripción se restauran las funciones originales.
+- Añadió las API acotadas `World.scanEntities` y `World.scanRelations` para herramientas de inspección de solo lectura. Los cursores de relaciones son opacos, de un solo uso y se validan frente al mundo, descriptor, entidad, dirección y versión estructural ([db59b20](https://github.com/VitProg/forge-ecs/commit/db59b20)).
+- Expuso `World.entityEpoch` y `World.isDisposed` para validar el ciclo de vida.
+- Añadió notificaciones opcionales `EventBus.observe` sobre intentos de envío, finalización y errores, incluidos los envíos sin receptores. Los observadores no retienen la cola de eventos de juego.
+- Añadió notificaciones `CoreState.observeDispatch` para lotes capturados, confirmación y rollback. Los errores de callbacks de diagnóstico quedan aislados del dispatch del estado de juego.
+- Documentó el adaptador opcional ForgeECS DevTools y la extensión de Chrome, con guards de desarrollo, limpieza HMR y exclusión de producción ([2cfb218](https://github.com/VitProg/forge-ecs/commit/2cfb218)).
 
-[English changelog](CHANGELOG.md)
+Estas API no dependen del paquete DevTools. La observación del dispatch no reconstruye cada asignación de estado. El profiling sigue siendo explícito y síncrono.
+
+## 0.5.0
+
+- Sustituyó las declaraciones de sistemas y features basadas en clases por fábricas funcionales y hooks de registro vinculados al mundo ([907aa38](https://github.com/VitProg/forge-ecs/commit/907aa38)).
+
+## 0.4.1
+
+- Mejoró los metadatos publicados del paquete con una descripción en inglés y palabras clave de descubrimiento ([f3d0c66](https://github.com/VitProg/forge-ecs/commit/f3d0c66)).
+
+## 0.4.0
+
+- Preparó `@forge-ecs/core` como paquete independiente, separado de los plugins opcionales y de los ejemplos ejecutables ([09d6c63](https://github.com/VitProg/forge-ecs/commit/09d6c63)).
+- Permitió que los descriptores `state()` usen un constructor o una fábrica, manteniendo aisladas las instancias de cada descriptor ([aeae425](https://github.com/VitProg/forge-ecs/commit/aeae425)).

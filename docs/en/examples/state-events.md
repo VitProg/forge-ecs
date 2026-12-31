@@ -26,7 +26,8 @@ The player health becomes 75, both independent receivers observe the same handle
 
 ::: details Full source
 
-```typescriptimport { createFeature, createWorld, event, state } from '@forge-ecs/core';
+```typescript
+import { createFeature, createWorld, event, state } from '@forge-ecs/core';
 
 const Player = state({
     stableId: 'example.player',
@@ -68,6 +69,7 @@ const PlayerFeature = createFeature({
 
 const world = createWorld()
     .addFeature(PlayerFeature);
+
 world.initialize();
 
 const first = world.registerEventReceiver(Player.changedEvent);
@@ -107,7 +109,6 @@ world.dispose();
 console.log(
     'state-events: object actions, feature event barrier, independent receivers, cleanup',
 );
-
 ```
 
 :::

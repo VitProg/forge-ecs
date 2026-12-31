@@ -26,7 +26,8 @@ The receiver gets indexes 2 and 7, revision becomes 2, and the state barrier has
 
 ::: details Full source
 
-```typescriptimport { createWorld, event, state } from '@forge-ecs/core';
+```typescript
+import { createWorld, event, state } from '@forge-ecs/core';
 import type { DetailedChangeBatch } from '@forge-ecs/core';
 
 const SlotChanged = event<{ index: number }>();
@@ -60,6 +61,7 @@ const Store = state({
         }
 
         const captured = context.runtime.pending;
+
         context.runtime.pending = new Set<number>();
 
         return {
@@ -109,7 +111,6 @@ if (
 changes.dispose();
 ecs.dispose();
 console.log('detailed-state: per-world runtime buffer and typed event dispatch');
-
 ```
 
 :::
