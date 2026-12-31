@@ -2,6 +2,8 @@
 
 Explora una pequeña simulación urbana 3D con residentes, autobuses, coches y calles. Usa los controles para cambiar la configuración de la ciudad, pausar o avanzar la simulación e inspeccionar entidades.
 
+![ForgeECS City, una simulación urbana 3D con residentes, autobuses, coches y calles](/showcase/city.png)
+
 <iframe
   src="https://forge-ecs.vikbite.eu/demos/city/?embed=1"
   title="Demo interactiva de ForgeECS City"
