@@ -120,6 +120,48 @@ test('agents with a shared target keep a body-sized gap and deterministic side c
     assert.ok(first.firstReason === 'none' || first.firstReason === 'neighbor');
 });
 
+test('resolver keeps its chosen passing side through small symmetric position perturbations', () => {
+    const harness = createHarness();
+    const { world, crowd } = harness;
+    const mover = createAgent(world, 0, 0);
+    const obstacle = createAgent(world, 0.14, -0.008);
+
+    crowd.sync([mover, obstacle]);
+
+    const first = crowd.resolve(mover, request(0.25, 0, 0.13));
+
+    assert.equal(first.blockedReason, 'none');
+    assert.ok(first.movement.y > 0);
+
+    obstacle.ref(Position).y = 0.008;
+    crowd.update(obstacle);
+    const perturbed = crowd.resolve(mover, request(0.25, 0, 0.13));
+
+    assert.equal(perturbed.blockedReason, 'none');
+    assert.ok(perturbed.movement.y > 0);
+
+    crowd.clear();
+    crowd.sync([mover, obstacle]);
+    const afterClear = crowd.resolve(mover, request(0.25, 0, 0.13));
+
+    assert.equal(afterClear.blockedReason, 'none');
+    assert.ok(afterClear.movement.y < 0);
+
+    world.reset();
+    const replacementMover = createAgent(world, 0, 0);
+    const replacementObstacle = createAgent(world, 0.14, -0.008);
+
+    crowd.update(replacementMover);
+    crowd.update(replacementObstacle);
+    const afterReset = crowd.resolve(replacementMover, request(0.25, 0, 0.13));
+
+    assert.equal(afterReset.blockedReason, 'none');
+    assert.ok(afterReset.movement.y > 0);
+
+    crowd.dispose();
+    world.dispose();
+});
+
 test('corridor recovery is bounded and zero desired movement stays zero', () => {
     const harness = createHarness();
     const { world, crowd } = harness;

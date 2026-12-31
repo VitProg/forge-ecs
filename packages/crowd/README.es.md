@@ -51,6 +51,8 @@ world.dispose();
 
 `CrowdBody.radius` y `personalClearance` son los tamaños autoritativos. Los límites `maxBodyRadius` y `maxPersonalClearance` acotan la búsqueda broadphase. Superar un límite produce un error. El corredor opcional define origen, tangente, semiancho y ajuste lateral máximo. Si una entidad empieza fuera del corredor seguro, el movimiento puede acercarla gradualmente al borde. No se teletransporta al interior.
 
+Cuando el resolver elige un lado de paso, lo conserva para la generación exacta de la entidad. Los pequeños cambios de posición no cambian de lado sin necesidad, aunque puede cambiar si no hay una opción segura en el lado guardado. `corridor.preferredSide` fija explícitamente el lado de una solicitud y omite la preferencia guardada. `clear`, `sync`, `remove` y `dispose` limpian las elecciones derivadas correspondientes. Esta histéresis local reduce las oscilaciones de lado, pero no garantiza resolver todos los atascos.
+
 `blockedReason` puede ser `none`, `neighbor`, `corridor` o `zero-movement`. Describe por qué se aceptó o detuvo la solicitud local. El paquete no garantiza desbloquear toda geometría.
 
 ## Ciclo de vida y espacios

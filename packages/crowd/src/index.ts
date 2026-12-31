@@ -5,6 +5,7 @@ import { createSpatialIndex } from '@forge-ecs/spatial';
 import type { Point2D, SpatialIndex } from '@forge-ecs/spatial';
 
 const EPSILON = 1e-6;
+const SIDE_SWITCH_PENALTY_FACTOR = 0.1;
 
 /** Body size and local avoidance priority used by crowd resolution. */
 export const CrowdBody = numericComponent(
@@ -95,6 +96,7 @@ export function createCrowdResolver(
     };
     const index: SpatialIndex = createSpatialIndex(world, indexOptions);
     const candidateBuffer: Entity[] = [];
+    const preferredSides = new Map<string, { readonly gid: EntityGID; readonly side: -1 | 1 }>();
 
     const readBody = (
         entity: Entity,
@@ -132,9 +134,18 @@ export function createCrowdResolver(
         }
     };
 
+    const pruneStalePreferredSides = (): void => {
+        for (const [key, choice] of preferredSides) {
+            if (!world.resolve(choice.gid)) {
+                preferredSides.delete(key);
+            }
+        }
+    };
+
     return {
         sync(entities): void {
             index.clear();
+            preferredSides.clear();
 
             for (const entity of entities) {
                 assertWorldEntity(entity);
@@ -145,9 +156,12 @@ export function createCrowdResolver(
 
         clear(): void {
             index.clear();
+            preferredSides.clear();
         },
 
         remove(entity): boolean {
+            preferredSides.delete(gidKey(entity.gid));
+
             return index.remove(entity);
         },
 
@@ -159,6 +173,8 @@ export function createCrowdResolver(
 
         resolve(entity, request): CrowdResolution {
             assertWorldEntity(entity);
+            pruneStalePreferredSides();
+
             const body = readBody(entity);
 
             validateRequest(request);
@@ -182,8 +198,16 @@ export function createCrowdResolver(
             const maximumLateralAdjustment = corridor
                 ? Math.min(request.maxLateralAdjustment, corridor.maxLateralAdjustment)
                 : request.maxLateralAdjustment;
+
+            const entityKey = gidKey(entity.gid);
+            const storedSide =
+                corridor?.preferredSide === undefined
+                    ? preferredSides.get(entityKey)?.side
+                    : undefined;
             const preferredSide =
-                corridor?.preferredSide ?? (entity.id % 2 === 0 ? 1 : -1);
+                corridor?.preferredSide ??
+                storedSide ??
+                (entity.id % 2 === 0 ? 1 : -1);
             const movementDirection = {
                 x: request.desiredMovement.x / desiredLength,
                 y: request.desiredMovement.y / desiredLength,
@@ -256,6 +280,7 @@ export function createCrowdResolver(
             ]);
             let sawCorridorCandidate = false;
             let chosen: Point2D | undefined;
+            let chosenSide: -1 | 1 | undefined;
             let bestCost = Number.POSITIVE_INFINITY;
 
             for (const lateralOffset of offsets) {
@@ -322,15 +347,23 @@ export function createCrowdResolver(
                 };
                 const preferenceCost =
                     lateralOffset === 0 ? 0 : Math.abs(lateralOffset) * 0.05;
+                const sideSwitchPenalty =
+                    storedSide !== undefined &&
+                    lateralOffset * storedSide < -EPSILON
+                        ? maximumLateralStep * SIDE_SWITCH_PENALTY_FACTOR
+                        : 0;
                 const cost =
                     distance(candidate, {
                         x: current.x + request.desiredMovement.x,
                         y: current.y + request.desiredMovement.y,
-                    }) + preferenceCost;
+                    }) +
+                    preferenceCost +
+                    sideSwitchPenalty;
 
                 if (cost < bestCost) {
                     bestCost = cost;
                     chosen = movement;
+                    chosenSide = lateralOffset > EPSILON ? 1 : lateralOffset < -EPSILON ? -1 : undefined;
                 }
             }
 
@@ -342,6 +375,10 @@ export function createCrowdResolver(
                 };
             }
 
+            if (chosenSide !== undefined && corridor?.preferredSide === undefined) {
+                preferredSides.set(entityKey, { gid: entity.gid, side: chosenSide });
+            }
+
             return {
                 movement: chosen,
                 blockedReason: 'none',
@@ -350,6 +387,7 @@ export function createCrowdResolver(
         },
 
         dispose(): void {
+            preferredSides.clear();
             index.dispose();
         },
     };
@@ -675,5 +713,5 @@ function assertString(value: string, name: string): void {
 }
 
 function gidKey(gid: EntityGID): string {
-    return `${gid.epoch}:${gid.id}:${gid.generation}`;
+    return `${String(gid.world)}:${gid.epoch}:${gid.id}:${gid.generation}`;
 }

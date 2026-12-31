@@ -51,6 +51,8 @@ world.dispose();
 
 `CrowdBody.radius` and `personalClearance` are the authoritative size values for all participants. Resolver limits `maxBodyRadius` and `maxPersonalClearance` guard the broadphase search range. Values exceeding those limits throw. Optional corridor input supplies an origin, tangent, half-width, and maximum lateral adjustment. If an entity begins outside the safe corridor, each accepted movement may return it toward the boundary by a bounded amount. It is not teleported back into the corridor.
 
+When a resolver selects a lateral passing side, it keeps that side for the exact entity generation. A small cost bias avoids flipping sides after minor position changes while still allowing a switch when the remembered side has no safe candidate. `corridor.preferredSide` explicitly controls a request and bypasses the remembered preference. `clear`, `sync`, `remove`, and `dispose` clear the corresponding derived choices. This local hysteresis reduces side oscillation but does not guarantee that every encounter will clear.
+
 `blockedReason` is `none`, `neighbor`, `corridor`, or `zero-movement`. It describes why this local request was held or accepted. The package does not promise that every geometric arrangement will eventually become unblocked.
 
 ## Index and slots lifecycle
