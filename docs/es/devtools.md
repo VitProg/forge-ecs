@@ -32,17 +32,34 @@ if (import.meta.env.DEV) {
 3. Abre `chrome://extensions` en Chrome y activa **Developer mode**.
 4. Pulsa **Load unpacked** y selecciona la carpeta que contiene `manifest.json`. Chrome conservará la referencia a esa carpeta. Comprueba que aparece ForgeECS DevTools sin errores. Si la organización bloquea Developer mode, consulta al administrador.
 5. Instala el adaptador desde npm: `npm install --save-dev @forge-ecs/devtools`.
-6. Registra el mundo como se explica en [guía de integración](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/core-integration.md). Arranca la aplicación en desarrollo, abre DevTools de la página y elige **ForgeECS**. Si no aparece, revisa el menú » y vuelve a abrir DevTools. Selecciona Main frame y después World. Auto controla el intervalo de actualización y Off permite actualizar manualmente.
+6. Registra el mundo como se explica en la sección siguiente. Arranca la aplicación en desarrollo, abre DevTools de la página y elige **ForgeECS**. Si no aparece, revisa el menú » y vuelve a abrir DevTools. Selecciona Main frame y después World. Auto controla el intervalo de actualización y Off permite actualizar manualmente.
 
-La extensión se instala gratis desde GitHub y el adaptador está en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Para todas las funciones, utiliza `@forge-ecs/core` 0.5.2 o posterior.
+La extensión se instala gratis desde GitHub y el adaptador está en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Para todas las funciones, utiliza `@forge-ecs/core` 0.5.3 o posterior.
 
 ## Integración y ciclo de vida
 
-Importa el adaptador dinámicamente dentro de una condición eliminable en compilación, como `import.meta.env.DEV` en Vite. Registra únicamente los mundos y definiciones que quieras inspeccionar, con identificadores estables por catálogo. Usa `observeCore: true` para solicitar observadores nativos cuando estén disponibles. Envuelve los callbacks reales con `instrumentSystem` para medirlos. En [guía de integración](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/core-integration.md) encontrarás el contrato de registro.
+Añade este código al módulo que crea el `world` existente.
 
-Al sustituir un mundo, desmontar la aplicación o recargar módulos mediante HMR, llama a `dispose()` en la conexión. Si el import asíncrono sigue pendiente, impide que conecte después del cierre. Para mundos temporales usa `addWorld` y libera su registro.
+```ts
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools');
+    const connection = attachDevtools(world);
 
-En producción elimina tanto el import como el registro mediante una constante de compilación. En esbuild o webpack define una bandera literal según el modo de compilación. Comprueba el grafo y todos los chunks y mapas emitidos, y verifica que la página no expone el bridge. En SSR accede a `window` solo en el cliente.
+    import.meta.hot?.dispose(() => {
+        connection.dispose();
+    });
+}
+```
+
+Este código conecta el mundo existente. Con core 0.5.3, el adaptador descubre componentes, etiquetas, relaciones, recursos, estados, eventos y sistemas registrados. Los nombres y descripciones opcionales aparecen en el catálogo. Libera la conexión antes de sustituir o destruir el mundo. [Configuración avanzada](devtools-integration.md).
+
+## Catálogo y captura
+
+Puedes indicar nombres y descripciones al definir descriptores y sistemas. Las opciones adicionales permiten elegir identificadores, etiquetas y proyectores. Para asociar un recurso de estado usa `stateId`. Consulta la [referencia de integración](devtools-integration.md).
+
+Activa Events History, State Change Log o Systems profiling antes de reproducir la acción. La captura dura 30 segundos y se renueva manualmente. La observación cubre envíos, dispatch y llamadas síncronas de sistemas. El historial de dispatch no registra cada asignación.
+
+En producción, elimina el import y el registro mediante una constante de compilación. En esbuild o webpack define una bandera literal según el modo. Comprueba los chunks, mapas y el grafo emitidos. En SSR accede a window solo en el cliente.
 
 ## Pantallas
 
@@ -80,7 +97,7 @@ Consulta los canales y abre **History** para ver registros capturados. Inicia la
 
 ![Sistemas en tema claro](/devtools/systems-light.png)
 
-Registrar metadatos no mide un sistema. Si aparece **Not instrumented**, envuelve el callback real con el mismo ID registrado. Registra los metadatos de sistemas y activa **Start profiling** para medir las llamadas síncronas envueltas. Las estadísticas corresponden a invocaciones reales del callback. Para un sistema limitado por frecuencia, envuelve el callback interior.
+Pulsa **Start profiling** para medir las ejecuciones síncronas. Core 0.5.3 ofrece observación nativa de las ejecuciones. Los nombres y descripciones aparecen si se indican. La medición excluye la finalización asíncrona y el polling del panel.
 
 ### Settings
 
@@ -100,7 +117,7 @@ Consulta la [política de privacidad](https://github.com/VitProg/forge-ecs-devto
 
 - **No bridge** — comprueba el modo desarrollo, el import, el registro y la consola de la página. Verifica que inspeccionas el frame correcto.
 - **No aparece ForgeECS** — comprueba que la extensión está habilitada y cargada desde la carpeta correcta. Reabre DevTools.
-- **Datos ausentes** — registra las definiciones y, si corresponde, proyectores. Revisa las capacidades del core y activa la captura antes de reproducir la acción.
+- **Datos ausentes** — comprueba que los tipos estén registrados en el mundo. Revisa las capacidades del core y activa la captura antes de reproducir la acción.
 - **Cursor inválido** — vuelve a la primera página. Los cambios estructurales invalidan cursores.
 - **Frame no disponible** — comprueba la URL exacta y que sea única entre los frames directos. Los frames anidados y workers no están soportados.
 - **UI antigua** — verifica la carpeta cargada, pulsa **Reload** y reabre DevTools. Compara los artefactos con las notas de la versión.
@@ -112,26 +129,6 @@ Consulta la [política de privacidad](https://github.com/VitProg/forge-ecs-devto
 Descarga el ZIP y el tarball de la misma versión. Cierra DevTools, sustituye los archivos en la carpeta original de la extensión y pulsa **Reload** en `chrome://extensions`. Instala el nuevo tarball en la aplicación, reinicia el servidor de desarrollo y reabre DevTools. También puedes eliminar la extensión y cargar otra carpeta, aunque las preferencias locales pueden restablecerse. Las actualizaciones son manuales.
 
 Para desinstalar, pulsa **Remove** en `chrome://extensions`. Retira la integración y ejecuta `npm uninstall --save-dev @forge-ecs/devtools` si ya no necesitas el adaptador. Puedes borrar la carpeta extraída después de eliminar la extensión.
-
-## Ciclo de vida con un mundo existente
-
-El propietario llama a la función de limpieza antes de destruir o sustituir el mundo. El helper cancela la conexión pendiente durante HMR y no destruye el mundo.
-
-```ts
-if (import.meta.env.DEV) {
-    const { attachDevtools } = await import('@forge-ecs/devtools');
-    const connection = attachDevtools({
-        enabled: true,
-        worlds: [{ world, label: 'Game' }],
-    });
-
-    import.meta.hot?.dispose(() => {
-        return connection.dispose();
-    });
-}
-```
-
-Esto conecta el mundo existente. Para ver los valores de componentes, añade sus definiciones a `descriptors`. Registra recursos, estado y eventos cuando los necesites. Las envolturas de sistemas solo son necesarias para el perfilado. Llama a `connection.dispose()` antes de destruir o sustituir el mundo. [Configuración avanzada opcional](devtools-integration.md).
 
 ## Referencias
 
