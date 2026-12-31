@@ -4,14 +4,14 @@ ForgeECS DevTools — панель Chrome для чтения явно заре�
 
 ## Установка
 
-Установите адаптер рядом с core приложения. Core 0.5.0 поддерживает публичные запросы и метки приложения. Для ограниченных native scans и наблюдения dispatch требуется core 0.5.1.
+Установите адаптер рядом с core приложения. Core 0.5.0 поддерживает публичные запросы и метки приложения. Для ограниченных native scans и наблюдения dispatch требуется core 0.5.2.
 
 ```sh
 npm install --save-dev @forge-ecs/devtools@0.1.0
 ```
 
 ```sh
-npm install @forge-ecs/core@0.5.1
+npm install @forge-ecs/core@0.5.2
 ```
 
 ## Интеграция с Vite

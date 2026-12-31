@@ -4,7 +4,7 @@
 
 ForgeECS предоставляет миры, сущности, компоненты, запросы, системы, features, events, state и relations. Библиотека отвечает за логику приложения, а внешний host — за отрисовку и основной цикл. Например, в игре на PixiJS можно хранить позицию и скорость в ForgeECS, обновлять их системой, а затем передавать новые позиции PixiJS-спрайтам из собственного цикла приложения. Готового PixiJS-адаптера в ForgeECS нет.
 
-**API 0.5.1** · ESM · TypeScript declarations
+**API 0.5.2** · ESM · TypeScript declarations
 
 [English](README.md) · **Русский** · [Español](README.es.md)
 

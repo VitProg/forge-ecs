@@ -4,14 +4,14 @@ ForgeECS DevTools is a read-only Chrome panel for explicitly registered worlds. 
 
 ## Installation
 
-Install the adapter alongside your application’s core. Core 0.5.0 supports public-query fallback and application marks. Native bounded scans and dispatch observers require core 0.5.1.
+Install the adapter alongside your application’s core. Core 0.5.0 supports public-query fallback and application marks. Native bounded scans and dispatch observers require core 0.5.2.
 
 ```sh
 npm install --save-dev @forge-ecs/devtools@0.1.0
 ```
 
 ```sh
-npm install @forge-ecs/core@0.5.1
+npm install @forge-ecs/core@0.5.2
 ```
 
 ## Vite integration

@@ -4,14 +4,14 @@ ForgeECS DevTools es un panel de Chrome de solo lectura para mundos registrados 
 
 ## Instalación
 
-Instala el adaptador junto al core de la aplicación. Core 0.5.0 admite consultas públicas y marcas de la aplicación. Los escaneos nativos limitados y los observadores de dispatch requieren core 0.5.1.
+Instala el adaptador junto al core de la aplicación. Core 0.5.0 admite consultas públicas y marcas de la aplicación. Los escaneos nativos limitados y los observadores de dispatch requieren core 0.5.2.
 
 ```sh
 npm install --save-dev @forge-ecs/devtools@0.1.0
 ```
 
 ```sh
-npm install @forge-ecs/core@0.5.1
+npm install @forge-ecs/core@0.5.2
 ```
 
 ## Integración con Vite
