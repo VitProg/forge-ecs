@@ -85,4 +85,6 @@ For the complete example with movement, selection, visibility, deletion, and int
 
 ## Snapshot behavior
 
-Runtime Pixi roots, slot leases, and snapshot restoration are not implemented by this package. Cloned runtime view and slot components are empty so they cannot double-own a display object or lease. Recreate visual roots and leases from application-owned logical data after restoring a world.
+Pixi roots, pointer listeners, and factory functions are runtime data. Keep a serializable application-owned prefab identifier component with a stable ID on each visual entity. Before saving, remove `Pixi3DView` and `Pixi3DVisual`; view cleanup removes listeners and roots while preserving shared geometry and material. Then call `world.save()`. After `world.load(snapshot)`, query the prefab identifiers, resolve each one in the application's factory registry, and set a new `Pixi3DVisual` with `setPixi3DVisual`. The feature's render system creates new roots on the next `world.render(0)`. The runnable `examples/minimal.ts` demonstrates this explicit direct-root rebind. It does not serialize runtime objects or provide automatic universal restoration.
+
+Batch slot leases are also runtime data. After loading, allocate fresh leases from the application's `Pixi3DBatchSlotPool` and assign them separately. This package does not automatically restore batch slots. Cloned runtime view and slot components are empty so they cannot double-own a display object or lease.

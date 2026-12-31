@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { component, createWorld } from '@forge-ecs/core';
+import { all, component, createWorld } from '@forge-ecs/core';
 import { BatchedMesh3D, Container3D, CubeGeometry, FlatMaterial, Mesh3D } from '@pixi/3d';
 import {
     createPixi3DBatchSlotPool,
@@ -146,6 +146,127 @@ test('imports and creates 3D roots without a renderer and releases only the inst
     assert.equal(mesh.destroyed, true);
     assert.equal(material.destroyed, false);
     assert.equal(parent.children.length, 0);
+    world.dispose();
+    geometry.destroy();
+    material.destroy();
+    parent.destroy();
+});
+
+test('snapshot rebind recreates direct roots from serializable prefab identifiers', () => {
+    const parent = new Container3D();
+    const world = createWorld();
+    const SnapshotPosition = component(
+        () => {
+            return { x: 0, y: 0 };
+        },
+        {
+            name: 'test.snapshot-position-3d',
+            stableId: '@forge-ecs/pixi-3d-test/snapshot-position@1',
+        },
+    );
+    const VisualPrefab = component(
+        () => {
+            return { prefabId: 'block' };
+        },
+        {
+            name: 'test.visual-prefab-3d',
+            stableId: '@forge-ecs/pixi-3d-test/visual-prefab@1',
+        },
+    );
+    const geometry = new CubeGeometry();
+    const material = new FlatMaterial();
+    const roots = [];
+    const prefabFactories = {
+        block() {
+            const root = new Mesh3D({ geometry, material });
+
+            roots.push(root);
+
+            return root;
+        },
+    };
+
+    world.types.component(VisualPrefab);
+    world.features.add(
+        createPixi3DFeature({
+            parent,
+            position: SnapshotPosition,
+            plane: 'xz',
+        }),
+    );
+    world.initialize();
+
+    const entity = world.newEntity()
+        .set(SnapshotPosition, { x: 4, y: 7 })
+        .set(VisualPrefab, { prefabId: 'block' })
+        .set(Pixi3DVisual, {
+            create: () => {
+                return prefabFactories.block();
+            },
+        });
+
+    world.render(0);
+    const originalRoot = entity.read(Pixi3DView).root;
+
+    assert.ok(originalRoot);
+    assert.equal(originalRoot.position.x, 4);
+    assert.equal(originalRoot.position.z, 7);
+    assert.equal(originalRoot.listenerCount('pointerdown'), 1);
+
+    world.query(all(Pixi3DView))
+        .forEach((current) => {
+            current.delete(Pixi3DView);
+        });
+    world.query(all(Pixi3DVisual))
+        .forEach((current) => {
+            current.delete(Pixi3DVisual);
+        });
+
+    assert.equal(originalRoot.destroyed, true);
+    assert.equal(originalRoot.listenerCount('pointerdown'), 0);
+    assert.equal(material.destroyed, false);
+    assert.equal(parent.children.length, 0);
+
+    const snapshot = world.save();
+
+    world.load(snapshot);
+    const rebindVisuals = () => {
+        world.query(all(SnapshotPosition, VisualPrefab))
+            .forEach((current) => {
+                const prefabId = current.read(VisualPrefab).prefabId;
+                const factory = prefabFactories[prefabId];
+
+                assert.ok(factory, `unknown prefab identifier ${prefabId}`);
+                current.set(Pixi3DVisual, {
+                    create: () => {
+                        return factory();
+                    },
+                });
+            });
+    };
+
+    rebindVisuals();
+    world.render(0);
+
+    const restoredEntity = world.query(all(SnapshotPosition, VisualPrefab))
+        .first();
+    const restoredRoot = restoredEntity?.read(Pixi3DView).root;
+
+    assert.ok(restoredEntity);
+    assert.ok(restoredRoot);
+    assert.notEqual(restoredRoot, originalRoot);
+    assert.equal(restoredRoot.position.x, 4);
+    assert.equal(restoredRoot.position.z, 7);
+    assert.equal(restoredRoot.listenerCount('pointerdown'), 1);
+    assert.equal(parent.children.length, 1);
+    assert.equal(restoredRoot.geometry, geometry);
+    assert.equal(restoredRoot.material, material);
+    assert.equal(material.destroyed, false);
+
+    restoredEntity.destroy();
+    assert.equal(restoredRoot.destroyed, true);
+    assert.equal(restoredRoot.listenerCount('pointerdown'), 0);
+    assert.equal(material.destroyed, false);
     world.dispose();
     geometry.destroy();
     material.destroy();
