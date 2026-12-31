@@ -402,49 +402,84 @@ export function createPathFollowingSystem(): SystemFunction {
         world
             .query(all(Position, Rotation, PathFollowing, PathMovementTag))
             .forEachEntityComponents((entity) => {
-                const following = entity.ref(PathFollowing);
-                const path = following.path;
-
-                if (!path || following.paused || following.arrived) {
-                    return;
-                }
-
-                if (path.length === 0) {
-                    completeArrival(entity, following, path, world);
-
-                    return;
-                }
-
-                const remainingDistance = Math.max(0, path.length - following.distance);
-                const desiredDistance = following.speed * dtSeconds;
-                const advance = Math.min(
-                    desiredDistance,
-                    following.maxDistancePerUpdate,
-                    remainingDistance,
-                );
-                const nextDistance = following.distance + advance;
-
-                if (advance > 0) {
-                    const sample = samplePath(path, nextDistance);
-
-                    if (!sample) {
-                        throw new Error('A non-empty prepared path produced no sample.');
-                    }
-
-                    entity.ref(Position).x = sample.position.x;
-                    entity.ref(Position).y = sample.position.y;
-                    entity.ref(Rotation).angle = Math.atan2(
-                        sample.tangent.y,
-                        sample.tangent.x,
-                    );
-                    following.distance = sample.distance;
-                }
-
-                if (following.distance >= path.length) {
-                    completeArrival(entity, following, path, world);
-                }
+                advancePath(world, entity, dtSeconds);
             });
     };
+}
+
+/** Advances one live path-owned entity without requiring the path system to run. */
+export function advancePath(
+    world: World,
+    entity: Entity,
+    dtSeconds: number,
+    allowedDistance?: number,
+): void {
+    if (!world.isEntityAlive(entity)) {
+        throw new Error('Path advance requires a live entity from the supplied world.');
+    }
+
+    if (entity.has(FreeMovementTag) && entity.has(PathMovementTag)) {
+        throw new Error(
+            `Entity ${entity.id} has both FreeMovementTag and PathMovementTag.`,
+        );
+    }
+
+    if (!entity.has(PathMovementTag)) {
+        return;
+    }
+
+    if (!entity.has(Position) || !entity.has(Rotation) || !entity.has(PathFollowing)) {
+        throw new Error(
+            'Path-owned entity requires Position, Rotation, and PathFollowing components.',
+        );
+    }
+
+    if (!Number.isFinite(dtSeconds) || dtSeconds <= 0) {
+        return;
+    }
+
+    const perCallLimit =
+        allowedDistance === undefined
+            ? Number.POSITIVE_INFINITY
+            : validateDistanceLimit(allowedDistance);
+    const following = entity.ref(PathFollowing);
+    const path = following.path;
+
+    if (!path || following.paused || following.arrived) {
+        return;
+    }
+
+    if (path.length === 0) {
+        completeArrival(entity, following, path, world);
+
+        return;
+    }
+
+    const remainingDistance = Math.max(0, path.length - following.distance);
+    const desiredDistance = following.speed * dtSeconds;
+    const advance = Math.min(
+        desiredDistance,
+        following.maxDistancePerUpdate,
+        perCallLimit,
+        remainingDistance,
+    );
+
+    if (advance > 0) {
+        const sample = samplePath(path, following.distance + advance);
+
+        if (!sample) {
+            throw new Error('A non-empty prepared path produced no sample.');
+        }
+
+        entity.ref(Position).x = sample.position.x;
+        entity.ref(Position).y = sample.position.y;
+        entity.ref(Rotation).angle = Math.atan2(sample.tangent.y, sample.tangent.x);
+        following.distance = sample.distance;
+    }
+
+    if (following.distance >= path.length) {
+        completeArrival(entity, following, path, world);
+    }
 }
 
 /** Registers only path-owned types and systems; movement types remain movement's responsibility. */

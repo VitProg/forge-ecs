@@ -9,6 +9,7 @@ import {
 } from '@forge-ecs/movement';
 import {
     createPathFollowingFeature,
+    advancePath,
     followPath,
     pausePathFollowing,
     PathArrivalEvent,
@@ -105,6 +106,77 @@ test('empty and zero-length sections stay still and emit arrival once', () => {
     assert.deepEqual(zeroEntity.read(Position), { x: -3, y: 2 });
     arrivals.dispose();
     world.dispose();
+});
+
+test('advancePath matches system execution and supports bounded direct advancement', () => {
+    const systemWorld = makeWorld();
+    const directWorld = makeWorld();
+    const path = preparePath([
+        { kind: 'line', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } },
+        { kind: 'line', start: { x: 1, y: 0 }, end: { x: 1, y: 1 } },
+    ]);
+    const systemEntity = makeEntity(systemWorld);
+    const directEntity = makeEntity(directWorld);
+
+    followPath(systemEntity, path, { speed: 2, maxDistancePerUpdate: 0.4 });
+    followPath(directEntity, path, { speed: 2, maxDistancePerUpdate: 0.4 });
+    systemWorld.update(0.25);
+    advancePath(directWorld, directEntity, 0.25);
+
+    assert.equal(
+        directEntity.read(PathFollowing).distance,
+        systemEntity.read(PathFollowing).distance,
+    );
+    assert.deepEqual(directEntity.read(Position), systemEntity.read(Position));
+    assert.deepEqual(directEntity.read(Rotation), systemEntity.read(Rotation));
+
+    advancePath(directWorld, directEntity, 1, 0.1);
+    assert.equal(directEntity.read(PathFollowing).distance, 0.5);
+});
+
+test('advancePath checks world ownership, pause, movement ownership, and one-shot arrival', () => {
+    const world = makeWorld();
+    const otherWorld = makeWorld();
+    const arrivals = world.registerEventReceiver(PathArrivalEvent);
+    const entity = makeEntity(world);
+    const foreignEntity = makeEntity(otherWorld);
+    const path = preparePath([
+        { kind: 'line', start: { x: 0, y: 0 }, end: { x: 1, y: 0 } },
+    ]);
+
+    followPath(entity, path, { speed: 2, maxDistancePerUpdate: 0.3 });
+    followPath(foreignEntity, path, { speed: 2 });
+    assert.throws(() => {
+        advancePath(world, foreignEntity, 1);
+    }, /supplied world/);
+
+    pausePathFollowing(entity);
+    advancePath(world, entity, 1, 0.2);
+    assert.equal(entity.read(PathFollowing).distance, 0);
+    resumePathFollowing(entity);
+
+    entity.setTag(FreeMovementTag);
+    assert.throws(() => {
+        advancePath(world, entity, 1);
+    }, /both FreeMovementTag and PathMovementTag/);
+    entity.delete(FreeMovementTag);
+
+    advancePath(world, entity, 1, 0.2);
+    assert.equal(entity.read(PathFollowing).distance, 0.2);
+    advancePath(world, entity, 1, 0.8);
+    assert.equal(entity.read(PathFollowing).distance, 0.5);
+    setPathDistanceLimit(entity, 1);
+    advancePath(world, entity, 1, 0.8);
+    advancePath(world, entity, 1, 0.8);
+
+    assert.equal(entity.read(PathFollowing).distance, 1);
+    let count = 0;
+
+    arrivals.forEach(() => {
+        count += 1;
+    });
+
+    assert.equal(count, 1);
 });
 
 test('one update consumes distance across multiple sections and uses path tangent', () => {
