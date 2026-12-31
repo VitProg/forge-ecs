@@ -53,6 +53,8 @@ Corridor bounds, swept movement checks, and stable waiting slots are included. T
 
 [Example source](https://github.com/VitProg/forge-ecs/blob/main/packages/crowd/examples/crowd-separation.ts).
 
+[Recovery example source](https://github.com/VitProg/forge-ecs/blob/main/packages/crowd/examples/crowd-stuck-recovery.ts). Run it with `pnpm --filter @forge-ecs/crowd example:stuck`. The observer's caller-configured threshold only reports sustained lack of progress. Recovery remains caller-owned: this example removes the blocker and retries movement. The library does not teleport entities or choose an automatic recovery action.
+
 ## Saving and loading
 
 CrowdBody is saved with the world. The spatial index and waiting-slot reservations remain derived runtime data: after loading, the application rebuilds the index and restores slots according to its queue logic.

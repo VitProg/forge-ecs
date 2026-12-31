@@ -53,6 +53,8 @@ Incluye límites del corredor, comprobación del segmento recorrido y asignació
 
 [Código del ejemplo](https://github.com/VitProg/forge-ecs/blob/main/packages/crowd/examples/crowd-separation.ts).
 
+[Código del ejemplo de recuperación](https://github.com/VitProg/forge-ecs/blob/main/packages/crowd/examples/crowd-stuck-recovery.ts). Ejecútalo con `pnpm --filter @forge-ecs/crowd example:stuck`. El umbral configurado por quien llama solo sirve para notificar que el progreso se ha detenido. La recuperación sigue siendo responsabilidad de la aplicación: este ejemplo retira el obstáculo y reintenta el movimiento. La biblioteca no teletransporta entidades ni elige una recuperación automática.
+
 ## Guardar y cargar
 
 CrowdBody se guarda con el mundo. El índice espacial y las reservas de plazas son datos derivados de ejecución: la aplicación reconstruye el índice y restaura las plazas según su lógica de colas después de cargar.
