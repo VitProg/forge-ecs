@@ -21,15 +21,15 @@ const exampleGroups = [
 const labels = {
     en: {
         start: 'Getting started', entities: 'Entities and data', queries: 'Queries', app: 'Application logic', state: 'State and persistence', reference: 'Architecture and reference', packages: 'Optional packages',
-        foundation: 'Foundations', query: 'Queries and data operations', examplesApp: 'Application logic', examplesState: 'State, persistence, and safety', guide: 'Guide', examples: 'Examples', references: 'References', showcase: 'Showcase', language: 'Choose language',
+        foundation: 'Foundations', query: 'Queries and data operations', examplesApp: 'Application logic', examplesState: 'State, persistence, and safety', guide: 'Guide', examples: 'Examples', references: 'References', showcase: 'Showcase', changelog: 'Changelog', language: 'Choose language',
     },
     es: {
         start: 'Primeros pasos', entities: 'Entidades y datos', queries: 'Consultas', app: 'Organización de la lógica', state: 'Estado y persistencia', reference: 'Arquitectura y referencia', packages: 'Paquetes opcionales',
-        foundation: 'Fundamentos', query: 'Consultas y operaciones de datos', examplesApp: 'Lógica de aplicación', examplesState: 'Estado, persistencia y seguridad', guide: 'Guía', examples: 'Ejemplos', references: 'Referencias', showcase: 'Proyectos destacados', language: 'Elegir idioma',
+        foundation: 'Fundamentos', query: 'Consultas y operaciones de datos', examplesApp: 'Lógica de aplicación', examplesState: 'Estado, persistencia y seguridad', guide: 'Guía', examples: 'Ejemplos', references: 'Referencias', showcase: 'Proyectos destacados', changelog: 'Cambios', language: 'Elegir idioma',
     },
     ru: {
         start: 'Начало работы', entities: 'Сущности и данные', queries: 'Запросы', app: 'Организация логики', state: 'Состояние и сохранение', reference: 'Архитектура и справка', packages: 'Дополнительные пакеты',
-        foundation: 'Основы и данные', query: 'Запросы и операции с данными', examplesApp: 'Логика приложения', examplesState: 'Состояние, сохранение и безопасность', guide: 'Руководство', examples: 'Примеры', references: 'Справка', showcase: 'Большие примеры', language: 'Выбрать язык',
+        foundation: 'Основы и данные', query: 'Запросы и операции с данными', examplesApp: 'Логика приложения', examplesState: 'Состояние, сохранение и безопасность', guide: 'Руководство', examples: 'Примеры', references: 'Справка', showcase: 'Большие примеры', changelog: 'История изменений', language: 'Выбрать язык',
     },
 } as const;
 const exampleTitles = {
@@ -104,13 +104,14 @@ function sidebar(language: Language) {
 const enSidebar = sidebar('en');
 const esSidebar = sidebar('es');
 const ruSidebar = sidebar('ru');
-function themeConfig(guideLabel: string, homePath: string, examplesLabel: string, showcaseLabel: string, languageLabel: string, sidebarItems: ReturnType<typeof sidebar>) {
+function themeConfig(guideLabel: string, homePath: string, examplesLabel: string, showcaseLabel: string, changelogLabel: string, languageLabel: string, sidebarItems: ReturnType<typeof sidebar>) {
     return {
         logo: { light: '/brand/logo-light.svg', dark: '/brand/logo.svg', alt: 'ForgeECS' },
         nav: [
             { text: guideLabel, link: homePath },
             { text: examplesLabel, link: `${homePath}examples` },
             { text: showcaseLabel, link: `${homePath}showcase` },
+            { text: changelogLabel, link: `${homePath}changelog` },
             { text: 'GitHub', link: 'https://github.com/VitProg/forge-ecs' },
         ],
         langMenuLabel: languageLabel,
@@ -137,10 +138,10 @@ export default defineConfig({
     lastUpdated: true,
     sitemap: { hostname: process.env.VITEPRESS_SITE_ORIGIN ?? 'https://forge-ecs.vikbite.eu/' },
     rewrites: (sourcePath) => sourcePath.startsWith('en/') ? sourcePath.slice(3) : sourcePath,
-    themeConfig: themeConfig('Guide', '/', 'Examples', labels.en.showcase, labels.en.language, enSidebar),
+    themeConfig: themeConfig('Guide', '/', 'Examples', labels.en.showcase, labels.en.changelog, labels.en.language, enSidebar),
     locales: {
-        root: { label: 'English', lang: 'en-US', themeConfig: themeConfig('Guide', '/', 'Examples', labels.en.showcase, labels.en.language, enSidebar) },
-        es: { label: 'Español', lang: 'es-ES', link: '/es/', title: 'ForgeECS', description: 'Biblioteca ECS tipada para TypeScript', themeConfig: themeConfig('Guía', '/es/', 'Ejemplos', labels.es.showcase, labels.es.language, esSidebar) },
-        ru: { label: 'Русский', lang: 'ru-RU', link: '/ru/', title: 'ForgeECS', description: 'Типизированная ECS-библиотека для TypeScript', themeConfig: themeConfig('Руководство', '/ru/', 'Примеры', labels.ru.showcase, labels.ru.language, ruSidebar) },
+        root: { label: 'English', lang: 'en-US', themeConfig: themeConfig('Guide', '/', 'Examples', labels.en.showcase, labels.en.changelog, labels.en.language, enSidebar) },
+        es: { label: 'Español', lang: 'es-ES', link: '/es/', title: 'ForgeECS', description: 'Biblioteca ECS tipada para TypeScript', themeConfig: themeConfig('Guía', '/es/', 'Ejemplos', labels.es.showcase, labels.es.changelog, labels.es.language, esSidebar) },
+        ru: { label: 'Русский', lang: 'ru-RU', link: '/ru/', title: 'ForgeECS', description: 'Типизированная ECS-библиотека для TypeScript', themeConfig: themeConfig('Руководство', '/ru/', 'Примеры', labels.ru.showcase, labels.ru.changelog, labels.ru.language, ruSidebar) },
     },
 });
