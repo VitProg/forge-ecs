@@ -38,11 +38,25 @@ export interface DetailedChangeBatch {
 }
 
 interface PendingBatch {
+    observation?: Omit<StateDispatchObservation, 'stage' | 'error'>;
     send(): void;
 
     commit(): void;
 
     rollback(): void;
+}
+
+/** Наблюдение за отделённым пакетом состояния на границе dispatch. */
+export interface StateDispatchObservation {
+    // Типы зарегистрированного состояния стираются в реестре.
+
+    readonly definition: StateDef<any, any, any, any>;
+
+    readonly handle: StateHandle<any, any, any>;
+    readonly dirty: number;
+    readonly version: number;
+    readonly stage: 'before-send' | 'committed' | 'rolledback';
+    readonly error?: unknown;
 }
 
 /** Read/write operations shared by action callbacks and runtime hooks. */
@@ -227,6 +241,7 @@ interface StateNode {
 }
 
 interface StateEntry {
+    readonly definition: StateDispatchObservation['definition'];
     readonly value: StateNode;
 
     readonly stableId: string;
@@ -580,6 +595,50 @@ function flatRecord(value: unknown, template: object): object {
 export class CoreState {
     private readonly nodes = new Map<symbol, StateEntry>();
 
+    private readonly observers = new Set<(entry: StateDispatchObservation) => void>();
+
+    private notifying = false;
+
+    /** Подключает наблюдение за фактическими пакетами dispatch. */
+    observeDispatch(observer: (entry: StateDispatchObservation) => void): () => void {
+        this.assertOpen();
+
+        if (typeof observer !== 'function') {
+            throw new TypeError('Expected a state observer');
+        }
+
+        const subscription = (entry: StateDispatchObservation): void => {
+            return observer(entry);
+        };
+
+        this.observers.add(subscription);
+
+        return () => {
+            this.observers.delete(subscription);
+        };
+    }
+
+    /** Ошибки диагностических обработчиков не прерывают dispatch. */
+    private notify(entry: StateDispatchObservation): void {
+        if (this.notifying) {
+            return;
+        }
+
+        this.notifying = true;
+
+        try {
+            for (const observer of [...this.observers]) {
+                try {
+                    observer(entry);
+                } catch {
+                    /* Диагностика изолирована. */
+                }
+            }
+        } finally {
+            this.notifying = false;
+        }
+    }
+
     private disposed = false;
 
     private dispatching = false;
@@ -625,6 +684,7 @@ export class CoreState {
         const node = value as StateHandle<Data, Actions, Sections> & StateNode;
         const entry: StateEntry = {
             value: node,
+            definition: descriptor,
             stableId: descriptor.stableId,
             capture: () => {
                 return node[takeBatch]((dirty) => {
@@ -758,17 +818,38 @@ export class CoreState {
 
         try {
             for (const entry of this.nodes.values()) {
+                const observation =
+                    this.observers.size === 0
+                        ? undefined
+                        : {
+                              definition: entry.definition,
+                              handle: entry.value as unknown as StateDispatchObservation['handle'],
+                              dirty: entry.value.debugDirtyMask,
+                              version: entry.value.debugVersion,
+                          };
                 const batch = entry.capture();
 
                 if (batch) {
+                    if (observation) {
+                        batch.observation = observation;
+                    }
+
                     batches.push(batch);
                 }
             }
 
             for (const batch of batches) {
+                if (batch.observation) {
+                    this.notify({ ...batch.observation, stage: 'before-send' });
+                }
+
                 batch.send();
                 batch.commit();
                 completed++;
+
+                if (batch.observation) {
+                    this.notify({ ...batch.observation, stage: 'committed' });
+                }
             }
         } catch (error) {
             const errors: unknown[] = [error];
@@ -778,6 +859,12 @@ export class CoreState {
                     batches[index]?.rollback();
                 } catch (rollbackError) {
                     errors.push(rollbackError);
+                } finally {
+                    const observation = batches[index]?.observation;
+
+                    if (observation) {
+                        this.notify({ ...observation, stage: 'rolledback', error });
+                    }
                 }
             }
 
@@ -880,6 +967,7 @@ export class CoreState {
         }
 
         this.disposed = true;
+        this.observers.clear();
         const entries = [...this.nodes.values()];
 
         this.nodes.clear();

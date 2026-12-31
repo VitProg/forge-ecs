@@ -4,7 +4,7 @@ A typed entity-component-system library for TypeScript. ECS helps organize games
 
 ForgeECS provides worlds, entities, components, queries, systems, features, events, state, and relations. It handles application logic while your host application remains in control of rendering and the main loop. For example, a PixiJS game can keep position and velocity in ForgeECS, update them in a system, and copy the resulting positions to PixiJS sprites in its own frame loop. ForgeECS does not include a PixiJS adapter.
 
-**API 0.5.0** · ESM · TypeScript declarations
+**API 0.5.2** · ESM · TypeScript declarations
 
 **English** · [Русский](README.ru.md) · [Español](README.es.md)
 
