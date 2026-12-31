@@ -44,7 +44,9 @@ Each feature receives its parent container at composition time. Separate worlds 
 
 ## Picking
 
-Picking is enabled by default. Each created root gets Pixi's `eventMode = 'static'` and a `pointerdown` listener. The listener sends `PixiSelectionRequest` with the exact immutable `EntityGID`. Register an ECS event receiver to resolve the target with `world.resolve(request.target)` and update application-owned selection components. Removing the `PixiView` also removes the Pixi listener. Set `picking: false` to disable this behavior.
+Picking is enabled by default. Each created root gets Pixi's `eventMode = 'static'` and sends `PixiSelectionRequest` with its exact immutable `EntityGID`. The default `selection.gesture` is `pointerdown`, preserving immediate selection. Opt into a tap with `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. The shared tap tracker requires the same pointer to go down and up, suppresses cancelled and outside releases, and permanently suppresses a gesture after movement exceeds the CSS-pixel threshold.
+
+Set `selection.backgroundTarget` to an interactive display object to receive `PixiSelectionClearRequest` on its own gesture. The adapter does not change that object's `eventMode` or `hitArea`. A bubbled event from a child does not clear selection because its event target is the child. `PixiSelectionRequest.target` always remains an exact `EntityGID`. Consumers resolve the GID and own selection state, and handle the separate clear event when they want to deselect. Removing the `PixiView` unregisters its pointer listeners. `picking: false` disables root and background requests.
 
 `PixiSelectionRequest` is an event descriptor. It is not a selection component and does not retain models or entities. Consumers decide what selection means for their application.
 

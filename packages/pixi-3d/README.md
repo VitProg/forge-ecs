@@ -27,19 +27,25 @@ Static roots synchronize at creation and when marked with `markPixi3DDirty`. `se
 
 ## Picking and selection
 
-Picking is enabled for direct roots by default. Each root receives Pixi 3D `eventMode = 'static'` and a `pointerdown` listener. The listener sends `Pixi3DSelectionRequest` with the exact immutable `EntityGID`, including world, epoch, id, and generation. Register an event receiver to resolve the target in its current world:
+Picking is enabled for direct roots by default. Each root receives Pixi 3D `eventMode = 'static'` and sends `Pixi3DSelectionRequest` with its exact immutable `EntityGID`, including world, epoch, id, and generation. The default `selection.gesture` is `pointerdown`, preserving immediate selection. Opt into a tap with `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. The shared tracker requires the same pointer to go down and up, suppresses cancelled and outside releases, and permanently suppresses a gesture after movement exceeds the CSS-pixel threshold.
+
+Set `selection.backgroundTarget` to an interactive 3D display object to receive the separate `Pixi3DSelectionClearRequest` event on its own gesture. The adapter does not change that object's `eventMode` or hit area. A bubbled event from a child does not clear selection because its 3D event target is the child. `Pixi3DSelectionRequest.target` always remains an exact `EntityGID`. Consumers resolve the GID and own selection state, and handle the clear event separately:
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
-    const entity = ecs.resolve(request.target);
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    const entity = request.target ? ecs.resolve(request.target) : undefined;
 
     if (entity) {
         entity.setTag(Selected);
     }
 });
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+});
 ```
 
-The view component owns the pointer handler. Entity deletion, view deletion, reset, and world disposal unregister it. Cloned views start empty and receive a listener for their recreated root, so events from a clone carry its own exact GID. Set `picking: false` on `createPixi3DFeature` to disable direct-root listeners.
+The view component owns root listeners. Entity deletion, view deletion, reset, and world disposal unregister them. The background listener is removed with its system during world disposal. Cloned views start empty and receive listeners for their recreated root, so events from a clone carry its own exact GID. Set `picking: false` on `createPixi3DFeature` to disable root and background requests.
 
 Per-slot picking for `BatchedMesh3D` is not supported. The installed engine exposes pointer targets at the `BatchedMesh3D` container level but its pointer payload and public batch API do not identify an instance slot. Batch selection therefore cannot be mapped to an ECS entity without an external hit-testing adapter.
 

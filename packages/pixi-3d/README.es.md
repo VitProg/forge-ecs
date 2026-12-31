@@ -20,19 +20,25 @@ Los roots estáticos se sincronizan al crearse y después de `markPixi3DDirty`. 
 
 ## Picking y selección
 
-El picking de roots directos está activado de forma predeterminada. Cada root recibe `eventMode = 'static'` y un listener `pointerdown`. El listener envía `Pixi3DSelectionRequest` con el `EntityGID` exacto, incluidos world, epoch, id y generation. Un receptor puede resolver el objetivo en su mundo actual:
+El picking de roots directos está activado de forma predeterminada. Cada root recibe Pixi 3D `eventMode = 'static'` y envía `Pixi3DSelectionRequest` con su `EntityGID` exacto, incluidos world, epoch, id y generation. `selection.gesture` usa `pointerdown` de forma predeterminada para seleccionar de inmediato. Para un tap configura `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. El tracker compartido requiere que el mismo pointer baje y suba, suprime cancelaciones y liberaciones fuera del root, y bloquea el gesto si supera el umbral en píxeles CSS.
+
+Pasa un objeto 3D interactivo en `selection.backgroundTarget` para recibir el evento separado `Pixi3DSelectionClearRequest` con su propio gesto. El adaptador no cambia `eventMode` ni el área de hit del objeto. Un evento propagado desde un hijo no limpia la selección porque el target 3D es el hijo. `Pixi3DSelectionRequest.target` siempre contiene el `EntityGID` exacto. La aplicación resuelve el GID, conserva el estado de selección y procesa la limpieza por separado:
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
-    const entity = ecs.resolve(request.target);
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    const entity = request.target ? ecs.resolve(request.target) : undefined;
 
     if (entity) {
         entity.setTag(Selected);
     }
 });
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+});
 ```
 
-El componente de vista posee el listener y lo elimina al borrar la vista o entidad, durante `World.reset()` y `World.dispose()`. Las vistas clonadas empiezan vacías y el root recreado recibe su propio listener y GID. Usa `picking: false` en `createPixi3DFeature` para desactivarlo en roots directos.
+El componente de vista posee los listeners del root y los elimina al borrar la vista o entidad, durante `World.reset()` y `World.dispose()`. El sistema elimina el listener del fondo al liberar el world. Las vistas clonadas empiezan vacías y el root recreado recibe sus propios listeners y GID. `picking: false` desactiva solicitudes de roots y del fondo.
 
 El picking por slot de `BatchedMesh3D` no está soportado. El engine instalado expone el target pointer a nivel del contenedor batch, pero el payload público y la API batch no identifican un índice de instancia. Sin un adaptador externo de hit-testing, no se puede asociar el hit con una entidad ECS.
 

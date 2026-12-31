@@ -6,9 +6,15 @@ import {
     type Entity,
     type EntityGID,
     type ComponentDef,
+    type CallOnceSystem,
     type SystemFunction,
 } from '@forge-ecs/core';
 import type { Container, FederatedPointerEvent, Sprite } from 'pixi.js';
+import {
+    createPointerSelectionGesture,
+    type PointerSelectionPolicy,
+    type PointerSelectionSample,
+} from './pointer-selection.js';
 
 /** A Pixi display object directly owned by one ECS entity. */
 export type PixiDisplayObject = Container | Sprite;
@@ -37,6 +43,10 @@ export interface PixiViewData {
     root: PixiDisplayObject | undefined;
     destroy: ((root: PixiDisplayObject) => void) | undefined;
     pointerDown: ((event: FederatedPointerEvent) => void) | undefined;
+    pointerMove: ((event: FederatedPointerEvent) => void) | undefined;
+    pointerUp: ((event: FederatedPointerEvent) => void) | undefined;
+    pointerUpOutside: ((event: FederatedPointerEvent) => void) | undefined;
+    pointerCancel: ((event: FederatedPointerEvent) => void) | undefined;
 }
 
 /** Per-entity presentation visibility. */
@@ -44,14 +54,21 @@ export interface PixiVisibleData {
     visible: boolean;
 }
 
-/** Durable exact entity identity emitted when a Pixi view receives pointerdown. */
+/** Durable exact entity identity emitted by a direct root selection gesture. */
 export interface PixiSelectionRequestData {
     readonly target: EntityGID;
 }
 
-/** Shared selection request channel. Consumers resolve the GID against their current World. */
+/** Direct root selection channel. Consumers resolve the GID against their current World. */
 export const PixiSelectionRequest = event<PixiSelectionRequestData>({
     name: 'PixiSelectionRequest',
+});
+
+/** Explicit request to clear application-owned selection from the background target. */
+export type PixiSelectionClearRequestData = Readonly<Record<string, never>>;
+
+export const PixiSelectionClearRequest = event<PixiSelectionClearRequestData>({
+    name: 'PixiSelectionClearRequest',
 });
 
 function releasePixiView(view: PixiViewData): void {
@@ -63,15 +80,29 @@ function releasePixiView(view: PixiViewData): void {
 
     const errors: unknown[] = [];
 
-    if (view.pointerDown) {
+    for (const [eventName, handler] of [
+        ['pointerdown', view.pointerDown],
+        ['pointermove', view.pointerMove],
+        ['pointerup', view.pointerUp],
+        ['pointerupoutside', view.pointerUpOutside],
+        ['pointercancel', view.pointerCancel],
+    ] as const) {
+        if (!handler) {
+            continue;
+        }
+
         try {
-            root.off('pointerdown', view.pointerDown);
+            root.off(eventName, handler);
         } catch (error) {
             errors.push(error);
         }
     }
 
     view.pointerDown = undefined;
+    view.pointerMove = undefined;
+    view.pointerUp = undefined;
+    view.pointerUpOutside = undefined;
+    view.pointerCancel = undefined;
     view.root = undefined;
     const destroy = view.destroy ?? defaultDestroy;
 
@@ -115,16 +146,28 @@ export const PixiVisual = component<PixiVisualData>(
 /** Typed reference whose onDelete hook releases the entity-owned display tree. */
 export const PixiView = component<PixiViewData>(
     () => {
-        return { root: undefined, destroy: undefined, pointerDown: undefined };
+        return createEmptyPixiView();
     },
     {
         name: 'PixiView',
         clone: () => {
-            return { root: undefined, destroy: undefined, pointerDown: undefined };
+            return createEmptyPixiView();
         },
         onDelete: releasePixiView,
     },
 );
+
+function createEmptyPixiView(): PixiViewData {
+    return {
+        root: undefined,
+        destroy: undefined,
+        pointerDown: undefined,
+        pointerMove: undefined,
+        pointerUp: undefined,
+        pointerUpOutside: undefined,
+        pointerCancel: undefined,
+    };
+}
 
 /** Visibility component used by the synchronization system. */
 export const PixiVisible = component<PixiVisibleData>(
@@ -137,12 +180,21 @@ export const PixiVisible = component<PixiVisibleData>(
 export interface PixiFeatureBaseOptions {
     /** World-owned parent container, supplied when composing this world's feature. */
     readonly parent: Container;
-    /** Enables pointerdown selection requests. Defaults to true. */
+    /** Enables selection requests for roots and the optional background target. Defaults to true. */
     readonly picking?: boolean;
+    /** Pointer gesture policy and optional interactive background target. */
+    readonly selection?: PixiSelectionOptions;
     /** ECS phase used for view creation and synchronization. Defaults to render. */
     readonly phase?: 'update' | 'render';
     /** Order inside the selected ECS phase. */
     readonly order?: number;
+}
+
+/** Pointer selection behavior shared with the Pixi 3D adapter. */
+/** Selection gesture and optional scene-owned background target. */
+export interface PixiSelectionOptions {
+    readonly gesture?: PointerSelectionPolicy;
+    readonly backgroundTarget?: PixiDisplayObject;
 }
 
 /** Ordinary or numeric component data with Pixi's standard 2D position shape. */
@@ -187,6 +239,7 @@ export type PixiFeatureOptions<
 export function createPixiCreateSystem(
     parent: Container,
     picking = true,
+    selection: PixiSelectionOptions = {},
 ): SystemFunction {
     return (_dt, world) => {
         world.query(all(PixiVisual))
@@ -199,6 +252,11 @@ export function createPixiCreateSystem(
                 let root: PixiDisplayObject | undefined;
                 let rootOwned = false;
                 let pointerDown: ((event: FederatedPointerEvent) => void) | undefined;
+                let pointerMove: ((event: FederatedPointerEvent) => void) | undefined;
+                let pointerUp: ((event: FederatedPointerEvent) => void) | undefined;
+                let pointerUpOutside:
+                    ((event: FederatedPointerEvent) => void) | undefined;
+                let pointerCancel: ((event: FederatedPointerEvent) => void) | undefined;
                 const tracked: Array<{
                     root: PixiDisplayObject;
                     destroy?: (root: PixiDisplayObject) => void;
@@ -228,33 +286,90 @@ export function createPixiCreateSystem(
                     }
 
                     parent.addChild(root);
-                    pointerDown = picking
-                        ? (_event) => {
-                              world.sendEvent(PixiSelectionRequest, {
-                                  target: entity.gid,
-                              });
-                          }
-                        : undefined;
+                    const gesture = selection.gesture ?? { mode: 'pointerdown' as const };
+                    const sendSelection = (): void => {
+                        world.sendEvent(PixiSelectionRequest, { target: entity.gid });
+                    };
+
+                    if (picking && gesture.mode === 'pointerdown') {
+                        pointerDown = sendSelection;
+                    } else if (picking && gesture.mode === 'tap') {
+                        const tracker = createPointerSelectionGesture(
+                            gesture.movementThresholdPx ?? 5,
+                        );
+
+                        pointerDown = (event) => {
+                            tracker.pointerDown(readPointerSelectionSample(event));
+                        };
+                        pointerMove = (event) => {
+                            tracker.pointerMove(readPointerSelectionSample(event));
+                        };
+                        pointerUp = (event) => {
+                            if (tracker.pointerUp(readPointerSelectionSample(event))) {
+                                sendSelection();
+                            }
+                        };
+                        pointerUpOutside = (event) => {
+                            tracker.pointerCancel(event.pointerId);
+                        };
+                        pointerCancel = (event) => {
+                            tracker.pointerCancel(event.pointerId);
+                        };
+                    }
 
                     if (pointerDown) {
                         root.on('pointerdown', pointerDown);
+                    }
+
+                    if (pointerMove) {
+                        root.on('pointermove', pointerMove);
+                    }
+
+                    if (pointerUp) {
+                        root.on('pointerup', pointerUp);
+                    }
+
+                    if (pointerUpOutside) {
+                        root.on('pointerupoutside', pointerUpOutside);
+                    }
+
+                    if (pointerCancel) {
+                        root.on('pointercancel', pointerCancel);
                     }
 
                     entity.set(PixiView, {
                         root: undefined,
                         destroy: undefined,
                         pointerDown: undefined,
+                        pointerMove: undefined,
+                        pointerUp: undefined,
+                        pointerUpOutside: undefined,
+                        pointerCancel: undefined,
                     });
                     const view = entity.ref(PixiView);
 
                     view.root = root;
                     view.destroy = descriptor.destroy;
                     view.pointerDown = pointerDown;
+                    view.pointerMove = pointerMove;
+                    view.pointerUp = pointerUp;
+                    view.pointerUpOutside = pointerUpOutside;
+                    view.pointerCancel = pointerCancel;
                 } catch (error) {
                     if (root && rootOwned) {
-                        if (pointerDown) {
+                        for (const [eventName, handler] of [
+                            ['pointerdown', pointerDown],
+                            ['pointermove', pointerMove],
+                            ['pointerup', pointerUp],
+                            ['pointerupoutside', pointerUpOutside],
+                            ['pointercancel', pointerCancel],
+                        ] as const) {
+                            if (!handler) {
+                                continue;
+                            }
+
                             try {
-                                root.off('pointerdown', pointerDown);
+                                root.off(eventName, handler);
                             } catch {
                                 // Preserve the creation error while still attempting root cleanup.
                             }
@@ -309,6 +424,115 @@ export function createPixiCreateSystem(
                     throw error;
                 }
             });
+    };
+}
+
+/** Registers one explicit background target without changing its hit area or event mode. */
+function createPixiBackgroundSelectionSystem(
+    target: PixiDisplayObject,
+    picking: boolean,
+    selection: PixiSelectionOptions,
+): CallOnceSystem {
+    let pointerDown: ((event: FederatedPointerEvent) => void) | undefined;
+    let pointerMove: ((event: FederatedPointerEvent) => void) | undefined;
+    let pointerUp: ((event: FederatedPointerEvent) => void) | undefined;
+    let pointerUpOutside: ((event: FederatedPointerEvent) => void) | undefined;
+    let pointerCancel: ((event: FederatedPointerEvent) => void) | undefined;
+
+    return {
+        init(world): void {
+            if (!picking) {
+                return;
+            }
+
+            const gesture = selection.gesture ?? { mode: 'pointerdown' as const };
+            const sendClear = (): void => {
+                world.sendEvent(PixiSelectionClearRequest, {});
+            };
+
+            if (gesture.mode === 'pointerdown') {
+                pointerDown = (event) => {
+                    if (event.target === target) {
+                        sendClear();
+                    }
+                };
+            } else {
+                const tracker = createPointerSelectionGesture(
+                    gesture.movementThresholdPx ?? 5,
+                );
+
+                pointerDown = (event) => {
+                    if (event.target === target) {
+                        tracker.pointerDown(readPointerSelectionSample(event));
+                    }
+                };
+                pointerMove = (event) => {
+                    tracker.pointerMove(readPointerSelectionSample(event));
+                };
+                pointerUp = (event) => {
+                    if (
+                        event.target === target &&
+                        tracker.pointerUp(readPointerSelectionSample(event))
+                    ) {
+                        sendClear();
+                    } else {
+                        tracker.pointerCancel(event.pointerId);
+                    }
+                };
+                pointerUpOutside = (event) => {
+                    tracker.pointerCancel(event.pointerId);
+                };
+                pointerCancel = (event) => {
+                    tracker.pointerCancel(event.pointerId);
+                };
+            }
+
+            target.on('pointerdown', pointerDown);
+
+            if (pointerMove) {
+                target.on('pointermove', pointerMove);
+                target.on('pointerup', pointerUp!);
+                target.on('pointerupoutside', pointerUpOutside!);
+                target.on('pointercancel', pointerCancel!);
+            }
+        },
+        destroy(): void {
+            if (pointerDown) {
+                target.off('pointerdown', pointerDown);
+            }
+
+            if (pointerMove) {
+                target.off('pointermove', pointerMove);
+            }
+
+            if (pointerUp) {
+                target.off('pointerup', pointerUp);
+            }
+
+            if (pointerUpOutside) {
+                target.off('pointerupoutside', pointerUpOutside);
+            }
+
+            if (pointerCancel) {
+                target.off('pointercancel', pointerCancel);
+            }
+
+            pointerDown = undefined;
+            pointerMove = undefined;
+            pointerUp = undefined;
+            pointerUpOutside = undefined;
+            pointerCancel = undefined;
+        },
+    };
+}
+
+function readPointerSelectionSample(
+    event: FederatedPointerEvent,
+): PointerSelectionSample {
+    return {
+        pointerId: event.pointerId,
+        x: event.global.x,
+        y: event.global.y,
     };
 }
 
@@ -420,12 +644,15 @@ function createPixiFeatureWithReader(
     readTransform: (entity: Entity) => PixiTransform | undefined,
     registerBindings?: (world: import('@forge-ecs/core').World) => void,
 ) {
+    validatePixiSelectionOptions(options.selection);
+
     return createFeature({
         registerTypes(world) {
             world.types.component(PixiVisual);
             world.types.component(PixiView);
             world.types.component(PixiVisible);
             world.types.event(PixiSelectionRequest);
+            world.types.event(PixiSelectionClearRequest);
             registerBindings?.(world);
         },
         registerSystems(world) {
@@ -436,12 +663,40 @@ function createPixiFeatureWithReader(
                     : world.systems.addUpdate.bind(world.systems);
 
             add(
-                createPixiCreateSystem(options.parent, options.picking ?? true),
+                createPixiCreateSystem(
+                    options.parent,
+                    options.picking ?? true,
+                    options.selection,
+                ),
                 options.order,
             );
             add(createPixiSyncSystem(readTransform), options.order);
+
+            if (options.selection?.backgroundTarget) {
+                world.systems.addCallOnce(
+                    createPixiBackgroundSelectionSystem(
+                        options.selection.backgroundTarget,
+                        options.picking ?? true,
+                        options.selection,
+                    ),
+                );
+            }
         },
     });
+}
+
+function validatePixiSelectionOptions(selection: PixiSelectionOptions | undefined): void {
+    const gesture = selection?.gesture;
+
+    if (gesture?.mode === 'tap') {
+        const threshold = gesture.movementThresholdPx ?? 5;
+
+        if (!Number.isFinite(threshold) || threshold < 0) {
+            throw new RangeError(
+                'Pointer movement threshold must be a finite non-negative number.',
+            );
+        }
+    }
 }
 
 /** Creates an entity's model descriptor without storing Pixi objects outside ECS. */
@@ -461,5 +716,12 @@ export function setPixiVisual(
 export function destroyPixiView(entity: Entity): boolean {
     return entity.delete(PixiView);
 }
+
+export { createPointerSelectionGesture } from './pointer-selection.js';
+export type {
+    PointerSelectionGesture as PointerSelectionGestureTracker,
+    PointerSelectionPolicy,
+    PointerSelectionSample,
+} from './pointer-selection.js';
 
 export type { Container, Sprite } from 'pixi.js';

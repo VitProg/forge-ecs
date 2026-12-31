@@ -12,6 +12,7 @@ import { Application } from 'pixi.js';
 import {
     createPixi3DFeature,
     Pixi3DDynamic,
+    Pixi3DSelectionClearRequest,
     Pixi3DSelectionRequest,
     Pixi3DVisual,
     Pixi3DVisible,
@@ -92,6 +93,13 @@ world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
 
     entity.setTag(Selected);
     status.textContent = `Selected entity ${request.target.id}, generation ${request.target.generation}`;
+});
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
+    status.textContent = 'Selection cleared.';
 });
 world.systems.addUpdate((dt, ecs) => {
     ecs.query(all(Position, PreviousPosition, Velocity))

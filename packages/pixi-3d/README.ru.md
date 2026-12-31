@@ -20,19 +20,25 @@ createPixi3DFeature({ parent, position: Position3D, rotation: Rotation3D });
 
 ## Picking и selection
 
-Picking direct roots включён по умолчанию. Root получает `eventMode = 'static'` и обработчик `pointerdown`. Обработчик отправляет `Pixi3DSelectionRequest` с точным `EntityGID`, включая world, epoch, id и generation. Получатель может разрешить цель в актуальном мире:
+Picking direct roots включён по умолчанию. Root получает Pixi 3D `eventMode = 'static'` и отправляет `Pixi3DSelectionRequest` с точным `EntityGID`, включая world, epoch, id и generation. По умолчанию `selection.gesture` равен `pointerdown`, сохраняя немедленный выбор. Для tap укажите `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. Общий tracker требует down и up одного pointer, подавляет cancel и отпускание вне root, а после превышения порога в CSS-пикселях окончательно подавляет выбор для жеста.
+
+Передайте интерактивный 3D объект в `selection.backgroundTarget`, чтобы получать отдельное событие `Pixi3DSelectionClearRequest` по его собственному жесту. Адаптер не меняет `eventMode` или hit area объекта. Всплывшее событие от ребёнка не очищает выбор, так как 3D event target указывает на ребёнка. `Pixi3DSelectionRequest.target` всегда содержит точный `EntityGID`. Приложение разрешает GID, хранит состояние выбора и отдельно обрабатывает запрос очистки:
 
 ```ts
 world.systems.addEventReceiver(Pixi3DSelectionRequest, (request, ecs) => {
-    const entity = ecs.resolve(request.target);
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+    const entity = request.target ? ecs.resolve(request.target) : undefined;
 
     if (entity) {
         entity.setTag(Selected);
     }
 });
+world.systems.addEventReceiver(Pixi3DSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected)).forEach((selected) => selected.delete(Selected));
+});
 ```
 
-Обработчик хранится в компоненте view и снимается при удалении view или сущности, `World.reset()` и `World.dispose()`. Клонированный view пустой, а созданный для копии root получает собственный обработчик и GID. Чтобы отключить picking direct roots, укажите `picking: false` в `createPixi3DFeature`.
+Root listeners хранятся в компоненте view и снимаются при удалении view или сущности, `World.reset()` и `World.dispose()`. Listener фона снимается системой при освобождении world. Клонированный view пустой, а созданный для копии root получает собственные listeners и GID. `picking: false` отключает запросы root и фона.
 
 Picking отдельных `BatchedMesh3D` slots не поддерживается. Установленный engine сообщает pointer target на уровне контейнера batch, но публичный API событий и batch не возвращает индекс instance. Без внешнего hit-testing адаптера сопоставить batch hit с ECS-сущностью нельзя.
 

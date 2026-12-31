@@ -10,6 +10,7 @@ import {
 import { Application, Sprite, Texture } from 'pixi.js';
 import {
     createPixiFeature,
+    PixiSelectionClearRequest,
     PixiSelectionRequest,
     PixiVisible,
     PixiVisual,
@@ -95,6 +96,13 @@ world.systems.addEventReceiver(PixiSelectionRequest, (request, ecs) => {
 
     entity.setTag(Selected);
     status.textContent = `Selected entity ${request.target.id}, generation ${request.target.generation}`;
+});
+world.systems.addEventReceiver(PixiSelectionClearRequest, (_request, ecs) => {
+    ecs.query(all(Selected))
+        .forEach((selected) => {
+            return selected.delete(Selected);
+        });
+    status.textContent = 'Selection cleared.';
 });
 world.initialize();
 

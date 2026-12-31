@@ -276,6 +276,10 @@ importers:
         version: 8.4.6
 
   packages/pixi-3d:
+    dependencies:
+      '@forge-ecs/pixi':
+        specifier: workspace:^
+        version: link:../pixi
     devDependencies:
       '@forge-ecs/core':
         specifier: workspace:^

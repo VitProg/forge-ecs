@@ -44,7 +44,9 @@ Cada feature recibe su contenedor padre al componerla. Usa instancias de feature
 
 ## Selección con el puntero
 
-La selección está activada de forma predeterminada. Cada raíz creada obtiene `eventMode = 'static'` y un listener `pointerdown`. El listener envía `PixiSelectionRequest` con el `EntityGID` exacto e inmutable. Registra un receptor ECS para el evento, resuelve el objetivo con `world.resolve(request.target)` y actualiza los componentes de selección propiedad de la aplicación. Al eliminar `PixiView`, también se elimina el listener de Pixi. Usa `picking: false` para desactivar este comportamiento.
+La selección está activada de forma predeterminada. Cada root recibe `eventMode = 'static'` y envía `PixiSelectionRequest` con su `EntityGID` exacto e inmutable. `selection.gesture` usa `pointerdown` de forma predeterminada para seleccionar inmediatamente. Para seleccionar con tap, configura `selection: { gesture: { mode: 'tap', movementThresholdPx: 5 } }`. El tracker compartido requiere que el mismo pointer baje y suba, suprime cancelaciones y liberaciones fuera del root, y bloquea el gesto si supera el umbral en píxeles CSS.
+
+Para limpiar la selección al tocar el fondo, pasa un objeto interactivo en `selection.backgroundTarget`. El adaptador envía un evento separado `PixiSelectionClearRequest` cuando recibe su propio gesto. No cambia su `eventMode` ni `hitArea`. Un evento propagado desde un hijo no limpia la selección porque su `event.target` es el hijo. `PixiSelectionRequest.target` siempre contiene el `EntityGID` exacto. La aplicación resuelve el GID, conserva el estado de selección y procesa por separado la solicitud de limpieza. Al eliminar `PixiView`, se quitan sus listeners. `picking: false` desactiva solicitudes de roots y del fondo.
 
 `PixiSelectionRequest` es un descriptor de evento. No es un componente de selección y no conserva modelos ni entidades. La aplicación decide qué significa la selección.
 
