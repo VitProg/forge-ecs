@@ -1,6 +1,5 @@
 # Guía de ForgeECS DevTools
 
-
 El panel de Chrome inspecciona mundos ForgeECS registrados explícitamente. Es de solo lectura y funciona con el adaptador de desarrollo en la página.
 
 Las imágenes muestran el panel con datos de **Preview fixture**, identificado como tal. Ilustran la interfaz y no una captura de gameplay en vivo ni el área exterior de Chrome.
@@ -107,25 +106,34 @@ export function connectDevelopmentTools(world: World) {
     let connection: { dispose(): void } | undefined;
 
     if (import.meta.env.DEV && typeof window !== 'undefined') {
-        void import('@forge-ecs/devtools').then(({ attachDevtools }) => {
-            if (disposed) return;
-            connection = attachDevtools({
-                enabled: true,
-                worlds: [{
-                    world,
-                    label: 'Game',
-                    observeCore: true,
-                    // descriptors: [{ id: 'position', definition: Position }],
-                }],
-            });
-        }).catch(console.error);
+        void import('@forge-ecs/devtools')
+            .then(({ attachDevtools }) => {
+                if (disposed) {
+                    return;
+                }
+
+                connection = attachDevtools({
+                    enabled: true,
+                    worlds: [
+                        {
+                            world,
+                            label: 'Game',
+                            observeCore: true,
+                            // descriptors: [{ id: 'position', definition: Position }],
+                        },
+                    ],
+                });
+            })
+            .catch(console.error);
     }
 
     const dispose = () => {
         disposed = true;
         connection?.dispose();
     };
+
     import.meta.hot?.dispose(dispose);
+
     return dispose;
 }
 ```
@@ -279,7 +287,6 @@ export default (_env, argv) => {
     };
 };
 ```
-
 
 ## Referencias
 

@@ -10,9 +10,9 @@ The supported free distribution is **GitHub Releases + Load unpacked**. No Chrom
 
 Open [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases) and read the selected release's compatibility notes. Download these files from **Assets**:
 
-| File | Purpose |
-| --- | --- |
-| `forge-ecs-devtools-chrome.zip` | Chrome extension |
+| File                               | Purpose             |
+| ---------------------------------- | ------------------- |
+| `forge-ecs-devtools-chrome.zip`    | Chrome extension    |
 | `forge-ecs-devtools-<version>.tgz` | Application adapter |
 
 Use the extension and adapter from the same release. The automatically generated **Source code** ZIP is the source repository and is not the installable extension. npm registry installation is not required: install the downloaded adapter tarball directly. Keep your application's chosen core version; installing DevTools does not require publishing or automatically upgrading core.
@@ -268,18 +268,18 @@ export default (_env, argv) => {
 
 ## Troubleshooting
 
-| Symptom | Check |
-| --- | --- |
-| Chrome says the manifest is missing | Extract the installable extension ZIP and select the directory directly containing `manifest.json`. |
-| ForgeECS tab is missing | Enable the extension, reopen DevTools, and check its tab overflow menu. |
-| **No bridge** | Confirm a development build, successful guarded import, actual `attachDevtools` call and correct inspected frame; check the page console. |
-| No worlds or types | Register the world and definitions; confirm they have not been disposed. |
-| **Unsupported**, **Not captured**, **Unknown** | Check source capabilities and registration; enable recording/profiling before reproducing the action. |
-| **Not instrumented** | Wrap the actual system callback and register the same system ID; then enable profiling. |
-| Stale handle or invalid cursor | Return to the first page and select a live entity again after reset/load/structural changes. |
-| Sluggish inspection | Narrow filters, reduce page size and refresh frequency, and review legacy-source cost warnings or expensive projectors. |
-| An iframe cannot be selected | Use a unique exact URL for a direct iframe. Nested frames and workers are unsupported. |
-| New UI is absent after updating | Check the loaded directory, press extension **Reload**, and reopen DevTools. Compare artifact versions with the release notes. |
+| Symptom                                        | Check                                                                                                                                     |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome says the manifest is missing            | Extract the installable extension ZIP and select the directory directly containing `manifest.json`.                                       |
+| ForgeECS tab is missing                        | Enable the extension, reopen DevTools, and check its tab overflow menu.                                                                   |
+| **No bridge**                                  | Confirm a development build, successful guarded import, actual `attachDevtools` call and correct inspected frame; check the page console. |
+| No worlds or types                             | Register the world and definitions; confirm they have not been disposed.                                                                  |
+| **Unsupported**, **Not captured**, **Unknown** | Check source capabilities and registration; enable recording/profiling before reproducing the action.                                     |
+| **Not instrumented**                           | Wrap the actual system callback and register the same system ID; then enable profiling.                                                   |
+| Stale handle or invalid cursor                 | Return to the first page and select a live entity again after reset/load/structural changes.                                              |
+| Sluggish inspection                            | Narrow filters, reduce page size and refresh frequency, and review legacy-source cost warnings or expensive projectors.                   |
+| An iframe cannot be selected                   | Use a unique exact URL for a direct iframe. Nested frames and workers are unsupported.                                                    |
+| New UI is absent after updating                | Check the loaded directory, press extension **Reload**, and reopen DevTools. Compare artifact versions with the release notes.            |
 
 ## Update or uninstall
 
