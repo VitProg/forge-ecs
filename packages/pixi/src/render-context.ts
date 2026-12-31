@@ -28,9 +28,13 @@ export interface PixiRenderContext {
 /** Runtime-only contexts. Resource identity, rather than a name, identifies this integration. */
 export const PixiRenderContexts = resource<PixiRenderContext[]>({
     name: 'PixiRenderContexts',
-    clone: () => createPixiRenderContextList([]),
+    clone: () => {
+        return createPixiRenderContextList([]);
+    },
     onDelete: (contexts) => {
-        for (const context of contexts) context.active = false;
+        for (const context of contexts) {
+            context.active = false;
+        }
     },
 });
 

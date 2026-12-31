@@ -1,6 +1,8 @@
 import type { Renderer } from 'pixi.js';
 import { resource, type Entity, type World } from '@forge-ecs/core';
+
 const FORGE_RENDER_CONTEXTS = Symbol.for('forge-ecs.render-contexts.v1');
+
 import type { Container3D, View3D } from '@pixi/3d';
 import type {
     Pixi3DDisplayObject,
@@ -35,9 +37,13 @@ export interface Pixi3DRenderContext {
 /** Runtime-only token; it deliberately has no persistence identity. */
 export const Pixi3DRenderContexts = resource<Pixi3DRenderContext[]>({
     name: 'Pixi3DRenderContexts',
-    clone: () => createPixi3DRenderContextList([]),
+    clone: () => {
+        return createPixi3DRenderContextList([]);
+    },
     onDelete: (contexts) => {
-        for (const context of contexts) context.active = false;
+        for (const context of contexts) {
+            context.active = false;
+        }
     },
 });
 

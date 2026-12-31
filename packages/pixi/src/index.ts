@@ -15,6 +15,7 @@ import {
     type SystemFunction,
 } from '@forge-ecs/core';
 import type { Container, FederatedPointerEvent, Sprite, Renderer } from 'pixi.js';
+
 export {
     PixiRenderContexts,
     FORGE_RENDER_CONTEXTS,
@@ -668,22 +669,31 @@ function createPixiFeatureWithReader(
                 readTransform,
                 active: true,
                 ...(options.focusBounds ? { focusBounds: options.focusBounds } : {}),
-                viewFor: (entity) => entity.tryGet(PixiView)?.root,
+                viewFor: (entity) => {
+                    return entity.tryGet(PixiView)?.root;
+                },
                 eachView: (world, visit) => {
-                    world.query(all(PixiView)).forEach((entity) => {
-                        const root = entity.tryGet(PixiView)?.root;
-                        if (root) visit(entity, root);
-                    });
+                    world.query(all(PixiView))
+                        .forEach((entity) => {
+                            const root = entity.tryGet(PixiView)?.root;
+
+                            if (root) {
+                                visit(entity, root);
+                            }
+                        });
                 },
                 ...(options.renderer ? { renderer: options.renderer } : {}),
             };
             const contexts = world.tryGetResource(PixiRenderContexts);
-            if (contexts) contexts.push(context);
-            else
+
+            if (contexts) {
+                contexts.push(context);
+            } else {
                 world.setResource(
                     PixiRenderContexts,
                     createPixiRenderContextList([context]),
                 );
+            }
         },
         registerTypes(world) {
             world.types.component(PixiVisual);

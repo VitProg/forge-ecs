@@ -5,6 +5,7 @@ import {
     type Pixi3DRenderContext,
     type Pixi3DBounds,
 } from './render-context.js';
+
 export {
     Pixi3DRenderContexts,
     type Pixi3DRenderContext,
@@ -963,31 +964,47 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>
                 mapPose,
                 active: true,
                 ...(options.focusBounds ? { focusBounds: options.focusBounds } : {}),
-                viewFor: (entity) => entity.tryGet(Pixi3DView)?.root,
+                viewFor: (entity) => {
+                    return entity.tryGet(Pixi3DView)?.root;
+                },
                 eachView: (world, visit) => {
-                    world.query(all(Pixi3DView)).forEach((entity) => {
-                        const root = entity.tryGet(Pixi3DView)?.root;
-                        if (root) visit(entity, root);
-                    });
+                    world.query(all(Pixi3DView))
+                        .forEach((entity) => {
+                            const root = entity.tryGet(Pixi3DView)?.root;
+
+                            if (root) {
+                                visit(entity, root);
+                            }
+                        });
                 },
                 eachSlot: (world, visit) => {
-                    world.query(all(Pixi3DBatchSlot)).forEach((entity) => {
-                        const slot = entity.tryGet(Pixi3DBatchSlot);
-                        if (slot?.lease && slot.owner && slot.lease.isCurrent(slot.owner))
-                            visit(entity, slot.lease);
-                    });
+                    world.query(all(Pixi3DBatchSlot))
+                        .forEach((entity) => {
+                            const slot = entity.tryGet(Pixi3DBatchSlot);
+
+                            if (
+                                slot?.lease &&
+                                slot.owner &&
+                                slot.lease.isCurrent(slot.owner)
+                            ) {
+                                visit(entity, slot.lease);
+                            }
+                        });
                 },
                 ...(readPreviousPose ? { readPreviousPose } : {}),
                 ...(options.view ? { view: options.view } : {}),
                 ...(options.renderer ? { renderer: options.renderer } : {}),
             };
             const contexts = world.tryGetResource(Pixi3DRenderContexts);
-            if (contexts) contexts.push(context);
-            else
+
+            if (contexts) {
+                contexts.push(context);
+            } else {
                 world.setResource(
                     Pixi3DRenderContexts,
                     createPixi3DRenderContextList([context]),
                 );
+            }
         },
         registerTypes(world) {
             world.types
@@ -1443,22 +1460,31 @@ export function createPixi3DBatchSlotPool(batch: BatchedMesh3D): Pixi3DBatchSlot
                         return isCurrent(index, generation, owner, requestedOwner);
                     },
                     setGeometry(next, requestedOwner) {
-                        if (!isCurrent(index, generation, owner, requestedOwner))
+                        if (!isCurrent(index, generation, owner, requestedOwner)) {
                             return false;
+                        }
+
                         batch.setGeometryAt(index, next);
                         geometry = next;
+
                         return true;
                     },
                     readSnapshot(requestedOwner) {
-                        if (!isCurrent(index, generation, owner, requestedOwner ?? owner))
+                        if (
+                            !isCurrent(index, generation, owner, requestedOwner ?? owner)
+                        ) {
                             return undefined;
+                        }
+
                         const matrices = batch.matrices;
+
                         return {
                             geometry,
-                            matrix: new Matrix4().fromArray(
-                                matrices.data,
-                                matrices.offset + index * matrices.stride,
-                            ),
+                            matrix: new Matrix4()
+                                .fromArray(
+                                    matrices.data,
+                                    matrices.offset + index * matrices.stride,
+                                ),
                             visible: batch.getVisibleAt(index),
                         };
                     },
