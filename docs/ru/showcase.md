@@ -39,6 +39,7 @@ Renderer экспериментальный и использует beta API Pix
 ### Ссылки
 
 - [Открыть live demo](https://forge-ecs.vikbite.eu/demos/cubes/)
+- [Открыть встроенную демо-страницу Cubes](showcase/cubes.md)
 - [Зеркало GitHub Pages](https://vitprog.github.io/forge-ecs-cubes/)
 - [Открыть репозиторий исходного кода](https://github.com/VitProg/forge-ecs-cubes)
 
@@ -60,6 +61,7 @@ N-body — браузерная 2D-адаптация примера N-body из
 ### Ссылки
 
 - [Открыть демо N-body](https://forge-ecs.vikbite.eu/demos/nbody/)
+- [Открыть встроенную демо-страницу N-body](showcase/nbody.md)
 - [Зеркало GitHub Pages](https://vitprog.github.io/forge-ecs-nbody/)
 - [Репозиторий исходного кода](https://github.com/VitProg/forge-ecs-nbody)
 - [Описание N-body в Fennecs](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)

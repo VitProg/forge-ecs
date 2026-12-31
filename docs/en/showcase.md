@@ -39,6 +39,7 @@ The renderer is experimental and uses PixiJS 3D beta APIs. It prefers WebGPU whe
 ### Links
 
 - [Open the live demo](https://forge-ecs.vikbite.eu/demos/cubes/)
+- [View the embedded Cubes demo](showcase/cubes.md)
 - [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-cubes/)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-cubes)
 
@@ -60,6 +61,7 @@ Each cell forms its own `Attractor` relation clique, including a self edge that 
 ### Links
 
 - [Open the live N-body demo](https://forge-ecs.vikbite.eu/demos/nbody/)
+- [View the embedded N-body demo](showcase/nbody.md)
 - [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-nbody/)
 - [Source repository](https://github.com/VitProg/forge-ecs-nbody)
 - [Fennecs N-body walkthrough](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)

@@ -39,6 +39,7 @@ El renderizador es experimental y usa APIs beta de PixiJS 3D. Prefiere WebGPU cu
 ### Enlaces
 
 - [Abrir demo en vivo](https://forge-ecs.vikbite.eu/demos/cubes/)
+- [Ver la demo integrada de Cubes](showcase/cubes.md)
 - [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-cubes/)
 - [Ver el repositorio del código fuente](https://github.com/VitProg/forge-ecs-cubes)
 
@@ -60,6 +61,7 @@ Cada celda crea su propio grupo de relaciones `Attractor`, incluida una relació
 ### Enlaces
 
 - [Abrir demo N-body](https://forge-ecs.vikbite.eu/demos/nbody/)
+- [Ver la demo integrada de N-body](showcase/nbody.md)
 - [Espejo en GitHub Pages](https://vitprog.github.io/forge-ecs-nbody/)
 - [Repositorio del código fuente](https://github.com/VitProg/forge-ecs-nbody)
 - [Guía N-body de Fennecs](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)

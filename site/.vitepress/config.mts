@@ -85,6 +85,8 @@ function sidebar(language: Language) {
             items: [
                 { text: pageTitle(language, 'showcase'), link: `${prefix}showcase` },
                 { text: pageTitle(language, 'showcase/city'), link: `${prefix}showcase/city` },
+                { text: pageTitle(language, 'showcase/cubes'), link: `${prefix}showcase/cubes` },
+                { text: pageTitle(language, 'showcase/nbody'), link: `${prefix}showcase/nbody` },
             ],
         },
         {
