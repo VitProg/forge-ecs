@@ -6,6 +6,18 @@
     "author": "VitProg",
     "license": "MIT",
     "description": "Numeric 2D movement components and systems for ForgeECS",
+    "keywords": [
+        "forge-ecs",
+        "ecs",
+        "entity-component-system",
+        "typescript",
+        "game-development",
+        "movement",
+        "2d",
+        "numeric-components",
+        "simulation",
+        "game-physics"
+    ],
     "homepage": "https://forge-ecs.vikbite.eu/movement",
     "repository": {
         "type": "git",

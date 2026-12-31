@@ -15,8 +15,11 @@
         "eslint",
         "eslint-plugin",
         "forge-ecs",
+        "ecs",
         "typescript",
-        "static-analysis"
+        "static-analysis",
+        "game-development",
+        "linting"
     ],
     "type": "module",
     "exports": {

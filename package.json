@@ -16,6 +16,7 @@
     "packageManager": "pnpm@12.31.0",
     "description": "Typed TypeScript entity component system for games, with numeric storage, queries, events, and state.",
     "keywords": [
+        "forge-ecs",
         "ecs",
         "entity-component-system",
         "typescript",

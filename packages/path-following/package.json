@@ -6,6 +6,18 @@
     "author": "VitProg",
     "license": "MIT",
     "description": "Prepared 2D paths and distance-based ECS path following for ForgeECS",
+    "keywords": [
+        "forge-ecs",
+        "ecs",
+        "entity-component-system",
+        "typescript",
+        "game-development",
+        "path-following",
+        "pathfinding",
+        "navigation",
+        "movement",
+        "2d"
+    ],
     "homepage": "https://forge-ecs.vikbite.eu/path-following",
     "repository": {
         "type": "git",

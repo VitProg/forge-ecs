@@ -6,6 +6,17 @@
     "author": "VitProg",
     "license": "MIT",
     "description": "World-bound local movement separation for ForgeECS",
+    "keywords": [
+        "forge-ecs",
+        "ecs",
+        "entity-component-system",
+        "typescript",
+        "game-development",
+        "crowd-simulation",
+        "local-avoidance",
+        "collision-avoidance",
+        "2d"
+    ],
     "homepage": "https://forge-ecs.vikbite.eu/crowd",
     "repository": {
         "type": "git",

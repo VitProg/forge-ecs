@@ -19,7 +19,13 @@
         "forge-ecs",
         "spatial-index",
         "2d",
-        "entity-component-system"
+        "entity-component-system",
+        "ecs",
+        "typescript",
+        "game-development",
+        "spatial-hash",
+        "proximity-query",
+        "collision-detection"
     ],
     "exports": {
         ".": {

@@ -18,10 +18,14 @@
     "keywords": [
         "inverse-kinematics",
         "fabrik",
+        "kinematics",
+        "math",
         "2d",
         "typescript",
         "animation",
-        "robotics"
+        "robotics",
+        "procedural-animation",
+        "rigging"
     ],
     "exports": {
         ".": {

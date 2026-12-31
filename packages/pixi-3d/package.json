@@ -6,6 +6,18 @@
     "author": "VitProg",
     "license": "MIT",
     "description": "PixiJS 3D view lifecycle and transform synchronization for ForgeECS",
+    "keywords": [
+        "forge-ecs",
+        "ecs",
+        "entity-component-system",
+        "typescript",
+        "game-development",
+        "pixi.js",
+        "pixijs",
+        "3d",
+        "rendering",
+        "scene-graph"
+    ],
     "repository": {
         "type": "git",
         "url": "https://github.com/VitProg/forge-ecs.git",
