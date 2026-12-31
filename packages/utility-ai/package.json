@@ -36,6 +36,8 @@
         "dist/examples",
         "examples",
         "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
         "README.md",
         "README.ru.md",
         "README.es.md",
