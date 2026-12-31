@@ -67,7 +67,13 @@ ecs.dispose();
 
 ## Числовые компоненты
 
-`numericComponent({ x: F32, y: F32 })` работает с тем же API индекса, как показано в примере выше. `Entity.read()` возвращает живое read-only представление числовой записи, связанное с typed columns. Индекс читает две координаты и сохраняет их в собственной записи при `update`, поэтому reader может сразу вернуть `position`. Индекс пока читает позиции через `Entity.read` для каждой сущности, в том числе в `updateMany`. Bulk-чтение typed columns не выполняется. После изменения `entity.ref(Position)` вызовите `spatial.update(entity)`. `F32` хранится с точностью `Float32Array`, `F64` — `Float64Array`. Обычный компонент, созданный через `component()`, тоже поддерживается.
+`numericComponent({ x: F32, y: F32 })` также поддерживает массовую синхронизацию колонок. `updateNumericColumns()` читает значения напрямую из typed columns и upsert-ит все сущности с компонентом позиции индекса. Сущности без этого компонента остаются в индексе, как и при `updateMany`.
+
+```ts
+spatial.updateNumericColumns();
+```
+
+Индекс сам управляет запросом и callback, поэтому borrowed columns не выходят за время действия pass и не могут быть перепутаны с IDs другого запроса. Для обычных компонентов остаются доступны `updateMany` и `update`. `F32` использует точность `Float32Array`, `F64` — `Float64Array`.
 
 Запускаемый пример: [spatial-search.ts](examples/spatial-search.ts).
 

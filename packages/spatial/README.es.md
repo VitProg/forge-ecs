@@ -67,7 +67,13 @@ Eliminar el componente de posición no elimina automáticamente la entrada almac
 
 ## Componentes numéricos
 
-`numericComponent({ x: F32, y: F32 })` funciona con la misma API del índice, como muestra el ejemplo anterior. `Entity.read()` devuelve una vista numérica de solo lectura vinculada a las columnas tipadas. El índice lee las dos coordenadas y las guarda en su propia entrada durante `update`, por lo que el reader puede devolver `position` directamente. Las actualizaciones bulk siguen leyendo cada posición mediante `Entity.read`. El índice no usa `forEachColumns` para acceso bulk a columnas. Después de cambiar `entity.ref(Position)`, llama a `spatial.update(entity)`. `F32` usa precisión `Float32Array` y `F64` usa precisión `Float64Array`. Los componentes normales creados con `component()` también son compatibles.
+`numericComponent({ x: F32, y: F32 })` también admite sincronización masiva de columnas. `updateNumericColumns()` lee los escalares directamente de las columnas tipadas y actualiza todas las entidades que tienen el componente de posición del índice. Las entidades sin ese componente siguen indexadas, igual que con `updateMany`.
+
+```ts
+spatial.updateNumericColumns();
+```
+
+El índice controla la consulta y el callback, por lo que las columnas prestadas no salen de su recorrido válido ni se combinan con IDs de otra consulta. Los componentes normales pueden seguir usando `updateMany` o `update`. `F32` usa precisión `Float32Array` y `F64` usa precisión `Float64Array`.
 
 Ejemplo ejecutable: [spatial-search.ts](examples/spatial-search.ts).
 

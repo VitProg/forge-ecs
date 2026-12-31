@@ -70,7 +70,13 @@ Removing the position component does not automatically remove its cached entry. 
 
 ## Numeric components
 
-`numericComponent({ x: F32, y: F32 })` works with the same index API, as shown in the quick start above. `Entity.read()` returns a live read-only numeric record view backed by typed columns. The index reads the two scalars and stores them in its own entry during `update`, so `readPosition` can return `position` directly. Bulk updates still read each position through `Entity.read`. The index does not use `forEachColumns` for bulk column access. After changing `entity.ref(Position)`, call `spatial.update(entity)`. `F32` values use `Float32Array` precision and `F64` values use `Float64Array` precision. Regular `component()` definitions are also supported.
+`numericComponent({ x: F32, y: F32 })` also supports bulk column sync. `updateNumericColumns()` reads scalar values directly from the typed columns and upserts all entities matching the index's position component. Entities omitted from that component remain indexed, matching `updateMany` semantics.
+
+```ts
+spatial.updateNumericColumns();
+```
+
+The index owns the query and callback, so borrowed columns never escape their valid pass or get paired with IDs from a different query. Ordinary components can continue using `updateMany` or `update`. `F32` values use `Float32Array` precision and `F64` values use `Float64Array` precision.
 
 Runnable example: [spatial-search.ts](examples/spatial-search.ts).
 

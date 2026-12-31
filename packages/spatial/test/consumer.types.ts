@@ -46,6 +46,11 @@ const numericSpatial = createSpatialIndex(ecs, {
     cellSize: 4,
 });
 
+numericSpatial.updateNumericColumns();
+
+// @ts-expect-error Ordinary component indexes do not expose the numeric columns update path.
+spatial.updateNumericColumns();
+
 // @ts-expect-error A component descriptor is not a TagDef.
 spatial.queryRadius({ x: 0, y: 0 }, 4, { allTags: [Position] });
 
