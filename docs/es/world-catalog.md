@@ -1,6 +1,6 @@
 # Catálogo del mundo y metadatos opcionales
 
-Esta API está disponible en el código fuente para la próxima versión de core. Core 0.5.2 de npm todavía no la incluye.
+Los metadatos proporcionan nombres y descripciones para tipos y sistemas. El catálogo del mundo permite consultar las definiciones registradas.
 
 ```ts
 const Position = component(

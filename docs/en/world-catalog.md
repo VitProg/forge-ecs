@@ -1,6 +1,6 @@
 # World catalog and optional metadata
 
-This API is available in source and is intended for the next core release. Core 0.5.2 from npm does not expose it.
+Metadata provides display names and descriptions for types and systems. The world catalog lets tools read registered definitions on demand.
 
 ```ts
 const Position = component(
