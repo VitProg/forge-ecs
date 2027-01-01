@@ -1,5 +1,11 @@
 # Changelog
 
+## Sin publicar
+
+- Se añaden al workspace [GOAP](https://forge-ecs.vikbite.eu/es/goap), [búsqueda de rutas](https://forge-ecs.vikbite.eu/es/path-finding), [encargos](https://forge-ecs.vikbite.eu/es/jobs), [inventario](https://forge-ecs.vikbite.eu/es/inventory) y [cuadrícula](https://forge-ecs.vikbite.eu/es/grid). Cada paquete incluye sus propios ejemplos y pruebas.
+- GOAP planifica acciones a partir de hechos y las entrega a la aplicación para su ejecución. La búsqueda de rutas explora grafos ponderados con un presupuesto configurable de expansiones.
+- Los encargos coordinan asignaciones, el inventario reserva y transfiere cantidades y la cuadrícula proporciona geometría discreta y ocupación atómica de celdas.
+
 ## 0.5.4 — 2027-01-01
 
 - Se ha añadido el formateador opcional `toString(value)` a los descriptores para las herramientas de diagnóstico. El nombre y la presentación se definen junto al componente, sin acoplar Core a un inspector concreto.

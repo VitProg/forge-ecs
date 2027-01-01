@@ -30,6 +30,16 @@ jobs:
                   corepack pnpm --filter @forge-ecs/utility-ai typecheck
                   corepack pnpm --filter @forge-ecs/utility-ai test
                   corepack pnpm --filter @forge-ecs/utility-ai example
+            - name: Verify GOAP and Path Finding
+              run: |
+                  corepack pnpm --filter @forge-ecs/goap --filter @forge-ecs/path-finding typecheck
+                  corepack pnpm --filter @forge-ecs/goap --filter @forge-ecs/path-finding test
+                  corepack pnpm --filter @forge-ecs/goap --filter @forge-ecs/path-finding example
+            - name: Verify Jobs, Inventory, and Grid
+              run: |
+                  corepack pnpm --filter @forge-ecs/jobs --filter @forge-ecs/inventory --filter @forge-ecs/grid typecheck
+                  corepack pnpm --filter @forge-ecs/jobs --filter @forge-ecs/inventory --filter @forge-ecs/grid test
+                  corepack pnpm --filter @forge-ecs/jobs --filter @forge-ecs/inventory --filter @forge-ecs/grid example
             - name: Verify Movement package
               run: |
                   corepack pnpm --filter @forge-ecs/movement typecheck

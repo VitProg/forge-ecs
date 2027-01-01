@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add workspace packages for [GOAP](https://forge-ecs.vikbite.eu/goap), [path finding](https://forge-ecs.vikbite.eu/path-finding), [jobs](https://forge-ecs.vikbite.eu/jobs), [inventory](https://forge-ecs.vikbite.eu/inventory), and [grid](https://forge-ecs.vikbite.eu/grid). Each package includes its own examples and tests.
+- GOAP plans actions from facts and hands them to the application for execution. Path Finding searches weighted graphs with a configurable expansion budget.
+- Jobs coordinates assignments, Inventory reserves and transfers quantities, and Grid provides discrete geometry and atomic cell occupancy.
+
 ## 0.5.4 — 2027-01-01
 
 - Added optional descriptor-owned `toString(value)` formatting for diagnostic tools. Names and formatting stay beside component definitions, without coupling Core to a particular inspector.

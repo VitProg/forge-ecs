@@ -246,13 +246,31 @@ importers:
         specifier: 8.79.0
         version: 8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(typescript@7.1.2)
 
+  packages/goap:
+    devDependencies:
+      '@forge-ecs/core':
+        specifier: workspace:^
+        version: link:../..
+
+  packages/grid: {}
+
   packages/ik: {}
+
+  packages/inventory: {}
+
+  packages/jobs:
+    devDependencies:
+      '@forge-ecs/core':
+        specifier: workspace:^
+        version: link:../..
 
   packages/movement:
     devDependencies:
       '@forge-ecs/core':
         specifier: workspace:^
         version: link:../..
+
+  packages/path-finding: {}
 
   packages/path-following:
     devDependencies:

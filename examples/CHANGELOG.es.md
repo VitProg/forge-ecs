@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## Sin publicar
+
+- Se documenta la demo independiente [Asentamiento](https://forge-ecs.vikbite.eu/es/showcase/settlement), que combina GOAP, búsqueda de rutas, encargos, inventario y cuadrícula en una simulación interactiva. El código y la compilación para navegador viven en el repositorio independiente `forge-ecs-settlement` y no forman parte de `@forge-ecs/examples`.
+
 ## 0.2.0
 
 - Actualizó los ejemplos ejecutables empaquetados para las API funcionales de sistemas y features de Core ([907aa38](https://github.com/VitProg/forge-ecs/commit/907aa38)).

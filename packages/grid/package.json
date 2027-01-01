@@ -1,0 +1,55 @@
+{
+    "name": "@forge-ecs/grid",
+    "version": "0.1.0",
+    "private": false,
+    "type": "module",
+    "author": "VitProg",
+    "license": "MIT",
+    "description": "Discrete grid geometry and atomic cell occupancy",
+    "keywords": [
+        "forge-ecs",
+        "grid",
+        "footprints",
+        "occupancy"
+    ],
+    "homepage": "https://forge-ecs.vikbite.eu/grid",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VitProg/forge-ecs.git",
+        "directory": "packages/grid"
+    },
+    "bugs": {
+        "url": "https://github.com/VitProg/forge-ecs/issues"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/src/index.d.ts",
+            "import": "./dist/src/index.js"
+        }
+    },
+    "files": [
+        "dist/src",
+        "examples",
+        "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
+        "README.md",
+        "README.ru.md",
+        "README.es.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.example.json",
+        "typecheck": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
+        "test": "corepack pnpm run build && node --test test/*.test.mjs",
+        "example": "corepack pnpm run build && node dist/examples/placement.js && node dist/examples/tactics.js",
+        "prepack": "corepack pnpm run build"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}

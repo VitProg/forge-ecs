@@ -1,0 +1,47 @@
+{
+    "name": "@forge-ecs/inventory",
+    "version": "0.1.0",
+    "private": false,
+    "type": "module",
+    "author": "VitProg",
+    "license": "MIT",
+    "description": "Atomic quantity reservations and transfers for independent inventories",
+    "homepage": "https://forge-ecs.vikbite.eu/inventory",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VitProg/forge-ecs.git",
+        "directory": "packages/inventory"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/src/index.d.ts",
+            "import": "./dist/src/index.js"
+        }
+    },
+    "files": [
+        "dist/src",
+        "dist/examples",
+        "examples",
+        "README.md",
+        "README.ru.md",
+        "README.es.md",
+        "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.example.json",
+        "typecheck": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
+        "test": "corepack pnpm run build && node --test test/*.test.mjs",
+        "example": "corepack pnpm run build && node dist/examples/crafting.js && node dist/examples/cargo.js",
+        "prepack": "corepack pnpm run build"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}

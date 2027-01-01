@@ -1,0 +1,64 @@
+{
+    "name": "@forge-ecs/jobs",
+    "version": "0.1.0",
+    "private": false,
+    "type": "module",
+    "author": "VitProg",
+    "license": "MIT",
+    "description": "Typed headless job queues and optional ForgeECS lifecycle integration",
+    "homepage": "https://forge-ecs.vikbite.eu/jobs",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VitProg/forge-ecs.git",
+        "directory": "packages/jobs"
+    },
+    "bugs": {
+        "url": "https://github.com/VitProg/forge-ecs/issues"
+    },
+    "keywords": ["forge-ecs", "job-queue", "game-ai", "typescript"],
+    "exports": {
+        ".": {
+            "types": "./dist/src/index.d.ts",
+            "import": "./dist/src/index.js"
+        },
+        "./ecs": {
+            "types": "./dist/src/ecs.d.ts",
+            "import": "./dist/src/ecs.js"
+        }
+    },
+    "files": [
+        "dist/src",
+        "dist/examples",
+        "examples",
+        "README.md",
+        "README.ru.md",
+        "README.es.md",
+        "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.example.json",
+        "typecheck": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
+        "test": "corepack pnpm run build && node --test test/*.test.mjs",
+        "example": "corepack pnpm run build && node dist/examples/drone-repair.js && node dist/examples/warehouse-picking.js",
+        "prepack": "corepack pnpm run build"
+    },
+    "peerDependencies": {
+        "@forge-ecs/core": "^0.5.0"
+    },
+    "peerDependenciesMeta": {
+        "@forge-ecs/core": { "optional": true }
+    },
+    "devDependencies": {
+        "@forge-ecs/core": "workspace:^"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}
