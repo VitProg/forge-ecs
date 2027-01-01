@@ -121,7 +121,7 @@ export class TypeRegistry {
 
     private declaredResources: Map<symbol, ResourceDef<any>> | undefined;
 
-    /** Возвращает явно объявленные определения событий и ресурсов. */
+    /** Returns explicitly declared event and resource definitions. */
     getDefinitions(): {
         events: readonly EventDef<any>[];
         resources: readonly ResourceDef<any>[];
@@ -132,7 +132,7 @@ export class TypeRegistry {
         };
     }
 
-    /** Освобождает определения при уничтожении мира. */
+    /** Releases definitions when the world is disposed. */
     clear(): void {
         this.declaredEvents?.clear();
         this.declaredEvents = undefined;
@@ -350,7 +350,7 @@ export class World {
 
     private phaseDepth = 0;
 
-    /** Собирает каталог по таблицам мира только при явном запросе. */
+    /** Builds the catalog from world tables only when explicitly requested. */
     getCatalog(): WorldCatalog {
         const declared = this.types.getDefinitions();
         const events = new Map(
@@ -376,7 +376,7 @@ export class World {
 
         const states = this.state.getDefinitions();
 
-        // Алиасы состояний также доступны как ресурсы и события.
+        // State aliases are also available as resources and events.
         for (const state of states) {
             resources.set(state.resource.key, state.resource);
             events.set(state.changedEvent.key, state.changedEvent);
@@ -410,17 +410,17 @@ export class World {
         return this.structureVersion;
     }
 
-    /** Поколение мира меняется при сбросе и загрузке. */
+    /** The world generation changes on reset and load. */
     get entityEpoch(): number {
         return this.epoch;
     }
 
-    /** Мир больше не принимает операции после освобождения. */
+    /** The world no longer accepts operations after disposal. */
     get isDisposed(): boolean {
         return this.disposed;
     }
 
-    /** Читает текущие живые сущности с ограничением числа проверенных слотов. */
+    /** Reads current live entities with a bound on the number of slots inspected. */
     scanEntities(options: EntityScanOptions = {}): EntityScanResult {
         this.assertOpen();
         const { cursor, limit = 100, maxVisited = 1000 } = options;
@@ -656,7 +656,7 @@ export class World {
         }
     }
 
-    /** Создаёт batch; при ошибке initializer удаляет все созданные этим вызовом entities. */
+    /** Creates a batch; if the initializer fails, destroys all entities created by this call. */
     newEntities(
         count: number,
         initialize?: (entity: Entity, index: number) => void,
@@ -681,7 +681,7 @@ export class World {
         );
     }
 
-    /** Независимый массив wrappers; ID не заменяет проверку lifetime. */
+    /** An independent array of wrappers; an ID does not replace lifetime validation. */
     getEntities(): readonly Entity[] {
         this.assertOpen();
 
@@ -709,7 +709,7 @@ export class World {
         return entity;
     }
 
-    /** Удаляет уникальные живые entities; stale ссылки своего мира пропускаются. */
+    /** Destroys unique live entities; stale references to this world are skipped. */
     destroyEntities(values: Iterable<EntityRef>): number {
         return runDestroyEntities(
             {
@@ -733,7 +733,7 @@ export class World {
         return this.destroyEntities(this.getEntities());
     }
 
-    /** @internal Внешний GID материализуется лениво и остаётся immutable на lifetime. */
+    /** @internal The external GID is materialized lazily and remains immutable for the entity lifetime. */
     makeGid(id: number, generation: number, epoch: number): EntityGID {
         return Object.freeze({ world: this.identity, epoch, id, generation });
     }
@@ -835,7 +835,7 @@ export class World {
         }
     }
 
-    /** Типизированные closures стирают T только на границе heterogeneous store. */
+    /** Typed closures erase T only at the heterogeneous store boundary. */
     registerValue<T extends object>(def: ComponentDef<T> | MultiDef<T>): void {
         this.assertMutable();
 
@@ -890,7 +890,7 @@ export class World {
         return store.values.get(entity.id) as T;
     }
 
-    /** Добавляет defaults без материализации numeric Ref-view. */
+    /** Adds default values without materializing numeric Ref views. */
     ensure<T extends object>(entity: Entity, def: ComponentDef<T>): void {
         this.assertMutable();
         this.assertEntity(entity);
@@ -928,7 +928,7 @@ export class World {
         this.install(entity.id, store, copy);
     }
 
-    /** Валидирует и клонирует весь набор до первой замены; hooks применения не транзакционны. */
+    /** Validates and clones the entire set before the first replacement; application hooks are not transactional. */
     setMany<const D extends readonly ComponentToken[]>(
         entity: Entity,
         ...entries: ComponentEntries<D>
@@ -1004,7 +1004,7 @@ export class World {
         );
     }
 
-    /** Copies владеют только логическими данными; clone hooks исполняются без structural mutations. */
+    /** Copies own only logical data; clone hooks run without structural mutations. */
     /** Copies logical values while retaining World-owned entity and store operations. */
     copy(
         sourceRef: EntityRef,
@@ -1125,7 +1125,7 @@ export class World {
         return relationTargets(this.relationOperationsHost(), id, def);
     }
 
-    /** Читает ограниченную страницу связей без копирования всей смежности. */
+    /** Reads a bounded page of relations without copying the entire adjacency list. */
     scanRelations(
         def: RelationDef,
         target: Entity | EntityGID,
@@ -1182,7 +1182,7 @@ export class World {
         return relationNeighbors(this.relationOperationsHost(), def, entity, direction);
     }
 
-    /** BFS без рекурсии, дублей и повторного входа в стартовый узел через цикл. */
+    /** BFS without recursion, duplicates, or revisiting the start node through a cycle. */
     traverse(
         def: RelationDef,
         startRef: EntityRef,
@@ -1226,7 +1226,7 @@ export class World {
         return this.traverse(def, start, { ...options, direction: 'incoming' });
     }
 
-    /** Кратчайший путь BFS, включая endpoints; пустой массив означает отсутствие пути. */
+    /** The shortest BFS path, including endpoints; an empty array means no path exists. */
     findPath(
         def: RelationDef,
         startRef: EntityRef,
@@ -1325,7 +1325,7 @@ export class World {
         };
     }
 
-    /** Компилирует bitmap-expression; graph masks переиспользуются до structural mutation. */
+    /** Compiles a bitmap expression; graph masks are reused until a structural mutation. */
     private compileFilter(filter: QueryFilter): BoundFilter {
         return compileQueryFilter(filter, {
             identity: this.identity,
@@ -1354,7 +1354,7 @@ export class World {
         ...filters: F
     ): Query<SelectedComponents<F>> {
         this.assertOpen();
-        // Shared binding исключает удержание каждой временной Query, создаваемой пользователем в Update.
+        // A shared binding avoids retaining every temporary Query created by user code during Update.
         const prepared = prepareQueryBinding(
             filters,
             (def) => {
@@ -1380,7 +1380,7 @@ export class World {
         return query;
     }
 
-    /** Snapshot заменяется целиком: nested SAMEQUERY не меняет snapshot внешнего прохода. */
+    /** The snapshot is replaced as a whole: a nested SAMEQUERY does not change the outer traversal snapshot. */
     private queryCache(binding: QueryBinding): QueryCache {
         if (binding.cache?.version === this.structureVersion) {
             return binding.cache;
@@ -1406,7 +1406,7 @@ export class World {
         });
     }
 
-    /** @internal Один version check сохраняет mutation contract без повторных bitmap scans. */
+    /** @internal A single version check preserves the mutation contract without repeated bitmap scans. */
     runEntityComponents(
         binding: QueryBinding,
         callback: (entity: Entity, ...values: unknown[]) => void,
@@ -1422,7 +1422,7 @@ export class World {
         );
     }
 
-    /** @internal Между next нет блокировок: Reset/Load инвалидирует начатый iterator. */
+    /** @internal No locks are held between next calls: Reset/Load invalidates an active iterator. */
     iterateQuery(
         binding: QueryBinding,
         predicate?: EntityPredicate,
@@ -1430,7 +1430,7 @@ export class World {
         return iterateQuerySelection(binding, predicate, this.querySelectionHost);
     }
 
-    /** @internal Один version check сохраняет mutation contract без повторных bitmap scans. */
+    /** @internal A single version check preserves the mutation contract without repeated bitmap scans. */
     runQuery(
         binding: QueryBinding,
         callback: ((entity: Entity) => void) | ((...values: unknown[]) => void),
@@ -1448,7 +1448,7 @@ export class World {
         );
     }
 
-    /** @internal Column mode не создаёт numeric Ref-views и блокирует структурные операции. */
+    /** @internal Column mode avoids numeric Ref views and blocks structural operations. */
     runColumns(
         binding: QueryBinding,
         callback: (ids: EntityIds, ...columns: unknown[]) => void,
@@ -1457,7 +1457,7 @@ export class World {
         executeColumns(binding, callback, predicate, this.queryExecutionHost);
     }
 
-    /** @internal Предикат должен быть синхронным; structural mutations запрещены на время проверки. */
+    /** @internal The predicate must be synchronous; structural mutations are forbidden during evaluation. */
     testPredicate(predicate: EntityPredicate, entity: Entity): boolean {
         this.stableDepth++;
         this.queryDepth++;
@@ -1476,7 +1476,7 @@ export class World {
         }
     }
 
-    /** @internal Terminals без Where используют готовый cache, с Where коротко замыкаются по limit. */
+    /** @internal Terminals without Where use the prepared cache; those with Where short-circuit at the limit. */
     selectQuery(
         binding: QueryBinding,
         predicate?: EntityPredicate,
@@ -1548,7 +1548,7 @@ export class World {
         this.events.deleteEventReceiver(receiver);
     }
 
-    /** Snapshot хранит только явно именованные stableId descriptors. */
+    /** The snapshot stores only descriptors with an explicitly named stableId. */
     save(): string {
         this.assertMutable();
         this.assertSafePoint();
@@ -1613,7 +1613,7 @@ export class World {
         return serializeSnapshot(snapshot);
     }
 
-    /** Валидирует snapshot и codecs до очистки. Ошибки user hooks после очистки оставляют пустой мир. */
+    /** Validates the snapshot and codecs before clearing. User hook errors after clearing leave an empty world. */
     load(json: string, onRestored?: (world: World) => void): void {
         this.assertMutable();
         this.assertSafePoint();
@@ -1686,7 +1686,7 @@ export class World {
 
             this.entitySlots.replace(table.generations, table.entities, table.free);
 
-            // Bare entities тоже меняют query membership, даже если ни одного component payload нет.
+            // Bare entities also change query membership, even when they have no component payloads.
             this.changedStructure();
 
             restoreSnapshotPayload(
@@ -1764,7 +1764,7 @@ export class World {
         };
     }
 
-    /** Сбрасывает entities/events, оставляя системы, resources и bound state instances. */
+    /** Resets entities and events while retaining systems, resources, and bound state instances. */
     reset(): void {
         this.assertMutable();
         this.assertSafePoint();
@@ -1865,7 +1865,7 @@ export class World {
         }
     }
 }
-/** Создаёт независимый экземпляр мира. */
+/** Creates an independent world instance. */
 export function createWorld(): World {
     return new World();
 }

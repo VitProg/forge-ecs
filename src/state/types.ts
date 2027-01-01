@@ -31,9 +31,9 @@ interface PendingBatch {
     rollback(): void;
 }
 
-/** Наблюдение за отделённым пакетом состояния на границе dispatch. */
+/** Observes a detached state batch at the dispatch boundary. */
 export interface StateDispatchObservation {
-    // Типы зарегистрированного состояния стираются в реестре.
+    // Registered state types are erased within the registry.
 
     readonly definition: StateDef<any, any, any, any>;
 

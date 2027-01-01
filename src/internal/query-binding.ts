@@ -7,7 +7,7 @@ export interface PreparedQueryBinding {
     createBinding(): QueryBinding;
 }
 
-/** Подготавливает стабильный ключ и лениво собирает binding после проверки кэша World. */
+/** Prepares a stable key and builds the binding lazily after checking the World cache. */
 export function prepareQueryBinding(
     filters: readonly QueryFilter[],
     getStore: (def: EntityTypeDef) => Store,

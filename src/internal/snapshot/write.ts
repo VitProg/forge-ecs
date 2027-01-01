@@ -1,7 +1,7 @@
 import type { CodecContext, EntityGID } from '../../descriptors.js';
 import type { SavedEntry, SavedEntity, Snapshot } from './schema.js';
 
-/** Источник фактических значений мира для записи snapshot без фабрик descriptors. */
+/** Provides existing world values for snapshot writing without invoking descriptor factories. */
 export interface SnapshotSaveHost<Store, Resource> {
     readonly entities: Iterable<{ readonly id: number; readonly generation: number }>;
     readonly generations: readonly number[];
@@ -22,7 +22,7 @@ export interface SnapshotSaveHost<Store, Resource> {
     saveState(context: CodecContext): unknown;
 }
 
-/** Собирает существующий JSON v1, используя stable ID и уже созданные значения. */
+/** Builds the existing JSON v1 format using stable IDs and values already created. */
 export function createSnapshot<Store, Resource>(
     host: SnapshotSaveHost<Store, Resource>,
 ): Snapshot {

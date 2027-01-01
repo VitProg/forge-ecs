@@ -9,7 +9,7 @@ import type { Entity } from '../entity.js';
 import type { NumericRecord, NumericSchema } from '../numeric.js';
 import type { Store } from '../world-internal.js';
 
-/** Узкий набор операций World, необходимых batch-операциям над сущностями. */
+/** The subset of World operations required for entity batches. */
 export interface NewEntitiesHost {
     assertMutable(): void;
     newEntity(): Entity;
@@ -17,14 +17,14 @@ export interface NewEntitiesHost {
     destroyEntities(values: Iterable<EntityRef>): number;
 }
 
-/** Узкий порт нормализации ссылок и удаления сущностей. */
+/** Minimal interface for normalizing references and destroying entities. */
 export interface DestroyEntitiesHost {
     assertMutable(): void;
     resolveEntityRef(value: EntityRef, staleAllowed: boolean): Entity | undefined;
     destroyEntity(entity: Entity): void;
 }
 
-/** Узкий порт подготовки и применения набора компонентов. */
+/** Minimal interface for preparing and applying a set of components. */
 export interface SetManyHost {
     assertMutable(): void;
     assertEntity(entity: Entity): void;
@@ -35,7 +35,7 @@ export interface SetManyHost {
     install(id: number, store: Store, value: unknown): void;
 }
 
-/** Узкий порт добавления компонентов по умолчанию. */
+/** Minimal interface for adding default components. */
 export interface AddManyHost {
     assertMutable(): void;
     assertEntity(entity: Entity): void;
@@ -43,7 +43,7 @@ export interface AddManyHost {
     ensure(entity: Entity, def: ComponentDef<object>): void;
 }
 
-/** Узкий порт удаления набора компонентов. */
+/** Minimal interface for removing a set of components. */
 export interface DeleteManyHost {
     assertMutable(): void;
     assertEntity(entity: Entity): void;
@@ -51,7 +51,7 @@ export interface DeleteManyHost {
     deleteStore(id: number, store: Store): void;
 }
 
-/** Создаёт batch и удаляет уже созданные сущности при ошибке initializer. */
+/** Creates a batch and destroys any entities already created if the initializer fails. */
 export function runNewEntities(
     host: NewEntitiesHost,
     count: number,
@@ -90,7 +90,7 @@ export function runNewEntities(
     return created;
 }
 
-/** Удаляет уникальные живые сущности и агрегирует ошибки каждого удаления. */
+/** Destroys unique live entities and aggregates errors from each destruction. */
 export function runDestroyEntities(
     host: DestroyEntitiesHost,
     values: Iterable<EntityRef>,
@@ -128,7 +128,7 @@ export function runDestroyEntities(
     }).length;
 }
 
-/** Подготавливает все значения до первой замены, затем применяет их по порядку. */
+/** Prepares every value before the first replacement, then applies them in order. */
 export function runSetMany<const D extends readonly ComponentToken[]>(
     host: SetManyHost,
     entity: Entity,
@@ -164,7 +164,7 @@ export function runSetMany<const D extends readonly ComponentToken[]>(
     }
 }
 
-/** Добавляет defaults для всех указанных component descriptors. */
+/** Adds default values for all specified component descriptors. */
 export function runAddMany(
     host: AddManyHost,
     entity: Entity,
@@ -188,7 +188,7 @@ export function runAddMany(
     }
 }
 
-/** Удаляет все присутствующие уникальные stores и агрегирует ошибки cleanup. */
+/** Removes all present unique stores and aggregates cleanup errors. */
 export function runDeleteMany(
     host: DeleteManyHost,
     entity: Entity,

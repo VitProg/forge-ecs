@@ -12,21 +12,21 @@ export interface EntityIds extends Iterable<number> {
     readonly [index: number]: number;
 }
 
-/** Курсор ограниченного обхода слотов мира. */
+/** Cursor for a bounded scan of world slots. */
 export interface EntityScanCursor {
     readonly offset: number;
     readonly version: number;
     readonly world: symbol;
 }
 
-/** Ограничения страницы и количества проверяемых слотов. */
+/** Limits for page size and the number of slots inspected. */
 export interface EntityScanOptions {
     readonly cursor?: EntityScanCursor;
     readonly limit?: number;
     readonly maxVisited?: number;
 }
 
-/** Результат чтения страницы без создания запроса. */
+/** A page read without creating a query. */
 export interface EntityScanResult {
     readonly entities: readonly Entity[];
     readonly nextCursor: EntityScanCursor | null;
@@ -37,12 +37,12 @@ export interface EntityScanResult {
 
 declare const relationScanCursorBrand: unique symbol;
 
-/** Непрозрачный одноразовый курсор обхода связей. */
+/** Opaque, single-use cursor for relation traversal. */
 export interface RelationScanCursor {
     readonly [relationScanCursorBrand]: true;
 }
 
-/** Ограничения обхода исходящих или входящих связей. */
+/** Limits for scanning outgoing or incoming relations. */
 export interface RelationScanOptions {
     readonly direction?: 'outgoing' | 'incoming';
     readonly cursor?: RelationScanCursor;
@@ -50,7 +50,7 @@ export interface RelationScanOptions {
     readonly maxVisited?: number;
 }
 
-/** Страница GID соседей и состояние обхода. */
+/** A page of neighboring GIDs and the traversal state. */
 export interface RelationScanResult {
     readonly targets: readonly EntityGID[];
     readonly nextCursor: RelationScanCursor | null;
@@ -66,7 +66,7 @@ export interface QueryEntityIds<Scope> extends EntityIds {
     [Symbol.iterator](): IterableIterator<ColumnIndex<Scope>, undefined, unknown>;
 }
 
-/** Снимок определений, доступных в конкретном мире. */
+/** A snapshot of definitions available in a particular world. */
 export interface WorldCatalog {
     readonly descriptors: readonly EntityTypeDef[];
     readonly resources: readonly ResourceDef<any>[];

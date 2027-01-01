@@ -40,7 +40,7 @@ interface ExecutionProfile {
     notifying: boolean;
 }
 
-// Диагностические таблицы создаются только при первом использовании.
+// Diagnostic tables are allocated only on first use.
 let executionProfiles: WeakMap<SystemRegistry, ExecutionProfile> | undefined;
 let registrationInfos: WeakMap<SystemEntry, SystemRegistrationInfo> | undefined;
 let entryMetadata: WeakMap<SystemEntry, SystemMetadata> | undefined;
@@ -50,7 +50,7 @@ let entryInstrumenters: WeakMap<SystemEntry, SystemInstrumenter> | undefined;
 export class SystemRegistry {
     private readonly entries: SystemEntry[] = [];
 
-    /** Возвращает записи регистраций без изменения порядка выполнения. */
+    /** Returns registration records without changing execution order. */
     getRegistrations(): readonly SystemRegistrationInfo[] {
         return (
             this.entries
@@ -63,7 +63,7 @@ export class SystemRegistry {
         );
     }
 
-    /** Создаёт неизменяемую запись только при первом чтении. */
+    /** Creates an immutable record only when it is first read. */
     private registrationInfo(entry: SystemEntry): SystemRegistrationInfo {
         const cache = (registrationInfos ??= new WeakMap());
         let info = cache.get(entry);
@@ -87,7 +87,7 @@ export class SystemRegistry {
         return info;
     }
 
-    /** Подключает измерение вызовов. Последняя отписка восстанавливает исходные функции. */
+    /** Attaches invocation timing. The last unsubscribe restores the original functions. */
     observeExecutions(observer: ExecutionObserver): () => void {
         this.assertOpen();
 
@@ -126,7 +126,7 @@ export class SystemRegistry {
         };
     }
 
-    /** Устанавливает обёртку вне обычного цикла систем. */
+    /** Installs a wrapper outside the regular system loop. */
     private instrumentEntry(entry: SystemEntry, profile: ExecutionProfile): void {
         const wrap = (original: System): System => {
             return {
@@ -163,7 +163,7 @@ export class SystemRegistry {
                                     try {
                                         observer(observation);
                                     } catch {
-                                        /* Диагностика изолирована. */
+                                        /* Diagnostics are isolated. */
                                     }
                                 }
                             } finally {
@@ -216,7 +216,7 @@ export class SystemRegistry {
         }
     }
 
-    /** Возвращает исходные системы после отключения наблюдения. */
+    /** Restores the original systems when observation is disabled. */
     private restoreExecutions(profile: ExecutionProfile): void {
         for (const restore of profile.restore) {
             restore();

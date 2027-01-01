@@ -18,7 +18,7 @@ export class CoreState {
 
     private notifying = false;
 
-    /** Подключает наблюдение за фактическими пакетами dispatch. */
+    /** Attaches an observer for the actual batches dispatched. */
     observeDispatch(observer: (entry: StateDispatchObservation) => void): () => void {
         this.assertOpen();
 
@@ -37,7 +37,7 @@ export class CoreState {
         };
     }
 
-    /** Ошибки диагностических обработчиков не прерывают dispatch. */
+    /** Diagnostic observer errors do not interrupt dispatch. */
     private notify(entry: StateDispatchObservation): void {
         if (this.notifying) {
             return;
@@ -50,7 +50,7 @@ export class CoreState {
                 try {
                     observer(entry);
                 } catch {
-                    /* Диагностика изолирована. */
+                    /* Diagnostics are isolated. */
                 }
             }
         } finally {
@@ -165,7 +165,7 @@ export class CoreState {
         return value;
     }
 
-    /** Возвращает определения зарегистрированных состояний на момент вызова. */
+    /** Returns the state definitions registered at the time of the call. */
     getDefinitions(): readonly StateDef<any, any, any, any>[] {
         return Array.from(this.nodes.values(), (entry) => {
             return entry.definition;

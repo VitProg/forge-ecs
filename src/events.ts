@@ -9,7 +9,7 @@ export interface EventRecord<T> {
     readonly value: T;
 }
 
-/** Диагностическое наблюдение отправки без регистрации получателя. */
+/** Observes event sends for diagnostics without registering a receiver. */
 export interface EventObservation {
     readonly definition: EventDef<unknown>;
     readonly value: unknown;
@@ -268,7 +268,7 @@ export class EventBus {
         return count;
     }
 
-    /** Возвращает определения каналов, использованных этой шиной. */
+    /** Returns the channel definitions used by this bus. */
     getDefinitions(): readonly EventDef<any>[] {
         return Array.from(this.#channels.values(), (channel) => {
             return channel.definition as EventDef<any>;
@@ -291,7 +291,7 @@ export class EventBus {
         return this.#disposed;
     }
 
-    /** Подключает диагностический обработчик. Повторное отключение безопасно. */
+    /** Attaches a diagnostic observer. Calling the returned unsubscribe function repeatedly is safe. */
     observe(observer: (entry: EventObservation) => void): () => void {
         this.assertActive();
 
@@ -310,7 +310,7 @@ export class EventBus {
         };
     }
 
-    /** Ошибки и рекурсивные уведомления наблюдателей не влияют на отправку. */
+    /** Observer errors and recursive notifications do not affect event delivery. */
     private notify(entry: EventObservation): void {
         if (this.#notifying) {
             return;
@@ -323,7 +323,7 @@ export class EventBus {
                 try {
                     observer(entry);
                 } catch {
-                    /* Диагностика не меняет поведение шины. */
+                    /* Diagnostics must not change bus behavior. */
                 }
             }
         } finally {

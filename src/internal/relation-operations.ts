@@ -21,7 +21,7 @@ export interface RelationOperationsHost {
     resolve(gid: EntityGID): Entity | undefined;
 }
 
-/** Узкий порт обработки связей, у которых удалённая сущность была target. */
+/** Minimal interface for handling relations that target a destroyed entity. */
 export interface RelationTargetDeletionHost {
     readonly relationIndex: RelationIndex;
     stores(): Iterable<Store>;
@@ -32,7 +32,7 @@ export interface RelationTargetDeletionHost {
     deleteStore(id: number, store: Store): boolean;
 }
 
-/** Применяет onTargetDelete для входящих связей, сохраняя порядок и собирая ошибки cleanup. */
+/** Applies onTargetDelete to incoming relations, preserving order and collecting cleanup errors. */
 export function cleanupIncomingRelationTargets(
     host: RelationTargetDeletionHost,
     target: Entity,

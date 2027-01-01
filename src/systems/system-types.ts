@@ -1,6 +1,6 @@
 import type { World } from '../world.js';
 
-/** Необязательные сведения о системе для диагностического каталога. */
+/** Optional system metadata for the diagnostic catalog. */
 export interface SystemMetadata {
     readonly name?: string;
     readonly description?: string;
@@ -53,10 +53,10 @@ export type EventHandler<T> = (value: T, world: World) => void;
 export type ExactSystem<S, Contract> = S &
     Record<Exclude<keyof S, keyof Contract>, never>;
 
-/** Группа выполнения системы. */
+/** System execution group. */
 export type SystemPhase = 'update' | 'fixed' | 'late' | 'render' | 'once';
 
-/** Стабильная в пределах регистрации запись системного каталога. */
+/** System catalog entry with identity stable within its registration. */
 export interface SystemRegistrationInfo extends SystemMetadata {
     readonly id: number;
     readonly phase: SystemPhase;
@@ -64,7 +64,7 @@ export interface SystemRegistrationInfo extends SystemMetadata {
     readonly sequence: number;
 }
 
-/** Результат фактического вызова системы. */
+/** The result of an actual system invocation. */
 export interface SystemExecutionObservation {
     readonly system: SystemRegistrationInfo;
     readonly durationMs: number;
