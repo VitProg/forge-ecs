@@ -8,6 +8,5 @@ La escena se ejecuta directamente en esta página. Para inspeccionar el mundo co
 
 ### Enlaces
 
-- [Abrir la demo a pantalla completa](https://forge-ecs.vikbite.eu/demos/nbody/)
 - [Ver el repositorio del código fuente](https://github.com/VitProg/forge-ecs-nbody)
 - [Guía N-body de Fennecs](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)

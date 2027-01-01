@@ -8,5 +8,4 @@ The scene runs directly in this page. For live world inspection with ForgeECS De
 
 ### Links
 
-- [Open the demo full screen](https://forge-ecs.vikbite.eu/demos/city/)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-city)

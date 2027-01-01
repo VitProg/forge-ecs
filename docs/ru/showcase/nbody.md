@@ -8,6 +8,5 @@
 
 ### Ссылки
 
-- [Открыть демо на весь экран](https://forge-ecs.vikbite.eu/demos/nbody/)
 - [Открыть репозиторий исходного кода](https://github.com/VitProg/forge-ecs-nbody)
 - [Описание N-body в Fennecs](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)

@@ -8,5 +8,4 @@ La escena se ejecuta directamente en esta página. Para inspeccionar el mundo co
 
 ### Enlaces
 
-- [Abrir la demo a pantalla completa](https://forge-ecs.vikbite.eu/demos/city/)
 - [Ver el repositorio del código fuente](https://github.com/VitProg/forge-ecs-city)

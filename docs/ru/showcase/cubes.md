@@ -8,5 +8,4 @@
 
 ### Ссылки
 
-- [Открыть демо на весь экран](https://forge-ecs.vikbite.eu/demos/cubes/)
 - [Открыть репозиторий исходного кода](https://github.com/VitProg/forge-ecs-cubes)

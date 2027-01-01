@@ -8,8 +8,7 @@ ForgeECS City is an interactive 3D city simulation built with PixiJS 3D. ForgeEC
 
 ### Links
 
-- [Open the live demo](https://forge-ecs.vikbite.eu/demos/city/)
-- [View the embedded City demo](showcase/city.md)
+- [Open the City demo](showcase/city.md)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-city)
 
 ## Lots of Cubes
@@ -38,9 +37,7 @@ The renderer is experimental and uses PixiJS 3D beta APIs. It prefers WebGPU whe
 
 ### Links
 
-- [Open the live demo](https://forge-ecs.vikbite.eu/demos/cubes/)
-- [View the embedded Cubes demo](showcase/cubes.md)
-- [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-cubes/)
+- [Open the Cubes demo](showcase/cubes.md)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-cubes)
 
 ## N-body
@@ -60,9 +57,7 @@ Each cell forms its own `Attractor` relation clique, including a self edge that 
 
 ### Links
 
-- [Open the live N-body demo](https://forge-ecs.vikbite.eu/demos/nbody/)
-- [View the embedded N-body demo](showcase/nbody.md)
-- [GitHub Pages mirror](https://vitprog.github.io/forge-ecs-nbody/)
+- [Open the N-body demo](showcase/nbody.md)
 - [Source repository](https://github.com/VitProg/forge-ecs-nbody)
 - [Fennecs N-body walkthrough](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)
 - [Fennecs Godot update loop](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/NBodyDemo.cs)

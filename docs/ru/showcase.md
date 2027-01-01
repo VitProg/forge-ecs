@@ -8,8 +8,7 @@ ForgeECS City — интерактивная 3D-симуляция города 
 
 ### Ссылки
 
-- [Открыть демо](https://forge-ecs.vikbite.eu/demos/city/)
-- [Открыть встроенную демо-страницу City](showcase/city.md)
+- [Открыть демо City](showcase/city.md)
 - [Открыть репозиторий исходного кода](https://github.com/VitProg/forge-ecs-city)
 
 ## Lots of Cubes
@@ -38,9 +37,7 @@ Renderer экспериментальный и использует beta API Pix
 
 ### Ссылки
 
-- [Открыть live demo](https://forge-ecs.vikbite.eu/demos/cubes/)
-- [Открыть встроенную демо-страницу Cubes](showcase/cubes.md)
-- [Зеркало GitHub Pages](https://vitprog.github.io/forge-ecs-cubes/)
+- [Открыть демо Cubes](showcase/cubes.md)
 - [Открыть репозиторий исходного кода](https://github.com/VitProg/forge-ecs-cubes)
 
 ## N-body
@@ -60,9 +57,7 @@ N-body — браузерная 2D-адаптация примера N-body из
 
 ### Ссылки
 
-- [Открыть демо N-body](https://forge-ecs.vikbite.eu/demos/nbody/)
-- [Открыть встроенную демо-страницу N-body](showcase/nbody.md)
-- [Зеркало GitHub Pages](https://vitprog.github.io/forge-ecs-nbody/)
+- [Открыть демо N-body](showcase/nbody.md)
 - [Репозиторий исходного кода](https://github.com/VitProg/forge-ecs-nbody)
 - [Описание N-body в Fennecs](https://github.com/outfox/fennecs/blob/main/doc/examples/NBody.md)
 - [Цикл обновления Godot в Fennecs](https://github.com/outfox/fennecs/blob/main/src/demos/godot/N-Body/NBodyDemo.cs)
