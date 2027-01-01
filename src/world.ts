@@ -1,7 +1,6 @@
 import type {
     CodecContext,
     ComponentDef,
-    DescriptorBase,
     EntityGID,
     EventDef,
     MultiDef,
@@ -34,6 +33,8 @@ import { Query } from './query.js';
 import { IdStore } from './world-internal.js';
 import { WorldStoreRegistry } from './internal/world-store-registry.js';
 import { RelationIndex } from './internal/relation-index.js';
+import { ResourceRegistry } from './internal/resources.js';
+import type { ResourceEntry } from './internal/resources.js';
 import {
     findGraphPath,
     normalizeGraphOptions,
@@ -47,12 +48,18 @@ import {
     runQuery as executeQuery,
 } from './internal/query-execution.js';
 import type { QueryExecutionHost } from './internal/query-execution.js';
+import {
+    applyQuery as applyQuerySelection,
+    iterateQuery as iterateQuerySelection,
+    queryContains as queryContainsSelection,
+    selectQuery as selectQuerySelection,
+} from './internal/query-selection.js';
+import type { QuerySelectionHost } from './internal/query-selection.js';
 import type {
     BoundFilter,
     QueryBinding,
     QueryCache,
     RelationScanPosition,
-    ResourceEntry,
     Store,
     ValueSlots,
 } from './world-internal.js';
@@ -213,6 +220,33 @@ export class World {
         },
     };
 
+    private readonly querySelectionHost: QuerySelectionHost = {
+        assertRunning: () => {
+            this.assertRunning();
+        },
+        assertMutable: () => {
+            this.assertMutable();
+        },
+        epoch: () => {
+            return this.epoch;
+        },
+        queryCache: (binding) => {
+            return this.queryCache(binding);
+        },
+        matches: (binding, entity) => {
+            return this.matches(binding, entity);
+        },
+        testPredicate: (predicate, entity) => {
+            return this.testPredicate(predicate, entity);
+        },
+        resolveEntity: (ref, staleAllowed) => {
+            return this.entityRef(ref, staleAllowed);
+        },
+        runQuery: (binding, callback, dataMode, stable, predicate) => {
+            return this.runQuery(binding, callback, dataMode, stable, predicate);
+        },
+    };
+
     private structureVersion = 0;
 
     private stableDepth = 0;
@@ -221,7 +255,14 @@ export class World {
 
     private relationScans?: WeakMap<RelationScanCursor, RelationScanPosition>;
 
-    private readonly resources = new Map<symbol, ResourceEntry>();
+    private readonly resources = new ResourceRegistry({
+        assertOpen: () => {
+            this.assertOpen();
+        },
+        invoke: (operation) => {
+            return this.invoke(operation);
+        },
+    });
 
     private initialized = false;
 
@@ -1906,38 +1947,11 @@ export class World {
         );
     }
     /** @internal Между next нет блокировок: Reset/Load инвалидирует начатый iterator. */
-    *iterateQuery(
+    iterateQuery(
         binding: QueryBinding,
         predicate?: EntityPredicate,
     ): IterableIterator<Entity, undefined, unknown> {
-        this.assertRunning();
-
-        const entries = this.queryCache(binding).entities;
-        const epoch = this.epoch;
-
-        for (const entity of entries) {
-            this.assertRunning();
-
-            if (this.epoch !== epoch) {
-                throw new Error('Iterator invalidated by world reset/load');
-            }
-
-            if (!this.matches(binding, entity)) {
-                continue;
-            }
-
-            if (predicate && !this.testPredicate(predicate, entity)) {
-                continue;
-            }
-
-            yield entity;
-
-            this.assertRunning();
-
-            if (this.epoch !== epoch) {
-                throw new Error('Iterator invalidated by world reset/load');
-            }
-        }
+        return iterateQuerySelection(binding, predicate, this.querySelectionHost);
     }
 
     /** @internal Один version check сохраняет mutation contract без повторных bitmap scans. */
@@ -1991,34 +2005,13 @@ export class World {
         limit = Infinity,
         countOnly = false,
     ): readonly Entity[] | number {
-        this.assertRunning();
-
-        const cache = this.queryCache(binding);
-
-        if (!predicate) {
-            return countOnly
-                ? Math.min(cache.entities.length, limit)
-                : cache.entities.slice(0, limit);
-        }
-
-        const result: Entity[] = [];
-        let count = 0;
-
-        for (const entity of cache.entities) {
-            if (this.testPredicate(predicate, entity)) {
-                count++;
-
-                if (!countOnly) {
-                    result.push(entity);
-                }
-
-                if (count >= limit) {
-                    break;
-                }
-            }
-        }
-
-        return countOnly ? count : result;
+        return selectQuerySelection(
+            binding,
+            predicate,
+            limit,
+            countOnly,
+            this.querySelectionHost,
+        );
     }
 
     queryContains(
@@ -2026,15 +2019,7 @@ export class World {
         ref: EntityRef,
         predicate?: EntityPredicate,
     ): boolean {
-        this.assertRunning();
-
-        const entity = this.entityRef(ref, true);
-
-        return (
-            !!entity &&
-            this.matches(binding, entity) &&
-            (!predicate || this.testPredicate(predicate, entity))
-        );
+        return queryContainsSelection(binding, ref, predicate, this.querySelectionHost);
     }
 
     applyQuery(
@@ -2043,143 +2028,30 @@ export class World {
         action: (entity: Entity) => unknown,
         continueCleanup = false,
     ): number {
-        this.assertMutable();
-
-        let count = 0;
-        const errors: unknown[] = [];
-
-        this.runQuery(
+        return applyQuerySelection(
             binding,
-            (entity: Entity) => {
-                try {
-                    action(entity);
-                    count++;
-                } catch (error) {
-                    if (!continueCleanup) {
-                        throw error;
-                    }
-
-                    errors.push(error);
-                }
-            },
-            false,
-            false,
             predicate,
+            action,
+            continueCleanup,
+            this.querySelectionHost,
         );
-
-        if (errors.length) {
-            throw new AggregateError(errors, 'Query batch cleanup failed');
-        }
-
-        return count;
     }
 
     setResource<T>(def: ResourceDef<T>, value: NoInfer<T>, owned = true): void {
-        this.assertOpen();
-
-        if (
-            def.stableId !== undefined &&
-            (!def.stableId ||
-                [...this.resources.values()].some((e) => {
-                    return e.def.key !== def.key && e.def.stableId === def.stableId;
-                }))
-        ) {
-            throw new Error('Duplicate/empty resource stable ID');
-        }
-
-        const old = this.resources.get(def.key);
-
-        if (old && old.value === value && old.owned === owned) {
-            return;
-        }
-
-        this.deleteResource(def);
-
-        const entry: ResourceEntry = {
-            def,
-            value,
-            owned,
-            remove: () => {
-                if (entry.owned) {
-                    this.invoke(() => {
-                        return def.onDelete?.(entry.value as T);
-                    });
-                }
-            },
-            write: (ctx) => {
-                return def.codec
-                    ? this.invoke(() => {
-                          return def.codec!.write(entry.value as T, ctx);
-                      })
-                    : flat(entry.value, entry.value);
-            },
-            read: (data, ctx) => {
-                return def.codec
-                    ? this.invoke(() => {
-                          return def.codec!.read(data, ctx);
-                      })
-                    : flat(data, entry.value);
-            },
-            replace: (data) => {
-                this.resources.delete(def.key);
-                entry.remove();
-                this.setResource(def, data as T, owned);
-            },
-        };
-
-        this.resources.set(def.key, entry);
-
-        if (owned) {
-            try {
-                this.invoke(() => {
-                    return def.onAdd?.(value);
-                });
-            } catch (error) {
-                this.resources.delete(def.key);
-
-                try {
-                    entry.remove();
-                } catch (cleanup) {
-                    throw new AggregateError(
-                        [error, cleanup],
-                        'Resource OnAdd rollback failed',
-                    );
-                }
-
-                throw error;
-            }
-        }
+        this.resources.set(def, value, owned);
     }
 
     getResource<T>(def: ResourceDef<T>): T {
-        this.assertOpen();
-
-        if (!this.resources.has(def.key)) {
-            throw new Error('Resource absent');
-        }
-
-        return this.resources.get(def.key)!.value as T;
+        return this.resources.get(def);
     }
 
     tryGetResource<T>(def: ResourceDef<T>): T | undefined {
-        this.assertOpen();
-
-        return this.resources.get(def.key)?.value as T | undefined;
+        return this.resources.tryGet(def);
     }
 
     deleteResource<T>(def: ResourceDef<T>): boolean {
-        const e = this.resources.get(def.key);
-
-        if (!e) {
-            return false;
-        }
-
-        this.resources.delete(def.key);
-        e.remove();
-
-        return true;
+        return this.resources.delete(def);
     }
-
     sendEvent<T>(def: EventDef<T>, value: NoInfer<T>): void {
         this.assertOpen();
         this.invoke(() => {
@@ -2315,16 +2187,12 @@ export class World {
                 });
             },
             resolveOwnedResource: (stableId) => {
-                const entry = [...this.resources.values()].find((value) => {
-                    return value.owned && value.def.stableId === stableId;
-                });
+                const entry = this.resources.findOwnedStableId(stableId);
 
                 return entry ? { handle: entry, read: entry.read } : undefined;
             },
             countOwnedStableResources: () => {
-                return [...this.resources.values()].filter((entry) => {
-                    return entry.owned && entry.def.stableId;
-                }).length;
+                return this.resources.countOwnedStableIds();
             },
         });
         const {
@@ -2499,10 +2367,9 @@ export class World {
             return this.reset();
         });
 
-        for (const [key, resource] of this.resources) {
-            this.resources.delete(key);
+        for (const [, resource] of this.resources.entries()) {
             run(() => {
-                return resource.remove();
+                return this.resources.delete(resource.def);
             });
         }
 

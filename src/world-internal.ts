@@ -1,9 +1,4 @@
-import type {
-    CodecContext,
-    DescriptorBase,
-    EntityGID,
-    RelationDef,
-} from './descriptors.js';
+import type { CodecContext, EntityGID, RelationDef } from './descriptors.js';
 import type { EntityTypeDef } from './query-filters.js';
 import type { Entity } from './entity.js';
 import type { Query } from './query.js';
@@ -92,22 +87,6 @@ export interface BoundFilter {
     word(index: number): number;
 
     test(entity: Entity): boolean;
-}
-
-export interface ResourceEntry {
-    readonly def: DescriptorBase;
-
-    value: unknown;
-
-    readonly owned: boolean;
-
-    remove(): void;
-
-    write(ctx: CodecContext): unknown;
-
-    read(value: unknown, ctx: CodecContext): unknown;
-
-    replace(value: unknown): void;
 }
 
 /** Indexed storage without a Map lookup on each component read. */
