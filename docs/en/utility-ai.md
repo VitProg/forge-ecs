@@ -1,5 +1,7 @@
 # Utility AI
 
+[Changelog](changelog/utility-ai.md)
+
 `@forge-ecs/utility-ai` adds typed utility-based action selection to a ForgeECS world. It evaluates actions independently inside one or more channels, applies decisions, and runs each active action through `enter`, `update`, and `exit` hooks.
 
 A channel represents one concern. For example, movement can choose between patrol and pursuit while combat chooses between firing and holding fire. Each channel has one active action. This package is an action scheduler, not a behavior tree, GOAP planner, or visual graph editor.

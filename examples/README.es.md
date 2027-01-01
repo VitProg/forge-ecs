@@ -1,5 +1,7 @@
 # Ejemplos ejecutables
 
+[Historial de cambios](CHANGELOG.es.md)
+
 Son pequeños programas TypeScript que muestran la API pública de ForgeECS. Cada archivo se ejecuta por separado y comprueba su resultado principal y algunos contratos de seguridad.
 
 Para ejecutar todos los ejemplos desde la raíz del repositorio:

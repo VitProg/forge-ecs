@@ -1,5 +1,7 @@
 # Cinemática inversa 2D
 
+[Historial de cambios](changelog/ik.md)
+
 `@forge-ecs/ik` es una biblioteca TypeScript independiente para cadenas 2D de tamaño fijo. Incluye un solver de tipo FABRIK con límites articulares y no depende de Forge ECS ni de un motor de renderizado.
 
 ## Uso básico

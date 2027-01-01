@@ -69,3 +69,14 @@ The primary domain serves this complete static output directly through the
 existing Caddy gateway. ForgeECS does not require separate application containers.
 See [the static hosting guide](../deploy/docs/README.md) for routing, two-release
 retention, verification and rollback.
+
+## Release history
+
+The Changelog navigation and each package guide link to localized release pages
+under `docs/<language>/changelog/`. Core and workspace package pages include their
+corresponding `CHANGELOG*.md` files at build time, so publishing updated notes
+does not require copying them into website pages. Keep the latest-version links
+in `docs/<language>/changelog.md` aligned when preparing a release.
+
+DevTools is maintained in a separate repository. Update its two localized release
+pages from that repository when integrating a DevTools release.

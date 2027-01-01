@@ -1,5 +1,7 @@
 # Reglas ESLint para ForgeECS
 
+[Historial de cambios](changelog/eslint-plugin.md)
+
 [← Guía de usuario](index.md)
 
 Las comprobaciones estáticas ayudan a detectar algunos errores de ForgeECS antes de ejecutar el programa. @forge-ecs/eslint-plugin admite la configuración flat de ESLint 10 y analiza la sintaxis de JavaScript y TypeScript. Complementa TypeScript y las protecciones de ForgeECS en ejecución, pero no las sustituye.

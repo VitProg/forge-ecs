@@ -1,5 +1,7 @@
 # @forge-ecs/utility-ai
 
+[Historial de cambios](CHANGELOG.es.md)
+
 Selección tipada de acciones basada en Utility AI para ForgeECS. El paquete evalúa acciones de forma independiente en uno o varios canales, aplica decisiones y ejecuta los hooks `enter`, `update` y `exit` de cada acción activa.
 
 Los canales permiten que un agente atienda varias preocupaciones. Puede patrullar o perseguir en movimiento y, de forma independiente, disparar o mantener el fuego en combate. Las acciones son descriptores tipados. Esto es un planificador de acciones, no un behavior tree, planificador GOAP ni editor visual de grafos.

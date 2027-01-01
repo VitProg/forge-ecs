@@ -1,5 +1,7 @@
 # Spatial Index
 
+[Changelog](changelog/spatial.md)
+
 `@forge-ecs/spatial` adds a 2D uniform hash grid for finding nearby enemies, pickups, or other point-like entities. The package is bound to one `World`, reads position data from a typed component, and stores generation-safe entity identities.
 
 ## Install

@@ -2,8 +2,6 @@
 
 ## 0.2.2 — 2027-01-01
 
-# Pixi 3D 0.2.2
-
 - Add a lazy inspection-highlight controller for direct meshes and leased batch instances. The cyan contour and soft outer layers respect scene depth.
 - Expose the controller through rendering contexts and `createPixi3DInspectionHighlight(parent)` for custom renderers. It follows current matrices and releases diagnostic resources when inspection ends.
 - Preserve application materials and shared geometry. Unsupported planar, deformed, billboarded, sheared or transparent targets retain the caller's bounds highlight.

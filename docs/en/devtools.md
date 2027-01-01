@@ -1,5 +1,7 @@
 # ForgeECS DevTools
 
+[Changelog](changelog/devtools.md) · [Pixi adapter changelog](changelog/devtools-pixi.md)
+
 [Русский](/ru/devtools) · [Español](/es/devtools)
 
 ForgeECS DevTools is a read-only Chrome DevTools panel for inspecting worlds, entities, queries, resources, state, events and systems. It has two parts: a Chrome extension and the optional `@forge-ecs/devtools` development adapter in your application. Installing the extension alone does not expose a world.

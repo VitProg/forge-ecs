@@ -1,5 +1,7 @@
 # @forge-ecs/spatial
 
+[Historial de cambios](CHANGELOG.es.md)
+
 Una pequeña cuadrícula hash uniforme 2D para encontrar enemigos, objetos u otras entidades puntuales cercanas en un mundo ForgeECS.
 
 ## Instalación

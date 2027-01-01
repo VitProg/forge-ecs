@@ -1,5 +1,7 @@
 # ESLint rules for ForgeECS
 
+[Changelog](changelog/eslint-plugin.md)
+
 [← User guide](index.md)
 
 Static checks can catch several mistakes in ForgeECS code before a program runs. @forge-ecs/eslint-plugin targets ESLint 10 flat config and checks JavaScript and TypeScript syntax. It complements TypeScript and ForgeECS runtime guards. It does not replace either one.

@@ -1,5 +1,7 @@
 # Utility AI
 
+[Historial de cambios](changelog/utility-ai.md)
+
 `@forge-ecs/utility-ai` añade selección tipada de acciones basada en utilidad a un mundo ForgeECS. Evalúa acciones de forma independiente en uno o varios canales, aplica decisiones y ejecuta los hooks `enter`, `update` y `exit` de cada acción activa.
 
 Un canal representa una preocupación. El movimiento puede elegir patrullar o perseguir y el combate puede elegir disparar o mantener el fuego. Cada canal tiene una acción activa. Es un planificador de acciones, no un behavior tree, planificador GOAP ni editor visual de grafos.

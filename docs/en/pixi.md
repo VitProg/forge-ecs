@@ -1,5 +1,7 @@
 # PixiJS 2D views for ForgeECS
 
+[Changelog](changelog/pixi.md)
+
 `@forge-ecs/pixi` connects ForgeECS entities to PixiJS 8 `Container` and `Sprite` roots. It creates one root for each entity that has a `PixiVisual`, keeps its transform and visibility in sync with ECS data, forwards pointer-selection requests, and releases the root with the entity's lifecycle.
 
 Install the package with its peers from the workspace root:

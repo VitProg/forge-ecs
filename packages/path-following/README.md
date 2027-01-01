@@ -1,5 +1,7 @@
 # @forge-ecs/path-following
 
+[Changelog](CHANGELOG.md)
+
 Prepared line and circular-arc paths with distance-based ForgeECS execution. Path geometry is copied and frozen by `preparePath`, so callers can reuse the same prepared path across entities and worlds.
 
 ```ts

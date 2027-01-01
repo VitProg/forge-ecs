@@ -1,5 +1,7 @@
 # @forge-ecs/spatial
 
+[Changelog](CHANGELOG.md)
+
 A small 2D uniform hash grid for finding nearby enemies, pickups, or other point-like entities in a ForgeECS world.
 
 ## Install

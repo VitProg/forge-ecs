@@ -1,5 +1,7 @@
 # @forge-ecs/pixi-3d
 
+[Changelog](CHANGELOG.md)
+
 `@forge-ecs/pixi-3d` connects ForgeECS entities to PixiJS 3D display objects. The bridge keeps game data in ECS components and creates or updates a Pixi root for each visual entity.
 
 ## Mental model

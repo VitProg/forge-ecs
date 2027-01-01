@@ -1,5 +1,7 @@
 # Separación de grupos
 
+[Historial de cambios](changelog/crowd.md)
+
 Ayuda a entidades cercanas a caminar juntas y mantener posiciones estables de espera. Utiliza el índice espacial compartido y Position numérico para peatones, colas y evasión local.
 
 ## Instalación

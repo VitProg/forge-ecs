@@ -1,5 +1,7 @@
 # @forge-ecs/pixi-3d
 
+[Historial de cambios](CHANGELOG.es.md)
+
 `@forge-ecs/pixi-3d` conecta las entidades de ForgeECS con los objetos 3D de PixiJS. Los datos del juego permanecen en componentes ECS y el adaptador crea o actualiza raíces de escena PixiJS para las entidades visuales.
 
 ## Modelo mental

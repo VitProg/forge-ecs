@@ -1,5 +1,7 @@
 # @forge-ecs/pixi
 
+[Changelog](CHANGELOG.md)
+
 Version 0.2.1 of `@forge-ecs/pixi` connects ForgeECS 0.5 entities to PixiJS 8 `Container` and `Sprite` roots. Give an entity a factory descriptor, and the feature creates its display root, synchronizes its transform and visibility, forwards pointer-selection requests, and cleans it up with the entity lifecycle. It also exposes a runtime rendering context for optional diagnostic integrations.
 
 ## Install

@@ -1,5 +1,7 @@
 # ForgeECS User Guide
 
+[Changelog](changelog/core.md)
+
 ForgeECS is a TypeScript library for game logic and simulations. Model characters, projectiles, and items as entities with components such as position, velocity, and health. Systems apply your rules to the entities that carry the data they need.
 
 Use ForgeECS when you want to keep application data and behavior organized while leaving rendering and the main loop in control of your host. For example, ForgeECS can update positions while PixiJS draws corresponding sprites. ForgeECS does not include a ready-made PixiJS adapter. This guide covers API **0.5.0**.

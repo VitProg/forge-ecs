@@ -1,5 +1,7 @@
 # ForgeECS
 
+[Historial de cambios](CHANGELOG.es.md)
+
 Una biblioteca ECS tipada para TypeScript. ECS ayuda a organizar juegos y simulaciones como mundos de entidades, donde los componentes almacenan datos y los sistemas actualizan las entidades que cumplen una consulta. Este enfoque resulta útil en juegos con muchos objetos que interactúan, simulaciones y otras aplicaciones que necesitan separar con claridad los datos del comportamiento.
 
 ForgeECS ofrece mundos, entidades, componentes, consultas, sistemas, features, eventos, estado y relaciones. Se ocupa de la lógica de la aplicación, mientras que la aplicación anfitriona controla el renderizado y el bucle principal. Por ejemplo, un juego hecho con PixiJS puede guardar la posición y la velocidad en ForgeECS, actualizarlas en un sistema y copiar las posiciones resultantes a los sprites de PixiJS desde su propio bucle de fotogramas. ForgeECS no incluye un adaptador para PixiJS.

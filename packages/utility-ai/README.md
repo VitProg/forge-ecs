@@ -1,5 +1,7 @@
 # @forge-ecs/utility-ai
 
+[Changelog](CHANGELOG.md)
+
 Typed utility-based action selection for ForgeECS. It evaluates actions independently in one or more channels, applies decisions, and runs each active action through `enter`, `update`, and `exit` hooks.
 
 Use channels for concurrent concerns. An agent can patrol or pursue in its movement channel while independently choosing to fire or hold fire in combat. Actions are plain typed descriptors. The package is a small action scheduler, not a behavior tree, GOAP planner, or visual graph editor.

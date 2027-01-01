@@ -1,5 +1,7 @@
 # Movement
 
+[Changelog](changelog/movement.md)
+
 Shared components and systems for moving objects in a two-dimensional plane. Use it for particles, characters, and other entities that move by velocity, independently of a rendering engine.
 
 ## Install

@@ -1,5 +1,7 @@
 # @forge-ecs/movement
 
+[Changelog](CHANGELOG.md)
+
 Numeric 2D movement components and composable systems for ForgeECS. Coordinates use the XY plane. Rotation angles are radians.
 
 ```ts

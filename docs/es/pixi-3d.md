@@ -1,5 +1,7 @@
 # Vistas Pixi 3D
 
+[Historial de cambios](changelog/pixi-3d.md)
+
 `@forge-ecs/pixi-3d` conecta las entidades de ForgeECS con objetos 3D de PixiJS. Los componentes ECS guardan los datos del juego. La feature crea una raíz Pixi desde la factory `Pixi3DVisual` de cada entidad visual y sincroniza esa raíz con sus datos.
 
 ## Instalación

@@ -1,5 +1,7 @@
 # Índice espacial
 
+[Historial de cambios](changelog/spatial.md)
+
 `@forge-ecs/spatial` añade una cuadrícula hash uniforme 2D para encontrar enemigos, objetos y otras entidades puntuales cercanas. El paquete se vincula a un `World`, lee coordenadas desde un componente tipado y conserva identidades de entidad seguras frente a reutilización de generaciones.
 
 ## Instalación

@@ -1,5 +1,7 @@
 # Seguimiento de rutas
 
+[Historial de cambios](changelog/path-following.md)
+
 Mueve una entidad por una ruta preparada con tramos rectos y arcos circulares. Resulta útil para vehículos, recorridos sobre raíles y objetos que deben seguir las curvas con precisión.
 
 ## Instalación

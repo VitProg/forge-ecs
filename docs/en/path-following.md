@@ -1,5 +1,7 @@
 # Path following
 
+[Changelog](changelog/path-following.md)
+
 Moves an entity along a prepared path made of straight sections and circular arcs. Useful for traffic, rail movement, and objects that must follow turns precisely.
 
 ## Install

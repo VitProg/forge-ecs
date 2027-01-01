@@ -1,5 +1,7 @@
 # ForgeECS DevTools
 
+[История изменений](changelog/devtools.md) · [История Pixi-адаптера](changelog/devtools-pixi.md)
+
 ForgeECS DevTools показывает зарегистрированные миры приложения в Chrome DevTools. Для работы нужны расширение Chrome и development-адаптер в приложении. Панель доступна только для чтения.
 
 ## Инспекция Pixi

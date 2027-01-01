@@ -1,5 +1,7 @@
 # @forge-ecs/crowd
 
+[История изменений](CHANGELOG.ru.md)
+
 Локальное разведение движущихся сущностей для ForgeECS. Пакет читает общий числовой `Position` из `@forge-ecs/movement` и использует переиспользуемый broadphase-буфер `@forge-ecs/spatial`.
 
 ## Установка

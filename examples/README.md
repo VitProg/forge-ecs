@@ -1,5 +1,7 @@
 # Runnable examples
 
+[Changelog](CHANGELOG.md)
+
 These small TypeScript programs exercise the public ForgeECS API. Each file is an independent Node.js program with runtime assertions for its main result and selected safety contracts.
 
 Run every example from the repository root with:

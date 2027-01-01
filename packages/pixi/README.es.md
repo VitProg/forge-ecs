@@ -1,5 +1,7 @@
 # @forge-ecs/pixi
 
+[Historial de cambios](CHANGELOG.es.md)
+
 La versión 0.2.1 de `@forge-ecs/pixi` conecta entidades ForgeECS 0.5 con raíces `Container` y `Sprite` de PixiJS 8. Asigna un descriptor de fábrica a la entidad y la feature creará su raíz, sincronizará transformación y visibilidad, enviará solicitudes de selección con el puntero y limpiará el objeto junto con el ciclo de vida de la entidad. El paquete también expone un contexto runtime de render para integraciones de diagnóstico opcionales.
 
 ## Instalación

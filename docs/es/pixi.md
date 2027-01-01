@@ -1,5 +1,7 @@
 # Vistas 2D de PixiJS para ForgeECS
 
+[Historial de cambios](changelog/pixi.md)
+
 `@forge-ecs/pixi` conecta las entidades ForgeECS con raíces `Container` y `Sprite` de PixiJS 8. Para cada entidad con `PixiVisual`, el paquete crea una raíz, sincroniza su transformación y visibilidad con ECS, envía solicitudes de selección con el puntero y libera la vista junto con el ciclo de vida de la entidad.
 
 Instala el paquete y sus dependencias peer desde la raíz del workspace:

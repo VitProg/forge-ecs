@@ -1,5 +1,7 @@
 # 2D inverse kinematics
 
+[Changelog](changelog/ik.md)
+
 `@forge-ecs/ik` is a standalone TypeScript math package for fixed-size 2D chains. It provides a constraint-aware FABRIK-style solver without a dependency on Forge ECS or a renderer.
 
 ## Basic use

@@ -61,9 +61,13 @@ function sidebar(language: Language) {
                 return {
                     text: pageTitle(language, file),
                     link: `${prefix}${file}`,
-                    ...(file === 'devtools' ? {
-                        items: [{ text: pageTitle(language, 'devtools-privacy'), link: `${prefix}devtools-privacy` }],
-                    } : {}),
+                    items: [
+                        { text: tr.changelog, link: `${prefix}changelog/${file}` },
+                        ...(file === 'devtools' ? [
+                            { text: 'DevTools Pixi', link: `${prefix}changelog/devtools-pixi` },
+                            { text: pageTitle(language, 'devtools-privacy'), link: `${prefix}devtools-privacy` },
+                        ] : []),
+                    ],
                 };
             }),
         },
@@ -90,6 +94,18 @@ function sidebar(language: Language) {
                 { text: pageTitle(language, 'showcase/city'), link: `${prefix}showcase/city` },
                 { text: pageTitle(language, 'showcase/cubes'), link: `${prefix}showcase/cubes` },
                 { text: pageTitle(language, 'showcase/nbody'), link: `${prefix}showcase/nbody` },
+            ],
+        },
+        {
+            text: tr.changelog,
+            collapsed: false,
+            link: `${prefix}changelog`,
+            items: [
+                { text: tr.changelog, link: `${prefix}changelog` },
+                ...['core', 'movement', 'path-following', 'spatial', 'crowd', 'pixi', 'pixi-3d', 'utility-ai', 'ik', 'eslint-plugin', 'examples', 'devtools', 'devtools-pixi'].map((name) => ({
+                    text: `@forge-ecs/${name}`,
+                    link: `${prefix}changelog/${name}`,
+                })),
             ],
         },
         {

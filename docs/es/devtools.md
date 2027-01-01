@@ -1,5 +1,7 @@
 # Guía de ForgeECS DevTools
 
+[Historial de cambios](changelog/devtools.md) · [Historial del adaptador Pixi](changelog/devtools-pixi.md)
+
 El panel de Chrome inspecciona mundos ForgeECS registrados explícitamente. Es de solo lectura y funciona con el adaptador de desarrollo en la página.
 
 ## Inspección de Pixi

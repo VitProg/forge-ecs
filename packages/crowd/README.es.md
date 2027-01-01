@@ -1,5 +1,7 @@
 # @forge-ecs/crowd
 
+[Historial de cambios](CHANGELOG.es.md)
+
 Separación local de movimiento para ForgeECS. Lee el `Position` numérico compartido de `@forge-ecs/movement` y usa el buffer broadphase reutilizable de `@forge-ecs/spatial`.
 
 ## Instalación

@@ -1,5 +1,7 @@
 # Movimiento
 
+[Historial de cambios](changelog/movement.md)
+
 Componentes y sistemas compartidos para mover objetos en un plano bidimensional. Sirve para partículas, personajes y otras entidades que se desplazan por velocidad, sin depender del motor gráfico.
 
 ## Instalación

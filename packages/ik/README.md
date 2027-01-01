@@ -1,5 +1,7 @@
 # @forge-ecs/ik
 
+[Changelog](CHANGELOG.md)
+
 A small TypeScript library for fixed-size, constraint-aware 2D inverse kinematics. It uses a FABRIK-style backward/forward solver and has no runtime dependency on Forge ECS, PixiJS, or a rendering engine.
 
 ## Install

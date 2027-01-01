@@ -1,5 +1,7 @@
 # @forge-ecs/path-following
 
+[Historial de cambios](CHANGELOG.es.md)
+
 Rutas preparadas de segmentos rectos y arcos circulares con ejecución ECS por distancia. `preparePath` copia y congela la geometría, de modo que una ruta preparada se puede compartir entre entidades y mundos.
 
 Los ángulos usan radianes en el plano XY. El barrido del arco puede ser positivo o negativo. Los segmentos consecutivos deben coincidir dentro de una tolerancia relativa. `samplePath` limita la distancia y devuelve la posición con una tangente unitaria hacia delante.

@@ -1,5 +1,7 @@
 # Crowd separation
 
+[Changelog](changelog/crowd.md)
+
 Helps nearby entities move alongside each other and keep stable waiting positions. It uses the shared spatial index and numeric Position for pedestrians, queues, and local avoidance.
 
 ## Install

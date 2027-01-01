@@ -1,5 +1,7 @@
 # @forge-ecs/crowd
 
+[Changelog](CHANGELOG.md)
+
 World-bound local movement separation for ForgeECS. It reads the shared numeric `Position` from `@forge-ecs/movement` and uses `@forge-ecs/spatial` for reusable broadphase candidate queries.
 
 ## Install

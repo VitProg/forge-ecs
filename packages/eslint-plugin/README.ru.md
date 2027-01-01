@@ -1,5 +1,7 @@
 # @forge-ecs/eslint-plugin
 
+[История изменений](CHANGELOG.ru.md)
+
 Правила ESLint для проектов на [ForgeECS](https://github.com/VitProg/forge-ecs). Плагин рассчитан на ESLint 10 с flat config и поддерживает синтаксис JavaScript и TypeScript через parser ESLint.
 
 ## Установка

@@ -1,5 +1,7 @@
 # Pixi 3D views
 
+[Changelog](changelog/pixi-3d.md)
+
 `@forge-ecs/pixi-3d` connects ForgeECS entities to PixiJS 3D objects. ECS components hold gameplay data. A feature creates a Pixi display root from each entity's `Pixi3DVisual` factory and keeps that root synchronized with the entity.
 
 ## Install

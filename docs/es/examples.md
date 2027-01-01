@@ -1,5 +1,7 @@
 # Ejemplos
 
+[Historial de cambios](changelog/examples.md)
+
 Explora 17 programas pequeños y autocontenidos sobre conceptos individuales de ForgeECS. Para demostraciones de mayor escala, visita [Proyectos destacados](showcase.md).
 
 Para paquetes opcionales, consulta [Utility AI](utility-ai.md) y el [índice espacial](spatial.md) para buscar entidades puntuales cercanas.

@@ -1,5 +1,7 @@
 # @forge-ecs/ik
 
+[Historial de cambios](CHANGELOG.es.md)
+
 Una pequeña biblioteca TypeScript para cinemática inversa 2D con cadenas de tamaño fijo y límites angulares. Usa un solver iterativo de tipo FABRIK y no depende en tiempo de ejecución de Forge ECS, PixiJS ni de un motor de renderizado.
 
 ## Instalación
