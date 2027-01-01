@@ -17,3 +17,15 @@ Versiones publicadas de Core y los paquetes opcionales. Selecciona un paquete pa
 | [`@forge-ecs/examples`](changelog/examples.md)             | [0.2.0](changelog/examples.md)       | [Guía](examples.md)       |
 | [`@forge-ecs/devtools`](changelog/devtools.md)             | [0.2.0](changelog/devtools.md)       | [Guía](devtools.md)       |
 | [`@forge-ecs/devtools-pixi`](changelog/devtools-pixi.md)   | [0.2.0](changelog/devtools-pixi.md)  | [Guía](devtools.md)       |
+
+## Paquetes sin publicar
+
+La versión 0.1.0 está preparada en el repositorio y aún no se ha publicado.
+
+| Paquete | Versión | Documentación |
+| --- | --- | --- |
+| [`@forge-ecs/goap`](changelog/goap.md) | [0.1.0](changelog/goap.md) | [Guía](goap.md) |
+| [`@forge-ecs/grid`](changelog/grid.md) | [0.1.0](changelog/grid.md) | [Guía](grid.md) |
+| [`@forge-ecs/inventory`](changelog/inventory.md) | [0.1.0](changelog/inventory.md) | [Guía](inventory.md) |
+| [`@forge-ecs/jobs`](changelog/jobs.md) | [0.1.0](changelog/jobs.md) | [Guía](jobs.md) |
+| [`@forge-ecs/path-finding`](changelog/path-finding.md) | [0.1.0](changelog/path-finding.md) | [Guía](path-finding.md) |

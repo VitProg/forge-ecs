@@ -1,6 +1,6 @@
 # Static hosting with Caddy
 
-The documentation and City, Cubes, and N-body demos are one static website.
+The documentation and City, Cubes, N-body, and Settlement demos are one static website.
 The existing Caddy gateway serves files directly; no ForgeECS nginx service,
 Compose project, application image, or server-side package install is required.
 The gateway itself may run on the host or in an existing shared container.
@@ -48,7 +48,7 @@ that mount. The supplied include expects that mount at `/srv/sites/forge-ecs`.
 5. Validate the complete Caddy configuration before reloading it. A containerized
    gateway can run `caddy validate` and `caddy reload` via `docker exec`; do not
    restart the shared container or alter other sites.
-6. Check public EN/RU/ES pages, all three demos, JS/CSS MIME types, redirects,
+6. Check public EN/RU/ES pages, all demos, JS/CSS MIME types, redirects,
    actual 404 responses, scene controls and DevTools renderer discovery.
 7. Remove superseded releases only after acceptance, retaining `previous`.
 

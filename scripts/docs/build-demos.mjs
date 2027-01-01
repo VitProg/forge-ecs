@@ -33,7 +33,7 @@ for (let index = 0; index < args.length; index += 1) {
 
         if (separator < 1 || !Object.hasOwn(registry, id)) {
             throw new Error(
-                'Expected --source <cubes|city|nbody>=<repository-directory>',
+                'Expected --source <cubes|city|nbody|settlement>=<repository-directory>',
             );
         }
 

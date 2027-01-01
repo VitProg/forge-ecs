@@ -1,7 +1,7 @@
 # Building the documentation website
 
-The website contains the three demos directly in the VitePress layout. Their
-source stays in the Cubes, N-body and City repositories. `demo-sources.json` pins
+The website contains the demos directly in the VitePress layout. Their
+source stays in the Cubes, N-body, City and Settlement repositories. `demo-sources.json` pins
 an exact commit for each demo; the site never builds a moving branch implicitly.
 
 ## Production build
@@ -23,7 +23,7 @@ checkouts and dependencies are removed after the build. They are never deployed.
 before building. Changing a pinned revision requires rebuilding demo assets.
 
 The result includes the documentation, `/showcase/city`, `/showcase/cubes`,
-`/showcase/nbody`, the native modules, and standalone `/demos/<name>/` pages.
+`/showcase/nbody`, `/showcase/settlement`, the native modules, and standalone `/demos/<name>/` pages.
 It can be served as one static directory by Caddy or another static web server.
 
 For a project subpath, set `VITEPRESS_BASE` (for example `/forge-ecs/`). Both
@@ -39,7 +39,8 @@ To build from local clean checkouts at the pinned commits:
 corepack pnpm site:demos --skip-install \
   --source cubes=/path/to/forge-ecs-cubes \
   --source nbody=/path/to/forge-ecs-nbody \
-  --source city=/path/to/forge-ecs-city
+  --source city=/path/to/forge-ecs-city \
+  --source settlement=/path/to/forge-ecs-settlement
 ```
 
 Omit `--skip-install` to install dependencies using the frozen lockfiles.

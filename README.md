@@ -46,6 +46,14 @@ The Core modularization on this branch is complete at checkpoint `abd9e0a`. Quer
 - [`@forge-ecs/spatial`](packages/spatial/README.md) provides 2D point-center proximity queries.
 - [`@forge-ecs/ik`](packages/ik/README.md) provides a standalone, constraint-aware 2D FABRIK solver.
 
+The following packages are prepared in the repository as 0.1.0 and have not yet been published.
+
+- [`@forge-ecs/goap`](packages/goap/README.md) — Goal-oriented action planning.
+- [`@forge-ecs/grid`](packages/grid/README.md) — Grid occupancy and spatial queries.
+- [`@forge-ecs/inventory`](packages/inventory/README.md) — Inventory and resource reservations.
+- [`@forge-ecs/jobs`](packages/jobs/README.md) — Job queues and assignment.
+- [`@forge-ecs/path-finding`](packages/path-finding/README.md) — A* path finding on weighted graphs.
+
 ## Install
 
 Install the core package:

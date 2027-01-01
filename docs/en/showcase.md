@@ -11,6 +11,14 @@ ForgeECS City is an interactive 3D city simulation built with PixiJS 3D. ForgeEC
 - [Open the City demo](showcase/city.md)
 - [Browse the source repository](https://github.com/VitProg/forge-ecs-city)
 
+## Settlement
+
+![Settlement with a quarry and a patrol](/showcase/settlement.png)
+
+A settlement builds a bridge to the other island, then equips and trains five patrol members. GOAP reroutes work when a tree blocks the crossing. Workers keep supplying a furnace as harvested trees regrow.
+
+[Open Settlement](showcase/settlement.md)
+
 ## Lots of Cubes
 
 ![Lots of Cubes running in WebGPU with 1,000 cubes and live CPU timing metrics](/showcase/lots-of-cubes.jpg)

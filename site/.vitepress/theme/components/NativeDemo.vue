@@ -4,7 +4,7 @@ import { withBase } from 'vitepress';
 import sources from '../../../demo-sources.json';
 
 const props = withDefaults(
-    defineProps<{ demo: 'cubes' | 'city' | 'nbody'; locale?: 'en' | 'ru' | 'es' }>(),
+    defineProps<{ demo: 'cubes' | 'city' | 'nbody' | 'settlement'; locale?: 'en' | 'ru' | 'es' }>(),
     { locale: 'en' },
 );
 const messages = {
@@ -81,5 +81,9 @@ onBeforeUnmount(() => {
 }
 .native-demo > p {
     padding: 16px;
+}
+.native-demo :deep(.forge-settlement-demo .fs-header h2) {
+    padding: 0;
+    border: 0;
 }
 </style>

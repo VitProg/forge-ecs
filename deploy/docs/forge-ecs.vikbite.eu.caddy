@@ -7,6 +7,8 @@ forge-ecs.vikbite.eu {
 
     @city_legacy path /demos/city /demos/city/ /demos/city/index.html
     redir @city_legacy /showcase/city permanent
+    @settlement_legacy path /demos/settlement /demos/settlement/ /demos/settlement/index.html
+    redir @settlement_legacy /showcase/settlement permanent
     @cubes_legacy path /demos/cubes /demos/cubes/ /demos/cubes/index.html
     redir @cubes_legacy /showcase/cubes permanent
     @nbody_legacy path /demos/nbody /demos/nbody/ /demos/nbody/index.html
@@ -22,7 +24,7 @@ forge-ecs.vikbite.eu {
             redir @html_page /{re.trailing_page.1}{http.request.uri.prefixed_query} 308
         }
 
-        @assets path_regexp static_assets ^/(assets/|demos/(city|cubes|nbody)/(assets/|native/))
+        @assets path_regexp static_assets ^/(assets/|demos/(city|cubes|nbody|settlement)/(assets/|native/))
         handle @assets {
             @current_file file {
                 try_files {path}

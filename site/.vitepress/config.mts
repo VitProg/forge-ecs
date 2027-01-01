@@ -21,15 +21,15 @@ const exampleGroups = [
 const labels = {
     en: {
         start: 'Getting started', entities: 'Entities and data', queries: 'Queries', app: 'Application logic', state: 'State and persistence', reference: 'Architecture and reference', packages: 'Optional packages',
-        foundation: 'Foundations', query: 'Queries and data operations', examplesApp: 'Application logic', examplesState: 'State, persistence, and safety', guide: 'Guide', examples: 'Examples', references: 'References', showcase: 'Showcase', changelog: 'Changelog', language: 'Choose language',
+        foundation: 'Foundations', query: 'Queries and data operations', examplesApp: 'Application logic', examplesState: 'State, persistence, and safety', guide: 'Guide', examples: 'Examples', references: 'References', showcase: 'Showcase', changelog: 'Changelog', unpublished: 'Unpublished packages', language: 'Choose language',
     },
     es: {
         start: 'Primeros pasos', entities: 'Entidades y datos', queries: 'Consultas', app: 'Organización de la lógica', state: 'Estado y persistencia', reference: 'Arquitectura y referencia', packages: 'Paquetes opcionales',
-        foundation: 'Fundamentos', query: 'Consultas y operaciones de datos', examplesApp: 'Lógica de aplicación', examplesState: 'Estado, persistencia y seguridad', guide: 'Guía', examples: 'Ejemplos', references: 'Referencias', showcase: 'Proyectos destacados', changelog: 'Cambios', language: 'Elegir idioma',
+        foundation: 'Fundamentos', query: 'Consultas y operaciones de datos', examplesApp: 'Lógica de aplicación', examplesState: 'Estado, persistencia y seguridad', guide: 'Guía', examples: 'Ejemplos', references: 'Referencias', showcase: 'Proyectos destacados', changelog: 'Cambios', unpublished: 'Paquetes sin publicar', language: 'Elegir idioma',
     },
     ru: {
         start: 'Начало работы', entities: 'Сущности и данные', queries: 'Запросы', app: 'Организация логики', state: 'Состояние и сохранение', reference: 'Архитектура и справка', packages: 'Дополнительные пакеты',
-        foundation: 'Основы и данные', query: 'Запросы и операции с данными', examplesApp: 'Логика приложения', examplesState: 'Состояние, сохранение и безопасность', guide: 'Руководство', examples: 'Примеры', references: 'Справка', showcase: 'Большие примеры', changelog: 'История изменений', language: 'Выбрать язык',
+        foundation: 'Основы и данные', query: 'Запросы и операции с данными', examplesApp: 'Логика приложения', examplesState: 'Состояние, сохранение и безопасность', guide: 'Руководство', examples: 'Примеры', references: 'Справка', showcase: 'Большие примеры', changelog: 'История изменений', unpublished: 'Неопубликованные пакеты', language: 'Выбрать язык',
     },
 } as const;
 const exampleTitles = {
@@ -57,7 +57,7 @@ function sidebar(language: Language) {
         {
             text: tr.packages,
             collapsed: true,
-            items: ['movement', 'path-following', 'spatial', 'crowd', 'pixi', 'pixi-3d', 'utility-ai', 'ik', 'devtools'].map((file) => {
+            items: ['movement', 'grid', 'path-finding', 'path-following', 'spatial', 'crowd', 'pixi', 'pixi-3d', 'utility-ai', 'goap', 'jobs', 'inventory', 'ik', 'devtools'].map((file) => {
                 return {
                     text: pageTitle(language, file),
                     link: `${prefix}${file}`,
@@ -88,6 +88,7 @@ function sidebar(language: Language) {
             items: [
                 { text: pageTitle(language, 'showcase'), link: `${prefix}showcase` },
                 { text: pageTitle(language, 'showcase/city'), link: `${prefix}showcase/city` },
+                { text: pageTitle(language, 'showcase/settlement'), link: `${prefix}showcase/settlement` },
                 { text: pageTitle(language, 'showcase/cubes'), link: `${prefix}showcase/cubes` },
                 { text: pageTitle(language, 'showcase/nbody'), link: `${prefix}showcase/nbody` },
             ],
@@ -102,6 +103,14 @@ function sidebar(language: Language) {
                     text: `@forge-ecs/${name}`,
                     link: `${prefix}changelog/${name}`,
                 })),
+                {
+                    text: tr.unpublished,
+                    collapsed: true,
+                    items: ['goap', 'grid', 'inventory', 'jobs', 'path-finding'].map((name) => ({
+                        text: `@forge-ecs/${name}`,
+                        link: `${prefix}changelog/${name}`,
+                    })),
+                },
             ],
         },
         {

@@ -11,6 +11,14 @@ ForgeECS City es una simulación urbana 3D interactiva creada con PixiJS 3D. For
 - [Abrir la demo de City](showcase/city.md)
 - [Ver el repositorio del código fuente](https://github.com/VitProg/forge-ecs-city)
 
+## Asentamiento
+
+![Asentamiento con cantera y patrulla](/showcase/settlement.png)
+
+El asentamiento construye un puente a la otra isla. Después equipa y entrena a cinco patrulleros. GOAP reorganiza el trabajo cuando un árbol bloquea el paso. Los trabajadores siguen abasteciendo el horno mientras vuelve a crecer el bosque.
+
+[Abrir Asentamiento](showcase/settlement.md)
+
 ## Lots of Cubes
 
 ![Lots of Cubes ejecutándose con WebGPU, 1.000 cubos y métricas de CPU](/showcase/lots-of-cubes.jpg)

@@ -46,6 +46,14 @@ ForgeECS предоставляет миры, сущности, компонен
 - [`@forge-ecs/spatial`](packages/spatial/README.ru.md) предоставляет 2D-поиск ближайших точечных сущностей.
 - [`@forge-ecs/ik`](packages/ik/README.ru.md) предоставляет независимый 2D FABRIK solver с ограничениями суставов.
 
+Следующие пакеты подготовлены в репозитории в версии 0.1.0 и ещё не опубликованы.
+
+- [`@forge-ecs/goap`](packages/goap/README.ru.md) — Планирование действий по целям.
+- [`@forge-ecs/grid`](packages/grid/README.ru.md) — Занятость клеток и запросы к сетке.
+- [`@forge-ecs/inventory`](packages/inventory/README.ru.md) — Инвентарь и резервирование ресурсов.
+- [`@forge-ecs/jobs`](packages/jobs/README.ru.md) — Очередь и назначение заказов.
+- [`@forge-ecs/path-finding`](packages/path-finding/README.ru.md) — Поиск A* на взвешенном графе.
+
 ## Установка
 
 Установите основной пакет:

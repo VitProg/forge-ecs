@@ -10,5 +10,9 @@
     "city": {
         "repository": "VitProg/forge-ecs-city",
         "ref": "8fe1c5ee1bc73e260e9431bbd71a0832964d327d"
+    },
+    "settlement": {
+        "repository": "VitProg/forge-ecs-settlement",
+        "ref": "e9a841562156f0c222cbd44851e4804af942cb1e"
     }
 }

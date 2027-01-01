@@ -55,4 +55,6 @@ for (const [id, source] of Object.entries(sources)) {
     }
 }
 
-log(`Verified ${manifest.files.length} demo assets from all three pinned revisions.`);
+log(
+    `Verified ${manifest.files.length} demo assets from ${Object.keys(sources).length} pinned revisions.`,
+);

@@ -46,6 +46,14 @@ La modularización de Core en esta rama está completa en el checkpoint `abd9e0a
 - [`@forge-ecs/spatial`](packages/spatial/README.es.md) ofrece búsquedas 2D de entidades puntuales cercanas.
 - [`@forge-ecs/ik`](packages/ik/README.es.md) ofrece un solver FABRIK 2D independiente con límites articulares.
 
+Los siguientes paquetes están preparados en el repositorio como 0.1.0 y aún no se han publicado.
+
+- [`@forge-ecs/goap`](packages/goap/README.es.md) — Planificación de acciones orientada a objetivos.
+- [`@forge-ecs/grid`](packages/grid/README.es.md) — Ocupación y consultas de cuadrícula.
+- [`@forge-ecs/inventory`](packages/inventory/README.es.md) — Inventario y reservas de recursos.
+- [`@forge-ecs/jobs`](packages/jobs/README.es.md) — Colas y asignación de trabajos.
+- [`@forge-ecs/path-finding`](packages/path-finding/README.es.md) — Búsqueda A* en grafos ponderados.
+
 ## Instalación
 
 Instala el paquete principal:

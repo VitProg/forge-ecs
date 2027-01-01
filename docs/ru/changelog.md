@@ -17,3 +17,15 @@
 | [`@forge-ecs/examples`](changelog/examples.md)             | [0.2.0](changelog/examples.md)       | [Руководство](examples.md)       |
 | [`@forge-ecs/devtools`](changelog/devtools.md)             | [0.2.0](changelog/devtools.md)       | [Руководство](devtools.md)       |
 | [`@forge-ecs/devtools-pixi`](changelog/devtools-pixi.md)   | [0.2.0](changelog/devtools-pixi.md)  | [Руководство](devtools.md)       |
+
+## Неопубликованные пакеты
+
+Версия 0.1.0 подготовлена в репозитории и ещё не опубликована.
+
+| Пакет | Версия | Документация |
+| --- | --- | --- |
+| [`@forge-ecs/goap`](changelog/goap.md) | [0.1.0](changelog/goap.md) | [Руководство](goap.md) |
+| [`@forge-ecs/grid`](changelog/grid.md) | [0.1.0](changelog/grid.md) | [Руководство](grid.md) |
+| [`@forge-ecs/inventory`](changelog/inventory.md) | [0.1.0](changelog/inventory.md) | [Руководство](inventory.md) |
+| [`@forge-ecs/jobs`](changelog/jobs.md) | [0.1.0](changelog/jobs.md) | [Руководство](jobs.md) |
+| [`@forge-ecs/path-finding`](changelog/path-finding.md) | [0.1.0](changelog/path-finding.md) | [Руководство](path-finding.md) |
