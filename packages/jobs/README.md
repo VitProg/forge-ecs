@@ -2,13 +2,28 @@
 
 [English](https://forge-ecs.vikbite.eu/jobs) · [Русский](https://forge-ecs.vikbite.eu/ru/jobs) · [Español](https://forge-ecs.vikbite.eu/es/jobs)
 
-Jobs tracks typed work orders and assigns each order to one worker. A worker can hold one assignment per queue. The application decides which orders and workers are eligible, what priorities mean, and how to handle the resources used by a job.
+## Job queues for application work
 
-## Claim and reassign work
+Use Jobs when a simulation or service needs to track work orders and prevent two workers from claiming the same order. Each worker can hold one claim per queue. The application chooses eligible jobs and workers, priorities, execution, resource accounting and persistence. Jobs is synchronous and in memory.
 
-The root export runs without a browser or ForgeECS Core. It requires Node.js 22 or later. This example returns a repair order to the queue when the first drone loses contact.
+## When to use it
 
-To try a locally packed build in another project, install it with `npm install ./forge-ecs-jobs-0.1.1.tgz`. Install ForgeECS Core as well if you use the ECS adapter.
+Choose Jobs for explicit assignment and retry lifecycles. Use the root export for headless applications or any runtime without ECS. Add the separate ECS adapter when entity removal should release assignments automatically. For path planning, resource reservations or deciding what to do next, connect your own logic or use [Inventory](https://forge-ecs.vikbite.eu/inventory) and [GOAP](https://forge-ecs.vikbite.eu/goap).
+
+## Install
+
+Node.js 22 or later is required. Install the root package for a headless queue. Install Core as an optional peer when using the ECS adapter.
+
+```sh
+npm install @forge-ecs/jobs
+npm install @forge-ecs/jobs @forge-ecs/core
+```
+
+## Lifecycle
+
+An order starts as `queued`. `claim` moves it to `claimed` and returns a token. `complete` moves it to `completed`; `cancel` moves it to `cancelled` or back to `queued` when requeue is true. `discard` cancels a queued order. Terminal records are retained only within the history limit.
+
+## Headless example
 
 ```ts
 import { Jobs } from '@forge-ecs/jobs';
@@ -26,27 +41,31 @@ const replacement = jobs.claim(repair, 'drone-b');
 if (replacement) {
     jobs.complete(replacement);
 }
+
+console.log(jobs.status(repair));
 ```
 
-### Queue API
+## Queue API
 
-| API                               | Behavior                                                                                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new Jobs<T, WorkerId>(options?)` | Creates an independent queue. Payloads use `T`. Worker IDs are numbers by default and may also be strings.                                     |
-| `enqueue(data)`                   | Stores the payload and returns the numeric ID of a queued order.                                                                               |
-| `claim(jobId, workerId)`          | Returns a token for the assignment. Returns `null` if the order is missing or unavailable, or the worker already has a claim in this queue.    |
-| `isCurrent(token)`                | Checks whether the token is the original object for a currently active assignment.                                                             |
-| `complete(token)`                 | Closes the assignment with status `completed`. Returns `false` if the token is invalid.                                                        |
-| `cancel(token, requeue = false)`  | Closes the assignment with status `cancelled`, or returns the order to `queued` if `requeue` is true. Returns `false` if the token is invalid. |
-| `discard(jobId)`                  | Cancels a queued order. Returns `false` for missing orders and orders that have already left the queue.                                        |
-| `status(jobId)`                   | Returns `queued`, `claimed`, `completed`, `cancelled`, or `undefined` if the order is absent from the queue and its history.                   |
-| `snapshot()`                      | Lists known orders in enqueue order. Each record contains `id`, `data`, `status`, and `workerId`.                                              |
+| API | Behavior |
+| --- | --- |
+| `new Jobs<T, WorkerId>(options?)` | Creates an independent queue. `T` is the payload type; `WorkerId` defaults to `number` and can be `number \| string`. Invalid `historyLimit` throws `RangeError`. |
+| `enqueue(data): number` | Adds a queued order and returns its numeric ID. The payload is retained by reference. |
+| `claim(jobId, workerId): JobToken \| null` | Claims a queued order for an available worker. Returns `null` if the order is absent or not queued, or the worker already holds a claim. |
+| `isCurrent(token): boolean` | Checks the original token object against the active claim. |
+| `complete(token): boolean` | Closes the claim as `completed`. Returns `false` for an invalid or stale token. |
+| `cancel(token, requeue = false): boolean` | Closes the claim as `cancelled`, or returns it to `queued` with `true`. Releases the worker. Returns `false` for an invalid token. |
+| `discard(jobId): boolean` | Cancels an unclaimed queued order. Returns `false` for an absent or nonqueued order. |
+| `status(jobId): JobStatus \| undefined` | Returns the current status, or `undefined` if the record is absent or has expired from history. |
+| `snapshot(): readonly JobSnapshot[]` | Returns records in enqueue order with `id`, `data`, `status` and `workerId`. A closed claim retains its worker ID; a requeued order has `null`. |
 
-Retain the original token object for completion or cancellation. A copy, a token from another queue, and a token from a previous claim are invalid. Requeuing releases the worker and keeps the order's original position in the snapshot. Payloads are retained by reference. `historyLimit` accepts a nonnegative safe integer and defaults to `JOB_HISTORY_LIMIT` (64). A limit of 0 discards closed records immediately. Live orders are kept regardless of the history limit.
+## Types and token ownership
 
-## Bind assignments to ForgeECS entities
+`JobWorkerId` is `number | string`. `JobToken<WorkerId>` contains `jobId`, `workerId` and `assignment`. Retain the frozen token returned by `claim`; equality is by object identity. Copies, tokens from other queues and tokens from earlier claims are rejected even when their fields match. `JobStatus` is `queued | claimed | completed | cancelled`. `JobSnapshot<T, WorkerId>` describes a snapshot record. `JobsOptions` has `historyLimit`, a nonnegative safe integer defaulting to `JOB_HISTORY_LIMIT` (64). Zero removes closed records immediately. Live orders are never evicted by the history limit.
 
-`@forge-ecs/jobs/ecs` requires `@forge-ecs/core@^0.5.0`. Create the adapter before initializing the world. The adapter checks that an executor belongs to its world and releases its assignment when the entity is destroyed. It also releases tracked assignments on adapter or world disposal. Set `requeueOnRemove: false` to cancel those orders permanently.
+## ForgeECS adapter
+
+Import `createJobsEcs` from `@forge-ecs/jobs/ecs` and install `@forge-ecs/core@^0.5.0`. Create the adapter before `world.initialize()` so it can register its component and cleanup system. Provide a stable, unique `workerId(entity)` for the queue. Use adapter methods for its assignments and perform structural changes outside stable query callbacks.
 
 ```ts
 import { createWorld } from '@forge-ecs/core';
@@ -56,31 +75,41 @@ import { createJobsEcs } from '@forge-ecs/jobs/ecs';
 const world = createWorld();
 const jobs = new Jobs<{ part: string }>();
 const assignments = createJobsEcs(world, jobs, {
-    workerId: (entity) => {
-        return entity.id;
-    },
+    workerId: (entity) => entity.id,
 });
 
 world.initialize();
 
-const job = jobs.enqueue({ part: 'antenna' });
-const worker = world.newEntity();
-const token = assignments.claim(job, worker);
+try {
+    const job = jobs.enqueue({ part: 'antenna' });
+    const first = world.newEntity();
+    const token = assignments.claim(job, first);
 
-if (token) {
-    assignments.complete(token);
+    if (token) {
+        first.destroy();
+        const replacement = assignments.claim(job, world.newEntity());
+        if (replacement) {
+            assignments.complete(replacement);
+        }
+    }
+} finally {
+    world.dispose();
 }
-
-world.dispose();
 ```
 
-Supply a stable worker ID for each entity through `workerId`. The adapter's `claim(jobId, entity)` returns `null` for a stale or foreign entity, an unavailable order, a busy worker, or a disposed adapter. Use the adapter's `complete(token)` and `cancel(token, requeue?)` to close assignments it issued. Call these operations where ForgeECS allows structural changes, outside stable query callbacks. A cloned entity can take its own assignment.
+| API | Behavior |
+| --- | --- |
+| `createJobsEcs(world, queue, options): JobsEcs` | Connects one queue to a world. `JobsEcsOptions` requires `workerId` and accepts `requeueOnRemove` (default `true`). |
+| `claim(jobId, entity): JobToken \| null` | Claims for a live entity in that world. Returns `null` for a foreign or stale entity, a busy worker, an unavailable order or a disposed adapter. |
+| `complete(token): boolean` | Completes an assignment issued by this adapter and removes its entity marker. Returns `false` for an untracked or stale token. |
+| `cancel(token, requeue?): boolean` | Releases an adapter assignment. Explicit `true` requeues it; the default is `false`. Returns `false` for an untracked or stale token. |
+| `dispose(): void` | Releases only this adapter's tracked assignments. Safe to call repeatedly. Entity deletion and world disposal also release tracked claims, requeuing by default or cancelling when `requeueOnRemove` is `false`. |
 
-`assignments.dispose()` releases only assignments tracked by that adapter. Outstanding orders are requeued by default. The queue is synchronous and in memory. Application code selects the next order, executes it, and decides when to retry or persist work.
+The exported `JobsEcs<WorkerId>` and `JobsEcsOptions<WorkerId>` types describe the adapter. Cloned entities do not inherit claims. If a structural change is rejected, the adapter leaves the claim available for retry. Avoid closing adapter-owned tokens directly through the queue because the adapter also owns the entity marker.
 
-## Run the examples
+## Run repository examples
 
-The drone repair example reassigns work after an entity is removed. The warehouse example selects queued work by priority in a headless process.
+The drone repair example reassigns a job when its entity is destroyed. The warehouse example selects queued orders by application-defined priority.
 
 ```sh
 corepack pnpm install --frozen-lockfile
