@@ -32,3 +32,11 @@ docs/.vitepress/
 /bench/**/*.heapprofile
 /bench/**/*.heapsnapshot
 /bench/**/BenchmarkDotNet.Artifacts/
+
+# Private development notes belong only in the projects __local directory.
+/__local/
+/plans/
+/docs/CORE_MODULARIZATION_PLAN.ru.md
+/docs/DOCUMENTATION_COMPLETION_MATRIX.md
+/docs/NEXT_RELEASE_NOTES.md
+/packages/ik/PLAN.ru.md
