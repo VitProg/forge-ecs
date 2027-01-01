@@ -32,6 +32,7 @@ import type {
 import { Entity } from './entity.js';
 import { Query } from './query.js';
 import { IdStore } from './world-internal.js';
+import { WorldStoreRegistry } from './internal/world-store-registry.js';
 import type {
     BoundFilter,
     QueryBinding,
@@ -153,9 +154,7 @@ export class World {
 
     private readonly free: number[] = [];
 
-    private readonly stores = new Map<symbol, Store>();
-
-    private readonly runtimeStores: (Store | undefined)[] = [];
+    private readonly storeRegistry = new WorldStoreRegistry();
 
     private readonly queryBindings = new Map<string, QueryBinding>();
 
@@ -164,8 +163,6 @@ export class World {
     private structureVersion = 0;
 
     private stableDepth = 0;
-
-    private readonly stableTypes = new Map<string, Store>();
 
     private readonly inverse = new Map<symbol, Map<number, Set<number>>>();
 
@@ -220,7 +217,7 @@ export class World {
         }
 
         return {
-            descriptors: Array.from(this.stores.values(), (store) => {
+            descriptors: Array.from(this.storeRegistry.values(), (store) => {
                 return store.def;
             }),
             resources: [...resources.values()],
@@ -664,7 +661,7 @@ export class World {
 
         const errors: unknown[] = [];
 
-        for (const store of this.stores.values()) {
+        for (const store of this.storeRegistry.values()) {
             try {
                 this.deleteStore(id, store);
             } catch (e) {
@@ -672,7 +669,7 @@ export class World {
             }
         }
 
-        for (const store of this.stores.values()) {
+        for (const store of this.storeRegistry.values()) {
             if (store.def.kind !== 'relation') {
                 continue;
             }
@@ -731,7 +728,7 @@ export class World {
     registerValue<T extends object>(def: ComponentDef<T> | MultiDef<T>): void {
         this.assertMutable();
 
-        if (this.stores.has(def.key)) {
+        if (this.storeRegistry.has(def.key)) {
             return;
         }
 
@@ -783,7 +780,7 @@ export class World {
             def,
             bits: new Uint32Array(1),
             values,
-            index: this.stores.size,
+            index: this.storeRegistry.size,
             deletePayload: def.onDelete !== undefined,
             ...(numeric ? { numeric } : {}),
             create: () => {
@@ -864,7 +861,7 @@ export class World {
     registerSimple(def: TagDef | RelationDef): void {
         this.assertMutable();
 
-        if (this.stores.has(def.key)) {
+        if (this.storeRegistry.has(def.key)) {
             return;
         }
 
@@ -872,7 +869,7 @@ export class World {
             def,
             bits: new Uint32Array(1),
             values: new IdStore(),
-            index: this.stores.size,
+            index: this.storeRegistry.size,
             deletePayload: false,
             create: () => {
                 return true;
@@ -899,40 +896,11 @@ export class World {
     }
 
     private register(store: Store): void {
-        const id = store.def.stableId;
-
-        if (id !== undefined) {
-            if (!id || this.stableTypes.has(id)) {
-                throw new Error('Duplicate/empty stable descriptor ID');
-            }
-
-            this.stableTypes.set(id, store);
-        }
-
-        this.stores.set(store.def.key, store);
-
-        const runtimeId = store.def.runtimeId;
-
-        if (runtimeId !== undefined && this.runtimeStores[runtimeId] === undefined) {
-            this.runtimeStores[runtimeId] = store;
-        }
+        this.storeRegistry.register(store);
     }
 
     private store(def: EntityTypeDef): Store {
-        const fast =
-            def.runtimeId === undefined ? undefined : this.runtimeStores[def.runtimeId];
-
-        if (fast?.def === def) {
-            return fast;
-        }
-
-        const store = this.stores.get(def.key);
-
-        if (!store || store.def !== def) {
-            throw new Error('Type not registered');
-        }
-
-        return store;
+        return this.storeRegistry.get(def);
     }
 
     private presence(store: Store, id: number, present: boolean): void {
@@ -1127,7 +1095,7 @@ export class World {
                       }),
                   ),
               ]
-            : [...this.stores.values()];
+            : [...this.storeRegistry.values()];
         const result: { store: Store; value: unknown }[] = [];
 
         this.stableDepth++;
@@ -2744,7 +2712,7 @@ export class World {
             if (e) {
                 const values: SavedEntry[] = [];
 
-                for (const store of this.stores.values()) {
+                for (const store of this.storeRegistry.values()) {
                     const type = store.def.stableId;
 
                     if (!type || !store.values.has(e.id)) {
@@ -2858,7 +2826,7 @@ export class World {
 
                 seen.add(entry.type);
 
-                const store = this.stableTypes.get(entry.type);
+                const store = this.storeRegistry.getByStableId(entry.type);
 
                 if (!store) {
                     throw new Error('Unknown snapshot component');
@@ -3050,7 +3018,7 @@ export class World {
         this.changedStructure();
 
         try {
-            for (const store of this.stores.values()) {
+            for (const store of this.storeRegistry.values()) {
                 for (const id of [...store.values.keys()]) {
                     try {
                         this.deleteStore(id, store);
@@ -3114,7 +3082,7 @@ export class World {
             return this.events.dispose();
         });
 
-        for (const store of this.stores.values()) {
+        for (const store of this.storeRegistry.values()) {
             run(() => {
                 return store.values.clear();
             });
@@ -3130,10 +3098,8 @@ export class World {
 
         this.queryBindings.clear();
         this.cachedBindings.clear();
-        this.runtimeStores.length = 0;
-        this.stores.clear();
+        this.storeRegistry.clear();
         this.types.clear();
-        this.stableTypes.clear();
         this.disposed = true;
 
         if (errors.length) {
