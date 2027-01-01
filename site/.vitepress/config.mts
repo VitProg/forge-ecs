@@ -61,13 +61,9 @@ function sidebar(language: Language) {
                 return {
                     text: pageTitle(language, file),
                     link: `${prefix}${file}`,
-                    items: [
-                        { text: tr.changelog, link: `${prefix}changelog/${file}` },
-                        ...(file === 'devtools' ? [
-                            { text: 'DevTools Pixi', link: `${prefix}changelog/devtools-pixi` },
-                            { text: pageTitle(language, 'devtools-privacy'), link: `${prefix}devtools-privacy` },
-                        ] : []),
-                    ],
+                    ...(file === 'devtools' ? {
+                        items: [{ text: pageTitle(language, 'devtools-privacy'), link: `${prefix}devtools-privacy` }],
+                    } : {}),
                 };
             }),
         },
