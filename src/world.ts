@@ -59,6 +59,12 @@ import {
     selectQuery as selectQuerySelection,
 } from './internal/query-selection.js';
 import type { QuerySelectionHost } from './internal/query-selection.js';
+import {
+    cloneEntity as cloneEntityData,
+    cloneEntityBatch,
+    copyEntity as copyEntityData,
+} from './internal/entity-copy.js';
+import type { EntityCopyHost } from './internal/entity-copy.js';
 import type {
     BoundFilter,
     QueryBinding,
@@ -83,7 +89,10 @@ import { integer, MAX_GENERATION, record } from './internal/snapshot/schema.js';
 import type { SavedEntry, SavedEntity, Snapshot } from './internal/snapshot/schema.js';
 import { validateSnapshotHeader } from './internal/snapshot/validation.js';
 import { prepareSnapshotLoad } from './internal/snapshot/prepare.js';
-
+import {
+    reconstructSnapshotEntityTable,
+    restoreSnapshotPayload,
+} from './internal/snapshot/restore.js';
 export { Entity, Query };
 export { flatCodec } from './internal/snapshot/flat-codec.js';
 export * from './query-filters.js';
@@ -241,6 +250,55 @@ export class World {
         },
         runQuery: (binding, callback, dataMode, stable, predicate) => {
             return this.runQuery(binding, callback, dataMode, stable, predicate);
+        },
+    };
+
+    private readonly entityCopyHost: EntityCopyHost = {
+        assertEntity: (entity) => {
+            this.assertEntity(entity);
+        },
+        resolveEntityRef: (reference) => {
+            return this.entityRef(reference)!;
+        },
+        store: (definition) => {
+            return this.store(definition);
+        },
+        allStores: () => {
+            return this.storeRegistry.values();
+        },
+        withStable: (operation) => {
+            this.stableDepth++;
+
+            try {
+                return operation();
+            } finally {
+                this.stableDepth--;
+            }
+        },
+        deleteStore: (id, store) => {
+            return this.deleteStore(id, store);
+        },
+        install: (id, store, value) => {
+            this.install(id, store, value);
+        },
+        isAlive: (gid) => {
+            return this.isAlive(gid);
+        },
+        addPreparedMulti: (entity, store, value) => {
+            const multi = this.multi(entity, store.def as MultiDef<object>);
+            multi.addPrepared(value);
+        },
+        addInverse: (store, id, targets) => {
+            this.addInverse(store, id, targets);
+        },
+        createEntity: () => {
+            return this.newEntity();
+        },
+        destroyEntity: (entity) => {
+            entity.destroy();
+        },
+        destroyEntities: (entities) => {
+            this.destroyEntities(entities);
         },
     };
 
@@ -825,7 +883,7 @@ export class World {
 
         this.register(
             createValueStore(def, this.storeRegistry.size, {
-                invoke: (operation) => {
+                invoke: <T>(operation: () => T): T => {
                     return this.invoke(operation);
                 },
             }),
@@ -995,132 +1053,20 @@ export class World {
     }
 
     /** Copies владеют только логическими данными; clone hooks исполняются без structural mutations. */
-    private copyData(
-        source: Entity,
-        types: readonly EntityTypeDef[],
-    ): { store: Store; value: unknown }[] {
-        this.assertEntity(source);
-
-        const stores = types.length
-            ? [
-                  ...new Set(
-                      types.map((def) => {
-                          return this.store(def);
-                      }),
-                  ),
-              ]
-            : [...this.storeRegistry.values()];
-        const result: { store: Store; value: unknown }[] = [];
-
-        this.stableDepth++;
-
-        try {
-            for (const store of stores) {
-                if (store.values.has(source.id)) {
-                    const original = store.numeric
-                        ? store.numeric.snapshot(source.id)
-                        : store.values.get(source.id);
-                    const value =
-                        store.def.kind === 'component'
-                            ? store.copy(original)
-                            : store.def.kind === 'multi'
-                              ? (original as MultiValue<object>).values()
-                                    .map((item) => {
-                                        return store.copy(item);
-                                    })
-                              : store.def.kind === 'relation'
-                                ? [...(original as EntityGID[])]
-                                : true;
-
-                    store.numeric?.validate(value as NumericRecord<NumericSchema>);
-                    result.push({ store, value });
-                }
-            }
-        } finally {
-            this.stableDepth--;
-        }
-
-        return result;
-    }
-
-    private applyCopy(
-        target: Entity,
-        values: readonly { store: Store; value: unknown }[],
-    ): void {
-        for (const { store, value } of values) {
-            this.assertEntity(target);
-            this.deleteStore(target.id, store);
-
-            if (store.def.kind === 'multi') {
-                const multi = this.multi(target, store.def as MultiDef<object>);
-
-                for (const item of value as object[]) {
-                    multi.addPrepared(item);
-                }
-            } else {
-                if (
-                    store.def.kind === 'relation' &&
-                    (value as EntityGID[]).some((gid) => {
-                        return !this.isAlive(gid);
-                    })
-                ) {
-                    throw new Error('Stale copied relation target');
-                }
-
-                this.install(target.id, store, value);
-
-                if (store.def.kind === 'relation') {
-                    this.addInverse(store, target.id, value as EntityGID[]);
-                }
-            }
-        }
-    }
-
-    /** Копирует имеющиеся типы, сохраняя дополнительные компоненты target и outgoing link targets. */
+    /** Copies logical values while retaining World-owned entity and store operations. */
     copy(
         sourceRef: EntityRef,
         targetRef: EntityRef,
         ...types: readonly EntityTypeDef[]
     ): Entity {
         this.assertMutable();
-
-        const source = this.entityRef(sourceRef)!;
-        const target = this.entityRef(targetRef)!;
-
-        for (const type of types) {
-            this.store(type);
-        }
-
-        if (source === target) {
-            return target;
-        }
-
-        this.applyCopy(target, this.copyData(source, types));
-
-        return target;
+        return copyEntityData(sourceRef, targetRef, types, this.entityCopyHost);
     }
 
-    /** Clone при неудаче освобождает новую entity; это не глубокое клонирование графа. */
+    /** Clone failure releases the newly created entity. */
     clone(sourceRef: EntityRef, ...types: readonly EntityTypeDef[]): Entity {
         this.assertMutable();
-
-        const source = this.entityRef(sourceRef)!;
-        const data = this.copyData(source, types);
-        const target = this.newEntity();
-
-        try {
-            this.applyCopy(target, data);
-        } catch (error) {
-            try {
-                target.destroy();
-            } catch (cleanup) {
-                throw new AggregateError([error, cleanup], 'Clone rollback failed');
-            }
-
-            throw error;
-        }
-
-        return target;
+        return cloneEntityData(this.entityRef(sourceRef)!, types, this.entityCopyHost);
     }
 
     cloneEntities(
@@ -1128,40 +1074,8 @@ export class World {
         ...types: readonly EntityTypeDef[]
     ): readonly Entity[] {
         this.assertMutable();
-
-        const sources = [
-            ...new Set(
-                [...values].map((value) => {
-                    return this.entityRef(value)!;
-                }),
-            ),
-        ];
-        const created: Entity[] = [];
-
-        for (const type of types) {
-            this.store(type);
-        }
-
-        try {
-            for (const source of sources) {
-                created.push(this.clone(source, ...types));
-            }
-        } catch (error) {
-            try {
-                this.destroyEntities(created);
-            } catch (cleanup) {
-                throw new AggregateError(
-                    [error, cleanup],
-                    'CloneEntities rollback failed',
-                );
-            }
-
-            throw error;
-        }
-
-        return created;
+        return cloneEntityBatch(values, types, this.entityCopyHost);
     }
-
     ref<T extends object>(id: number, def: ComponentDef<T>): T {
         const store = this.store(def);
         const value = store.values.get(id);
@@ -2026,52 +1940,52 @@ export class World {
         this.epoch = epoch;
 
         try {
-            this.generations = [...generations];
-            this.entities = Array.from({ length: generations.length });
+            const table = reconstructSnapshotEntityTable(
+                generations,
+                ids,
+                epoch,
+                (id, generation, entityEpoch) => {
+                    return new Entity(this, id, generation, entityEpoch);
+                },
+            );
+            this.generations = table.generations;
+            this.entities = table.entities;
             this.free.length = 0;
-
-            for (let id = 0; id < generations.length; id++) {
-                const generation = ids.get(id);
-
-                if (generation === undefined) {
-                    if (generations[id]! < MAX_GENERATION) {
-                        this.free.push(id);
-                    }
-                } else {
-                    this.entities[id] = new Entity(this, id, generation, epoch);
-                }
+            for (const id of table.free) {
+                this.free.push(id);
             }
 
             // Bare entities тоже меняют query membership, даже если ни одного component payload нет.
             this.changedStructure();
 
-            for (const e of prepared.entities) {
-                for (const { store, value } of e.values) {
-                    if (store.def.kind === 'multi') {
-                        const entity = this.entities[e.id]!;
-                        const multi = this.multi(entity, store.def as MultiDef<object>);
-
-                        for (const item of value as object[]) {
-                            multi.add(item);
-                        }
-                    } else {
-                        this.install(e.id, store, value);
-
-                        if (store.def.kind === 'relation') {
-                            this.addInverse(store, e.id, value as EntityGID[]);
-                        }
-                    }
-                }
-            }
-
-            for (const update of resourceUpdates) {
-                update.resource.replace(update.value);
-            }
-
-            this.invoke(applyState);
-            this.invoke(() => {
-                return onRestored?.(this);
-            });
+            restoreSnapshotPayload(
+                prepared.entities,
+                resourceUpdates,
+                applyState,
+                () => {
+                    return onRestored?.(this);
+                },
+                {
+                    entity: (id) => {
+                        return this.entities[id]!;
+                    },
+                    createMulti: (entity, definition) => {
+                        return this.multi(entity, definition);
+                    },
+                    install: (id, store, value) => {
+                        this.install(id, store, value);
+                    },
+                    addInverse: (store, source, targets) => {
+                        this.addInverse(store, source, targets);
+                    },
+                    replaceResource: (resource, value) => {
+                        resource.replace(value);
+                    },
+                    invoke: (action) => {
+                        return this.invoke(action);
+                    },
+                },
+            );
         } catch (error) {
             try {
                 this.reset();
