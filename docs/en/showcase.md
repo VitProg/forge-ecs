@@ -17,12 +17,13 @@ ForgeECS City is an interactive 3D city simulation built with PixiJS 3D. ForgeEC
 
 Lots of Cubes is a browser-based 3D demonstration of ForgeECS at a larger entity count. ForgeECS owns the simulation: position, rotation, spin, phase, and palette data use numeric components, and a stable query updates typed-array columns in one batch pass. The simulation publishes a packed transform snapshot that the renderer uploads separately.
 
-PixiJS 3D draws actual cube geometry through `BatchedMesh3D`. The project is inspired by the common “lots of cubes” stress-demo format, while its simulation and visuals are original to this project.
+PixiJS 3D draws shared cube, sphere, or torus-knot geometry through `BatchedMesh3D`. The project is inspired by the common “lots of cubes” stress-demo format, while its simulation and visuals are original to this project.
 
 ### Controls
 
-- Choose a 1,000, 10,000, or 100,000 cube preset, or use the count slider from 1,000 to 100,000 in steps of 1,000.
-- Adjust the distance between cubes and their size.
+- Choose a 1,000, 10,000, 100,000, or 500,000 object preset, or use the count slider from 1,000 to 500,000 in steps of 1,000.
+- Select cubes, spheres, or torus knots.
+- Adjust the distance between objects and their size.
 - Pause or resume the simulation.
 - Reset the simulation and camera to their initial state.
 - Adjust rotation speed from 0× to 3× in steps of 0.1.
