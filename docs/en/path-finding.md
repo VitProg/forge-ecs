@@ -26,26 +26,38 @@ const points = [
     { x: 2, y: 0 },
 ];
 const roads = [[{ to: 1, cost: 1 }], [{ to: 2, cost: 1 }], []];
-const result = findPath(0, 2, (node) => roads[node]!);
+const result = findPath(0, 2, (node) => {
+    return roads[node]!;
+});
 const world = createWorld();
-world.features.add(createMovementFeature()).add(createPathFollowingFeature());
+
+world.features.add(createMovementFeature())
+    .add(createPathFollowingFeature());
 world.initialize();
+
 try {
     const actor = world.newEntity()
         .set(Position, points[0]!)
         .set(Rotation, { angle: 0 });
+
     if (result.status === 'found' && result.nodes.length > 1) {
         const path = preparePath(
-            result.nodes.slice(1).map((node, i) => ({
-                kind: 'line' as const,
-                start: points[result.nodes[i]!]!,
-                end: points[node]!,
-            })),
+            result.nodes.slice(1)
+                .map((node, i) => {
+                    return {
+                        kind: 'line' as const,
+                        start: points[result.nodes[i]!]!,
+                        end: points[node]!,
+                    };
+                }),
         );
+
         followPath(actor, path, { speed: 2, maxDistancePerUpdate: 0.5 });
     }
+
     world.update(1 / 60);
     const position = actor.read(Position);
+
     console.log(position.x, position.y);
 } finally {
     world.dispose();
