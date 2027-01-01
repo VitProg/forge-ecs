@@ -9,6 +9,7 @@ export default [
         ignores: [
             '**/node_modules/**',
             '**/dist/**',
+            'site/public/demos/**',
             '**/.*/**',
             '**/chromium-dom.html',
             'bench/doraku/csharp/**',

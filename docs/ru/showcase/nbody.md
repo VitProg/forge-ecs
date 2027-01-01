@@ -2,15 +2,9 @@
 
 Исследуйте браузерную 2D-адаптацию примера N-body из Fennecs. Выберите 1, 25, 100 или 400 независимых клеток, приостановите или сбросьте симуляцию, настройте масштаб времени и панорамируйте или масштабируйте вид.
 
-<iframe
-  src="https://forge-ecs.vikbite.eu/demos/nbody/?embed=1"
-  title="Интерактивное демо N-body на ForgeECS"
-  loading="lazy"
-  allowfullscreen
-  style="display: block; width: 100%; height: clamp(420px, 72vh, 760px); border: 0;"
-></iframe>
+<NativeDemo demo="nbody" locale="ru" />
 
-Чтобы наблюдать за миром через ForgeECS DevTools, добавьте прямой URL iframe демо в Settings расширения, затем откройте DevTools браузера. Подробности — в [руководстве по DevTools](../devtools.md).
+Сцена работает прямо на этой странице. Для инспекции мира через ForgeECS DevTools разрешите URL этой страницы в Settings расширения и откройте DevTools браузера. Подробности — в [руководстве по DevTools](../devtools.md).
 
 ### Ссылки
 

@@ -1,0 +1,14 @@
+{
+    "cubes": {
+        "repository": "VitProg/forge-ecs-cubes",
+        "ref": "f0a5b18f721f0a7346fac69ce157e50441080587"
+    },
+    "nbody": {
+        "repository": "VitProg/forge-ecs-nbody",
+        "ref": "28db947df799ed6b6284af7c770059b938911234"
+    },
+    "city": {
+        "repository": "VitProg/forge-ecs-city",
+        "ref": "8fe1c5ee1bc73e260e9431bbd71a0832964d327d"
+    }
+}

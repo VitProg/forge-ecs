@@ -2,15 +2,9 @@
 
 Explore a small 3D city simulation with residents, buses, cars, and streets. Use the controls to change the city setup, pause or step the simulation, and inspect entities.
 
-![ForgeECS City, a 3D city simulation with residents, buses, cars, and streets](/showcase/city.png)
+<NativeDemo demo="city" locale="en" />
 
-<iframe
-  src="https://forge-ecs.vikbite.eu/demos/city/?embed=1"
-  title="Interactive ForgeECS City demo"
-  loading="lazy"
-  allowfullscreen
-  style="display: block; width: 100%; height: clamp(320px, 72vh, 760px); border: 0;"
-></iframe>
+The scene runs directly in this page. For live world inspection with ForgeECS DevTools, allow this page URL in the extension Settings, then open browser DevTools. See the [DevTools guide](../devtools.md).
 
 ### Links
 

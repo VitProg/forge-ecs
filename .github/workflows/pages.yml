@@ -1,75 +1,81 @@
 name: Deploy documentation site
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'docs/**'
-      - 'site/**'
-      - 'deploy/docs/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/pages.yml'
-  workflow_dispatch:
+    push:
+        branches: [main]
+        paths:
+            - 'docs/**'
+            - 'site/**'
+            - 'deploy/docs/**'
+            - 'scripts/docs/**'
+            - 'package.json'
+            - 'pnpm-lock.yaml'
+            - 'pnpm-workspace.yaml'
+            - '.github/workflows/pages.yml'
+    workflow_dispatch:
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+    group: pages
+    cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Enable Corepack
-        run: corepack enable
-      - name: Install dependencies
-        run: corepack pnpm install --frozen-lockfile
-      - name: Build site
-        env:
-          VITEPRESS_BASE: /forge-ecs/
-          VITEPRESS_OUT_DIR: ${{ runner.temp }}/forge-ecs-pages-dist
-        run: corepack pnpm site:build
-      - name: Verify GitHub Pages artifact base
-        run: node scripts/docs/check-base-artifact.mjs "$RUNNER_TEMP/forge-ecs-pages-dist" "/forge-ecs/"
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ runner.temp }}/forge-ecs-pages-dist
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+            - name: Enable Corepack
+              run: corepack enable
+            - name: Install dependencies
+              run: corepack pnpm install --frozen-lockfile
+            - name: Build pinned demo assets
+              run: corepack pnpm site:demos
+            - name: Build site
+              env:
+                  VITEPRESS_BASE: /forge-ecs/
+                  VITEPRESS_OUT_DIR: ${{ runner.temp }}/forge-ecs-pages-dist
+              run: corepack pnpm site:build
+            - name: Verify GitHub Pages artifact base
+              run: node scripts/docs/check-base-artifact.mjs "$RUNNER_TEMP/forge-ecs-pages-dist" "/forge-ecs/"
+            - name: Upload Pages artifact
+              uses: actions/upload-pages-artifact@v3
+              with:
+                  path: ${{ runner.temp }}/forge-ecs-pages-dist
 
-      - name: Build VPS-base documentation site
-        env:
-          VITEPRESS_BASE: /
-          VITEPRESS_SITE_ORIGIN: https://forge-ecs.vikbite.eu/
-          VITEPRESS_OUT_DIR: ${{ runner.temp }}/forge-ecs-vps-dist
-        run: corepack pnpm site:build
+            - name: Build VPS-base documentation site
+              env:
+                  VITEPRESS_BASE: /
+                  VITEPRESS_SITE_ORIGIN: https://forge-ecs.vikbite.eu/
+                  VITEPRESS_OUT_DIR: ${{ runner.temp }}/forge-ecs-vps-dist
+              run: corepack pnpm site:build
 
-      - name: Verify VPS static site image
-        run: |
-          node scripts/docs/check-base-artifact.mjs "$RUNNER_TEMP/forge-ecs-vps-dist" "/"
-          grep -q 'https://forge-ecs.vikbite.eu/ru/' "$RUNNER_TEMP/forge-ecs-vps-dist/sitemap.xml"
-          mkdir -p "$RUNNER_TEMP/forge-ecs-docs-context/site"
-          cp deploy/docs/Dockerfile deploy/docs/nginx.conf "$RUNNER_TEMP/forge-ecs-docs-context/"
-          cp -a "$RUNNER_TEMP/forge-ecs-vps-dist/." "$RUNNER_TEMP/forge-ecs-docs-context/site/"
-          docker build --tag forge-ecs-docs:ci "$RUNNER_TEMP/forge-ecs-docs-context"
+            - name: Verify and archive complete static site
+              run: |
+                  node scripts/docs/check-base-artifact.mjs "$RUNNER_TEMP/forge-ecs-vps-dist" "/"
+                  node scripts/docs/check-demo-assets.mjs "$RUNNER_TEMP/forge-ecs-vps-dist/demos"
+                  tar -czf "$RUNNER_TEMP/forge-ecs-static-site.tar.gz" -C "$RUNNER_TEMP/forge-ecs-vps-dist" .
+            - name: Upload static site for Caddy deployment
+              uses: actions/upload-artifact@v4
+              with:
+                  name: forge-ecs-static-site
+                  path: ${{ runner.temp }}/forge-ecs-static-site.tar.gz
+                  if-no-files-found: error
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    deploy:
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        runs-on: ubuntu-latest
+        needs: build
+        permissions:
+            pages: write
+            id-token: write
+        steps:
+            - name: Deploy to GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v4

@@ -2,15 +2,9 @@
 
 Explore the 2D browser adaptation of the Fennecs N-body example. Choose 1, 25, 100, or 400 independent cells, pause or reset the simulation, adjust time scale, and pan or zoom the view.
 
-<iframe
-  src="https://forge-ecs.vikbite.eu/demos/nbody/?embed=1"
-  title="Interactive ForgeECS N-body demo"
-  loading="lazy"
-  allowfullscreen
-  style="display: block; width: 100%; height: clamp(420px, 72vh, 760px); border: 0;"
-></iframe>
+<NativeDemo demo="nbody" locale="en" />
 
-For live world inspection with ForgeECS DevTools, add the demo's direct iframe URL in the extension Settings, then open browser DevTools. See the [DevTools guide](../devtools.md).
+The scene runs directly in this page. For live world inspection with ForgeECS DevTools, allow this page URL in the extension Settings, then open browser DevTools. See the [DevTools guide](../devtools.md).
 
 ### Links
 

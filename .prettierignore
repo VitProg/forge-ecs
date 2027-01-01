@@ -8,3 +8,5 @@ bench/doraku/csharp/obj/
 bench/doraku/csharp/StaticEcsSource/
 **/results*.json
 pnpm-lock.yaml
+
+site/public/demos/

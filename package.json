@@ -56,7 +56,7 @@
         "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p tsconfig.types.json --noEmit && node node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
         "examples": "corepack pnpm --filter . build && corepack pnpm --filter @forge-ecs/examples build && corepack pnpm --filter @forge-ecs/examples run:all",
         "site:dev": "vitepress dev site",
-        "site:build": "vitepress build site",
+        "site:build": "node scripts/docs/check-demo-assets.mjs && vitepress build site",
         "site:preview": "vitepress preview site",
         "pack:consumer": "corepack pnpm --filter . build && corepack pnpm --filter @forge-ecs/examples build && node scripts/check-pack-consumer.mjs",
         "bench": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node bench/node.mjs",
@@ -73,7 +73,9 @@
         "bench:refresh": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node bench/optimization/refresh.mjs",
         "plugin:test": "corepack pnpm --filter @forge-ecs/eslint-plugin test",
         "release:prepare": "node scripts/release/cli.mjs prepare",
-        "release:publish": "node scripts/release/cli.mjs publish"
+        "release:publish": "node scripts/release/cli.mjs publish",
+        "site:demos": "node scripts/docs/build-demos.mjs",
+        "site:demos:check": "node scripts/docs/check-demo-assets.mjs"
     },
     "devDependencies": {
         "@eslint/markdown": "9.1.0",

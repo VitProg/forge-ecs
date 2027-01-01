@@ -1,85 +1,87 @@
 name: CI
 
 on:
-  push:
-  pull_request:
+    push:
+    pull_request:
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Enable Corepack
-        run: corepack enable
-      - name: Install dependencies
-        run: corepack pnpm install --frozen-lockfile
-      - name: Check formatting
-        run: corepack pnpm format:check
-      - name: Lint
-        run: corepack pnpm lint
-      - name: Build
-        run: corepack pnpm build
-      - name: Verify Utility AI package
-        run: |
-          corepack pnpm --filter @forge-ecs/utility-ai typecheck
-          corepack pnpm --filter @forge-ecs/utility-ai test
-          corepack pnpm --filter @forge-ecs/utility-ai example
-      - name: Verify Movement package
-        run: |
-          corepack pnpm --filter @forge-ecs/movement typecheck
-          corepack pnpm --filter @forge-ecs/movement test
-          corepack pnpm --filter @forge-ecs/movement example
-      - name: Verify Spatial package
-        run: |
-          corepack pnpm --filter @forge-ecs/spatial typecheck
-          corepack pnpm --filter @forge-ecs/spatial test
-          corepack pnpm --filter @forge-ecs/spatial example
-      - name: Verify path-following package
-        run: |
-          corepack pnpm --filter @forge-ecs/path-following typecheck
-          corepack pnpm --filter @forge-ecs/path-following test
-          corepack pnpm --filter @forge-ecs/path-following example
-      - name: Verify crowd package
-        run: |
-          corepack pnpm --filter @forge-ecs/crowd typecheck
-          corepack pnpm --filter @forge-ecs/crowd test
-          corepack pnpm --filter @forge-ecs/crowd example
-      - name: Verify pixi package
-        run: |
-          corepack pnpm --filter @forge-ecs/pixi typecheck
-          corepack pnpm --filter @forge-ecs/pixi test
-          corepack pnpm --filter @forge-ecs/pixi example
-          corepack pnpm --filter @forge-ecs/pixi example:browser:build
-      - name: Verify Pixi 3D package
-        run: |
-          corepack pnpm --filter @forge-ecs/pixi-3d typecheck
-          corepack pnpm --filter @forge-ecs/pixi-3d test
-          corepack pnpm --filter @forge-ecs/pixi-3d example
-          corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build
-      - name: Verify IK package
-        run: |
-          corepack pnpm --filter @forge-ecs/ik typecheck
-          corepack pnpm --filter @forge-ecs/ik test
-          corepack pnpm --filter @forge-ecs/ik example
-      - name: Typecheck
-        run: corepack pnpm typecheck
-      - name: Test
-        run: corepack pnpm test
-      - name: Test ESLint plugin
-        run: corepack pnpm plugin:test
-      - name: Check documentation examples
-        run: corepack pnpm docs:check
-      - name: Check documentation links
-        run: corepack pnpm docs:links
-      - name: Build documentation site
-        run: corepack pnpm site:build
-      - name: Run examples
-        run: corepack pnpm examples
-      - name: Check packed external consumer
-        run: corepack pnpm pack:consumer
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+            - name: Enable Corepack
+              run: corepack enable
+            - name: Install dependencies
+              run: corepack pnpm install --frozen-lockfile
+            - name: Check formatting
+              run: corepack pnpm format:check
+            - name: Lint
+              run: corepack pnpm lint
+            - name: Build
+              run: corepack pnpm build
+            - name: Verify Utility AI package
+              run: |
+                  corepack pnpm --filter @forge-ecs/utility-ai typecheck
+                  corepack pnpm --filter @forge-ecs/utility-ai test
+                  corepack pnpm --filter @forge-ecs/utility-ai example
+            - name: Verify Movement package
+              run: |
+                  corepack pnpm --filter @forge-ecs/movement typecheck
+                  corepack pnpm --filter @forge-ecs/movement test
+                  corepack pnpm --filter @forge-ecs/movement example
+            - name: Verify Spatial package
+              run: |
+                  corepack pnpm --filter @forge-ecs/spatial typecheck
+                  corepack pnpm --filter @forge-ecs/spatial test
+                  corepack pnpm --filter @forge-ecs/spatial example
+            - name: Verify path-following package
+              run: |
+                  corepack pnpm --filter @forge-ecs/path-following typecheck
+                  corepack pnpm --filter @forge-ecs/path-following test
+                  corepack pnpm --filter @forge-ecs/path-following example
+            - name: Verify crowd package
+              run: |
+                  corepack pnpm --filter @forge-ecs/crowd typecheck
+                  corepack pnpm --filter @forge-ecs/crowd test
+                  corepack pnpm --filter @forge-ecs/crowd example
+            - name: Verify pixi package
+              run: |
+                  corepack pnpm --filter @forge-ecs/pixi typecheck
+                  corepack pnpm --filter @forge-ecs/pixi test
+                  corepack pnpm --filter @forge-ecs/pixi example
+                  corepack pnpm --filter @forge-ecs/pixi example:browser:build
+            - name: Verify Pixi 3D package
+              run: |
+                  corepack pnpm --filter @forge-ecs/pixi-3d typecheck
+                  corepack pnpm --filter @forge-ecs/pixi-3d test
+                  corepack pnpm --filter @forge-ecs/pixi-3d example
+                  corepack pnpm --filter @forge-ecs/pixi-3d example:browser:build
+            - name: Verify IK package
+              run: |
+                  corepack pnpm --filter @forge-ecs/ik typecheck
+                  corepack pnpm --filter @forge-ecs/ik test
+                  corepack pnpm --filter @forge-ecs/ik example
+            - name: Typecheck
+              run: corepack pnpm typecheck
+            - name: Test
+              run: corepack pnpm test
+            - name: Test ESLint plugin
+              run: corepack pnpm plugin:test
+            - name: Check documentation examples
+              run: corepack pnpm docs:check
+            - name: Check documentation links
+              run: corepack pnpm docs:links
+            - name: Build pinned demo assets
+              run: corepack pnpm site:demos
+            - name: Build documentation site
+              run: corepack pnpm site:build
+            - name: Run examples
+              run: corepack pnpm examples
+            - name: Check packed external consumer
+              run: corepack pnpm pack:consumer

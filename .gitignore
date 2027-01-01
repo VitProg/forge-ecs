@@ -42,4 +42,4 @@ docs/.vitepress/
 /packages/ik/PLAN.ru.md
 
 # Generated demo bundles are staged from their own repositories.
-/site/public/demos/cubes/native/
+/site/public/demos/
