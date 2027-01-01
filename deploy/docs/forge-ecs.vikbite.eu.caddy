@@ -1,4 +1,46 @@
 forge-ecs.vikbite.eu {
     import security_headers
-    reverse_proxy forge-ecs-docs:8080
+    # Keep already-open same-origin legacy frames usable during rollout.
+    header >X-Frame-Options SAMEORIGIN
+    root * /srv/sites/forge-ecs/current
+    header Cache-Control "no-cache"
+
+    @city_legacy path /demos/city /demos/city/ /demos/city/index.html
+    redir @city_legacy /showcase/city permanent
+    @cubes_legacy path /demos/cubes /demos/cubes/ /demos/cubes/index.html
+    redir @cubes_legacy /showcase/cubes permanent
+    @nbody_legacy path /demos/nbody /demos/nbody/ /demos/nbody/index.html
+    redir @nbody_legacy /showcase/nbody permanent
+
+    @assets path_regexp static_assets ^/(assets/|demos/(city|cubes|nbody)/(assets/|native/))
+    handle @assets {
+        @current_file file {
+            try_files {path}
+        }
+        handle @current_file {
+            header Cache-Control "public, max-age=31536000, immutable"
+            file_server
+        }
+        handle {
+            root * /srv/sites/forge-ecs/previous
+            @previous_file file {
+                try_files {path}
+            }
+            handle @previous_file {
+                header Cache-Control "public, max-age=31536000, immutable"
+                file_server
+            }
+            handle {
+                respond "Not found" 404
+            }
+        }
+    }
+    handle {
+        try_files {path}.html {path} {path}/index.html =404
+        file_server
+    }
+    handle_errors {
+        rewrite * /404.html
+        file_server
+    }
 }

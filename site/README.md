@@ -62,3 +62,10 @@ CI builds all demos before the website. The Pages workflow verifies both the
 GitHub Pages base and the root base used by the primary domain. It uploads
 `forge-ecs-static-site.tar.gz` as a complete static deployment artifact; no
 nginx image is built. Uploading the artifact does not change the VPS configuration.
+
+## Primary-domain hosting
+
+The primary domain serves this complete static output directly through the
+existing Caddy gateway. ForgeECS does not require separate application containers.
+See [the static hosting guide](../deploy/docs/README.md) for routing, two-release
+retention, verification and rollback.
