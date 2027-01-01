@@ -41,6 +41,12 @@ import {
 } from './internal/graph-traversal.js';
 import { buildQueryCache, matchesQueryBinding } from './internal/query-cache.js';
 import { compileQueryFilter } from './internal/query-filter-compiler.js';
+import {
+    runColumns as executeColumns,
+    runEntityComponents as executeEntityComponents,
+    runQuery as executeQuery,
+} from './internal/query-execution.js';
+import type { QueryExecutionHost } from './internal/query-execution.js';
 import type {
     BoundFilter,
     QueryBinding,
@@ -174,6 +180,38 @@ export class World {
     private readonly queryBindings = new Map<string, QueryBinding>();
 
     private readonly cachedBindings = new Set<QueryBinding>();
+
+    private readonly queryExecutionHost: QueryExecutionHost = {
+        assertRunning: () => {
+            this.assertRunning();
+        },
+        structureVersion: () => {
+            return this.structureVersion;
+        },
+        queryCache: (binding) => {
+            return this.queryCache(binding);
+        },
+        matches: (binding, entity) => {
+            return this.matches(binding, entity);
+        },
+        testPredicate: (predicate, entity) => {
+            return this.testPredicate(predicate, entity);
+        },
+        enterQuery: (stable) => {
+            this.queryDepth++;
+
+            if (stable) {
+                this.stableDepth++;
+            }
+        },
+        leaveQuery: (stable) => {
+            if (stable) {
+                this.stableDepth--;
+            }
+
+            this.queryDepth--;
+        },
+    };
 
     private structureVersion = 0;
 
@@ -1859,43 +1897,14 @@ export class World {
         stable: boolean,
         predicate?: EntityPredicate,
     ): void {
-        const stores = binding.components;
-
-        this.runQuery(
+        executeEntityComponents(
             binding,
-            (entity: Entity) => {
-                if (stores.length === 0) {
-                    callback(entity);
-                } else if (stores.length === 1) {
-                    callback(entity, stores[0]!.values.get(entity.id));
-                } else if (stores.length === 2) {
-                    callback(
-                        entity,
-                        stores[0]!.values.get(entity.id),
-                        stores[1]!.values.get(entity.id),
-                    );
-                } else if (stores.length === 3) {
-                    callback(
-                        entity,
-                        stores[0]!.values.get(entity.id),
-                        stores[1]!.values.get(entity.id),
-                        stores[2]!.values.get(entity.id),
-                    );
-                } else {
-                    callback(
-                        entity,
-                        ...stores.map((store) => {
-                            return store.values.get(entity.id);
-                        }),
-                    );
-                }
-            },
-            false,
+            callback,
             stable,
             predicate,
+            this.queryExecutionHost,
         );
     }
-
     /** @internal Между next нет блокировок: Reset/Load инвалидирует начатый iterator. */
     *iterateQuery(
         binding: QueryBinding,
@@ -1939,213 +1948,23 @@ export class World {
         stable: boolean,
         predicate?: EntityPredicate,
     ): void {
-        this.assertRunning();
-
-        if (predicate) {
-            this.runQuery(
-                binding,
-                (entity: Entity) => {
-                    if (
-                        !this.testPredicate(predicate, entity) ||
-                        !this.matches(binding, entity)
-                    ) {
-                        return;
-                    }
-
-                    if (dataMode) {
-                        (callback as (...values: unknown[]) => void)(
-                            ...binding.components.map((store) => {
-                                return store.values.get(entity.id);
-                            }),
-                        );
-                    } else {
-                        (callback as (entity: Entity) => void)(entity);
-                    }
-                },
-                false,
-                stable,
-            );
-
-            return;
-        }
-
-        const cache = this.queryCache(binding);
-        const entries = cache.entities;
-        const version = cache.version;
-        let data = cache.data;
-
-        if (dataMode && !data) {
-            data = binding.components.map((store) => {
-                return entries.map((entity) => {
-                    return store.values.get(entity.id);
-                });
-            });
-            cache.data = data;
-        }
-
-        this.queryDepth++;
-
-        if (stable) {
-            this.stableDepth++;
-        }
-
-        try {
-            if (!dataMode) {
-                const visit = callback as (entity: Entity) => void;
-
-                for (let i = 0; i < entries.length; i++) {
-                    const entity = entries[i]!;
-
-                    if (
-                        version === this.structureVersion ||
-                        this.matches(binding, entity)
-                    ) {
-                        visit(entity);
-                    }
-                }
-
-                return;
-            }
-
-            const visit = callback as (...values: unknown[]) => void;
-            const stores = binding.components;
-            const arity = stores.length;
-            const a = data![0];
-            const b = data![1];
-            const c = data![2];
-
-            if (stable) {
-                if (arity === 1) {
-                    for (let i = 0; i < entries.length; i++) {
-                        visit(a![i]);
-                    }
-                } else if (arity === 2) {
-                    for (let i = 0; i < entries.length; i++) {
-                        visit(a![i], b![i]);
-                    }
-                } else if (arity === 3) {
-                    for (let i = 0; i < entries.length; i++) {
-                        visit(a![i], b![i], c![i]);
-                    }
-                } else if (arity === 0) {
-                    for (let i = 0; i < entries.length; i++) {
-                        visit();
-                    }
-                } else {
-                    const values = new Array<unknown>(arity);
-
-                    for (let i = 0; i < entries.length; i++) {
-                        for (let j = 0; j < arity; j++) {
-                            values[j] = data![j]![i];
-                        }
-
-                        visit(...values);
-                    }
-                }
-
-                return;
-            }
-
-            const scratch: unknown[] = arity > 3 ? new Array(arity) : [];
-
-            for (let i = 0; i < entries.length; i++) {
-                const entity = entries[i]!;
-                const unchanged = version === this.structureVersion;
-
-                if (!unchanged && !this.matches(binding, entity)) {
-                    continue;
-                }
-
-                if (arity === 1) {
-                    visit(unchanged ? a![i] : stores[0]!.values.get(entity.id));
-                } else if (arity === 2) {
-                    visit(
-                        unchanged ? a![i] : stores[0]!.values.get(entity.id),
-                        unchanged ? b![i] : stores[1]!.values.get(entity.id),
-                    );
-                } else if (arity === 3) {
-                    visit(
-                        unchanged ? a![i] : stores[0]!.values.get(entity.id),
-                        unchanged ? b![i] : stores[1]!.values.get(entity.id),
-                        unchanged ? c![i] : stores[2]!.values.get(entity.id),
-                    );
-                } else if (arity === 0) {
-                    visit();
-                } else {
-                    for (let j = 0; j < arity; j++) {
-                        scratch[j] = unchanged
-                            ? data![j]![i]
-                            : stores[j]!.values.get(entity.id);
-                    }
-
-                    visit(...scratch);
-                }
-            }
-        } finally {
-            if (stable) {
-                this.stableDepth--;
-            }
-
-            this.queryDepth--;
-        }
+        executeQuery(
+            binding,
+            callback,
+            stable,
+            !dataMode,
+            predicate,
+            this.queryExecutionHost,
+        );
     }
-
     /** @internal Column mode не создаёт numeric Ref-views и блокирует структурные операции. */
     runColumns(
         binding: QueryBinding,
         callback: (ids: EntityIds, ...columns: unknown[]) => void,
         predicate?: EntityPredicate,
     ): void {
-        this.assertRunning();
-
-        if (
-            !binding.components.length ||
-            binding.components.some((store) => {
-                return !store.numeric;
-            })
-        ) {
-            throw new Error('ForColumns requires nonempty numeric component selection');
-        }
-
-        const cache = this.queryCache(binding);
-        const columns = (cache.columns ??= binding.components.map((store) => {
-            // Plain data properties вместо N вызовов getter из numeric.columns в пользовательском loop.
-            const source = store.numeric!.columns;
-            const snapshot: Record<string, unknown> = {};
-
-            for (const key of Object.keys(source)) {
-                Object.defineProperty(snapshot, key, {
-                    value: source[key],
-                    enumerable: true,
-                });
-            }
-
-            return Object.freeze(snapshot);
-        }));
-
-        this.queryDepth++;
-        this.stableDepth++;
-
-        try {
-            const ids = predicate
-                ? Uint32Array.from(
-                      cache.entities
-                          .filter((entity) => {
-                              return this.testPredicate(predicate, entity);
-                          })
-                          .map((entity) => {
-                              return entity.id;
-                          }),
-                  )
-                : cache.ids;
-
-            callback(ids, ...columns);
-        } finally {
-            this.stableDepth--;
-            this.queryDepth--;
-        }
+        executeColumns(binding, callback, predicate, this.queryExecutionHost);
     }
-
     /** @internal Предикат должен быть синхронным; structural mutations запрещены на время проверки. */
     testPredicate(predicate: EntityPredicate, entity: Entity): boolean {
         this.stableDepth++;
