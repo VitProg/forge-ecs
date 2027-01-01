@@ -15,11 +15,11 @@
 | Features и системы | Фасады и registry/factory разделены | `features.ts`, `features/`, `systems/` |
 | State | Фасад, типы, factory, handle, registry, sections и codec разделены | `state.ts`, `state/` |
 | Relations и graph traversal | Обратный индекс и обход графа выделены; `d0de320` прошёл 43 теста | `internal/relation-index.ts`, `internal/graph-traversal.ts` |
-| Исполнение Query | В работе | `query.ts`, `world.ts` |
+| Исполнение Query | Циклы entity/component вынесены в `internal/query-execution.ts`; query iterators и связанные обязанности ещё остаются в World/query-слое | `internal/query-execution.ts`, `query.ts`, `world.ts` |
 | Snapshot | Подготовка, header validation и сериализация выделены; `a931738` прошёл typecheck, consumer typecheck, build и 48 World/state/audit tests. `World.load` всё ещё отвечает за reset, reconstruction, installation и `onRestored` | `internal/snapshot/`, `world.ts` |
 | World coordinator | Существенная координация runtime остаётся в `world.ts` | `world.ts`, `world-internal.ts`, `world-types.ts` |
 
-Контрольная точка `182020c` прошла 108 целевых тестов, typecheck, consumer typecheck и build. Проверки после этой точки нужны для дальнейших изменений snapshot, query execution и relation index. Полный набор проверок финального рефакторинга ещё не завершён.
+Контрольная точка `cf78cef` прошла build, public type checks, consumer typecheck и 161/161 обычных runtime-тестов. benchdoraku был явно исключён из этого запуска. Более ранние результаты включают 108 целевых тестов на `182020c`, 43 теста relation index на `d0de320` и 48 World/state/audit тестов, typecheck, consumer typecheck и build на `a931738`. Остались storage, clone, lifecycle, resources, query iterators и часть snapshot installation в World. Core не считается завершённым.
 
 ## Основание
 
@@ -50,8 +50,8 @@ Read-only аудит origin/main 76402fc, @forge-ecs/core 0.5.3:
 2. **Выполнено.** Entity, Query и связанные типы вынесены из `world.ts`.
 3. **Выделено.** Реестр хранения компонентов вынесен. Copy/clone и интеграцию Numeric/Multi сверить в итоговом аудите.
 4. **Выполнено на проверенных срезах.** Graph traversal и обратный индекс relations выделены; `d0de320` прошёл 43 теста.
-5. **Частично выполнено.** Query cache и filter compiler выделены. Query execution и сохранение hot-path/guard semantics остаются в работе.
-6. **Частично выполнено.** Подготовка snapshot, schema, header validation и сериализация вынесены. `World.load` всё ещё владеет reset, реконструкцией, установкой и `onRestored`; дальнейшее разбиение и проверка остаются в работе.
+5. **Основные циклы выделены.** Query cache, filter compiler и entity/component execution loops вынесены. Query iterators и подтверждение hot-path/guard semantics остаются в остаточном списке World/query-слоя.
+6. **Подготовка выделена, установка остаётся в работе.** Snapshot preparation, schema, header validation и сериализация вынесены. `World.load` всё ещё владеет reset, реконструкцией, установкой и `onRestored`.
 7. **В работе.** World остаётся координатором, однако его внутренние runtime-обязанности ещё не полностью разделены.
 8. **Выполнено на проверенной контрольной точке.** State facade и внутренние модули выделены без намеренного изменения публичных setters/actions/dispatch.
 9. **Выполнено на проверенной контрольной точке.** Feature registry и system factories/registry разделены.

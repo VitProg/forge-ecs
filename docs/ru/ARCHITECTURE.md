@@ -12,9 +12,10 @@
 - Обход графа, индексация relations, расчёт query cache и компиляция фильтров размещены во внутренних модулях `src/internal/`.
 - `src/features.ts` — публичный фасад над `src/features/feature-registry.ts`, а также фабриками и реестрами из `src/systems/`.
 - `src/state.ts` — публичный фасад над модулями типов, фабрики, handle, registry, sections и codec в `src/state/`.
-- Подготовка snapshot, проверка заголовка, сериализация и flat codec вынесены в `src/internal/snapshot/`. `World.load` по-прежнему отвечает за reset, реконструкцию, установку данных и вызовы `onRestored`. Оставшаяся часть query execution также связана с `src/world.ts`.
+- Циклы исполнения entity/component Query вынесены в `src/internal/query-execution.ts`. Query iterators и другие связанные runtime-обязанности остаются в публичном query-слое и World.
+- Подготовка snapshot, проверка заголовка, сериализация и flat codec вынесены в `src/internal/snapshot/`. `World.load` по-прежнему отвечает за reset, реконструкцию, установку данных и вызовы `onRestored`.
 
-Контрольная точка `182020c` прошла 108 целевых тестов, typecheck, consumer typecheck и build. Обратный индекс relations в `d0de320` прошёл 43 теста. Подготовка snapshot в `a931738` прошла typecheck, consumer typecheck, build и 48 тестов World/state/audit. Query execution и оставшиеся обязанности World всё ещё в работе. Эта карта не означает, что World или query execution уже полностью декомпозированы.
+На контрольной точке `cf78cef` прошли build, проверки публичных типов, consumer typecheck и 161/161 обычных runtime-тестов. Benchmark benchdoraku из этого запуска был явно исключён. Ранее `182020c` прошёл 108 целевых тестов, `d0de320` — 43 теста relation index, а `a931738` — 48 тестов World/state/audit вместе с typecheck, consumer typecheck и build. Циклы исполнения Query вынесены, но World всё ещё отвечает за storage, clone, lifecycle, resources, query iterators и установку snapshot. Рефакторинг не завершён.
 
 ## Основные контракты
 

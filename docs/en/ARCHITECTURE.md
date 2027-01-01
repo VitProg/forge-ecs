@@ -12,9 +12,10 @@ The published API remains **0.5.3**. The repository's Core modularization is an 
 - Graph traversal, relation indexing, query-cache evaluation, and filter compilation have internal modules under `src/internal/`.
 - `src/features.ts` is a public facade over `src/features/feature-registry.ts` and the factories and registries under `src/systems/`.
 - `src/state.ts` is a public facade over the state types, factory, handle, registry, sections, and codec modules under `src/state/`.
-- Snapshot preparation, header validation, serialization, and flat codec helpers are under `src/internal/snapshot/`. `World.load` still owns reset, reconstruction, installation, and `onRestored` callbacks. The remaining query execution work also still involves `src/world.ts`.
+- Entity/component query execution loops are in `src/internal/query-execution.ts`. Query iterators and other related runtime behavior remain in the public query and World layers.
+- Snapshot preparation, header validation, serialization, and flat codec helpers are under `src/internal/snapshot/`. `World.load` still owns reset, reconstruction, installation, and `onRestored` callbacks.
 
-The `182020c` checkpoint passed 108 targeted tests, type checks, consumer type checks, and a build. The reverse relation index at `d0de320` passed 43 tests. Snapshot preparation at `a931738` passed type checks, consumer type checks, a build, and 48 World/state/audit tests. Query execution and the remaining World responsibilities are still in progress. This layout does not claim that World or query execution has been fully decomposed.
+At checkpoint `cf78cef`, the build, public type checks, and consumer type checks passed, along with 161/161 ordinary runtime tests. The benchdoraku benchmark was explicitly excluded from that test run. Earlier checkpoints include 108 targeted tests at `182020c`, 43 relation-index tests at `d0de320`, and 48 World/state/audit tests plus type checks and build for snapshot preparation at `a931738`. Query execution loops are extracted, but World still owns storage, clone, lifecycle, resources, query iterators, and snapshot installation. The refactor is not complete.
 
 ## Core contracts
 

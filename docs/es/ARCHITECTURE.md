@@ -12,9 +12,10 @@ La API publicada sigue en **0.5.3**. La modularización de Core en este reposito
 - El recorrido del grafo, el índice de relations, la caché de queries y la compilación de filtros tienen módulos internos bajo `src/internal/`.
 - `src/features.ts` es una fachada pública sobre `src/features/feature-registry.ts` y las fábricas y registries de `src/systems/`.
 - `src/state.ts` es una fachada pública sobre los módulos de tipos, fábrica, handle, registry, sections y codec de `src/state/`.
-- La preparación de snapshots, la validación del encabezado, la serialización y los helpers flat codec están en `src/internal/snapshot/`. `World.load` todavía se encarga de reset, reconstrucción, instalación y callbacks `onRestored`. La parte restante de la ejecución de queries también sigue en `src/world.ts`.
+- Los bucles de ejecución de queries de entity/component están en `src/internal/query-execution.ts`. Los iterators de Query y otras responsabilidades runtime relacionadas siguen en las capas públicas de Query y World.
+- La preparación de snapshots, la validación del encabezado, la serialización y los helpers flat codec están en `src/internal/snapshot/`. `World.load` todavía se encarga de reset, reconstrucción, instalación y callbacks `onRestored`.
 
-El punto `182020c` pasó 108 pruebas dirigidas, comprobaciones de tipos, comprobaciones de tipos de consumidores y una compilación. El índice inverso de relations de `d0de320` pasó 43 pruebas. La preparación de snapshots de `a931738` pasó comprobaciones de tipos, consumer type checks, una compilación y 48 pruebas de World/state/audit. La ejecución de queries y las responsabilidades restantes de World siguen en curso. Esta estructura no afirma que World o la ejecución de queries ya se hayan descompuesto por completo.
+En el checkpoint `cf78cef` pasaron la compilación, las comprobaciones de tipos públicos y de consumidores, y 161/161 pruebas runtime ordinarias. El benchmark benchdoraku se excluyó explícitamente de esa ejecución. Checkpoints anteriores incluyen 108 pruebas dirigidas en `182020c`, 43 pruebas del índice de relations en `d0de320` y 48 pruebas World/state/audit, además de comprobaciones de tipos y compilación, para la preparación de snapshots en `a931738`. Los bucles de ejecución de Query ya están separados, pero World todavía conserva storage, clone, lifecycle, resources, query iterators y la instalación de snapshots. La refactorización sigue incompleta.
 
 ## Contratos principales
 
