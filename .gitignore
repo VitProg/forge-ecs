@@ -40,3 +40,6 @@ docs/.vitepress/
 /docs/DOCUMENTATION_COMPLETION_MATRIX.md
 /docs/NEXT_RELEASE_NOTES.md
 /packages/ik/PLAN.ru.md
+
+# Generated demo bundles are staged from their own repositories.
+/site/public/demos/cubes/native/
