@@ -46,6 +46,9 @@ export interface Codec<T> {
 }
 /** Lifecycle and ownership of nested data are defined by the descriptor, not by a deep-clone heuristic. */
 export interface ValueOptions<T> extends DescriptorOptions {
+    /** Optional diagnostic formatter. It is never used by simulation or serialization. */
+    readonly toString?: (value: T) => string;
+
     readonly clone?: (value: T) => T;
 
     readonly onAdd?: (value: T) => void;
