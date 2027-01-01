@@ -44,9 +44,9 @@ for (const mode of ['forEach', 'forEachComponents']) {
         const query = w.query(all(P, V), none(dead));
 
         query.forEach(() => {
-            // Дополнительных действий не требуется.
+            // No further action is required.
         });
-        // Прогреваем cache, затем меняем его в nested проходе.
+        // Warm the cache, then change it in a nested iteration.
         const oldReplacement = entities[4].ref(P);
         const seen = [];
         const nested = [];
@@ -130,7 +130,7 @@ test('newly matching entities stay out of an already started cached snapshot', (
     const query = w.query(all(P), none(dead));
 
     query.forEach(() => {
-        // Дополнительных действий не требуется.
+        // No further action is required.
     });
 
     const outer = [];
@@ -242,7 +242,7 @@ test('ForComponents exposes only All components in declaration order, while None
     w.dispose();
 });
 
-/** Все перечисленные операции меняют composition либо явно запрашивают structural mutation. */
+/** All listed operations change composition or explicitly request a structural mutation. */
 function forbiddenOperations(w, e, target, P, dead, hit, owner, snapshot) {
     return [
         () => {
@@ -377,7 +377,7 @@ for (const mode of ['forEachStable', 'forEachStableComponents']) {
         });
         assert.deepEqual(events, [2]);
         e.setTag(dead);
-        e.delete(dead); // finally снял guard и structural calls снова разрешены.
+        e.delete(dead); // The finally block removed the guard, so structural calls are allowed again.
         assert.throws(() => {
             return query[mode](() => {
                 throw Error('callback');
@@ -610,7 +610,7 @@ test('ForColumns rejects object component and empty component selections at runt
             w
                 .query(all(P))
                 .forEachColumns(() => {
-                    // Дополнительных действий не требуется.
+                    // No further action is required.
                 })
         );
     }, /numeric|column/i);
@@ -619,7 +619,7 @@ test('ForColumns rejects object component and empty component selections at runt
             w
                 .query(none(dead))
                 .forEachColumns(() => {
-                    // Дополнительных действий не требуется.
+                    // No further action is required.
                 })
         );
     }, /numeric|column|empty/i);

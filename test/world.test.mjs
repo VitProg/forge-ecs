@@ -474,7 +474,7 @@ test('boot failure disposes feature-owned resources and never double frees', () 
                     throw Error('boot');
                 },
                 update: () => {
-                    // Дополнительных действий не требуется.
+                    // No further action is required.
                 },
             });
         },

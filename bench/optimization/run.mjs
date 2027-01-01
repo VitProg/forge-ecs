@@ -36,7 +36,7 @@ const suite = runOptimizationSuite({
               return globalThis.gc();
           }
         : () => {
-              // Дополнительных действий не требуется.
+              // No further action is required.
           },
     onCase: (row) => {
         return console.error(

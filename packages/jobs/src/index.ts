@@ -1,7 +1,7 @@
-/** Идентификатор исполнителя, назначаемый приложением. */
+/** Worker identifier assigned by the application. */
 export type JobWorkerId = number | string;
 
-/** Токен действует только для конкретной выдачи в конкретной очереди. */
+/** A token is valid only for one claim in one queue. */
 export interface JobToken<WorkerId extends JobWorkerId = number> {
     readonly jobId: number;
     readonly workerId: WorkerId;
@@ -19,7 +19,7 @@ export interface JobSnapshot<T, WorkerId extends JobWorkerId = number> {
 }
 
 export interface JobsOptions {
-    /** Количество последних закрытых заказов в снимке. Нуль отключает историю. */
+    /** Number of recently closed jobs in a snapshot. Zero disables history. */
     readonly historyLimit?: number;
 }
 
@@ -31,7 +31,7 @@ interface Job<T, WorkerId extends JobWorkerId> {
     token: JobToken<WorkerId> | null;
 }
 
-/** Синхронная очередь с эксклюзивной выдачей работы. Выбор заказа остаётся у приложения. */
+/** Synchronous queue with exclusive claims. The application chooses the job. */
 export class Jobs<T, WorkerId extends JobWorkerId = number> {
     private nextJobId = 1;
 
@@ -87,7 +87,7 @@ export class Jobs<T, WorkerId extends JobWorkerId = number> {
         return token;
     }
 
-    /** Проверяет, что объект токена всё ещё соответствует активной выдаче. */
+    /** Checks whether the token object still matches the active claim. */
     isCurrent(token: JobToken<WorkerId>): boolean {
         return this.records.get(token.jobId)?.token === token;
     }
@@ -100,7 +100,7 @@ export class Jobs<T, WorkerId extends JobWorkerId = number> {
         return this.close(token, requeue ? 'queued' : 'cancelled');
     }
 
-    /** Отменяет ещё не выданный заказ. */
+    /** Cancels a job that has not yet been claimed. */
     discard(jobId: number): boolean {
         const job = this.records.get(jobId);
 
@@ -118,7 +118,7 @@ export class Jobs<T, WorkerId extends JobWorkerId = number> {
         return this.records.get(jobId)?.status;
     }
 
-    /** Возвращает записи в порядке постановки в очередь; payload передаётся по ссылке. */
+    /** Returns records in enqueue order. Payloads are passed by reference. */
     snapshot(): readonly JobSnapshot<T, WorkerId>[] {
         return Array.from(this.records.values(), ({ id, data, status, workerId }) => {
             return {

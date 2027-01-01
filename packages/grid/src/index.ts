@@ -1,8 +1,8 @@
-/** Целочисленная координата клетки в сетке. */
+/** Integer coordinates of a grid cell. */
 export type GridPoint = readonly [x: number, y: number];
-/** Идентификатор владельца эксклюзивной занятости. */
+/** Identifier of the exclusive occupancy owner. */
 export type GridOwner = string | number;
-/** Изменение занятости после атомарной операции. */
+/** Occupancy changes after an atomic operation. */
 export interface GridChange {
     readonly revision: number;
     readonly added: readonly number[];
@@ -26,7 +26,7 @@ function ownerValid(owner: unknown): owner is GridOwner {
     );
 }
 
-/** Возвращает индекс клетки или null при неверных размерах и координатах. */
+/** Returns the cell index or null for invalid dimensions or coordinates. */
 export function cellIndex(
     width: number,
     height: number,
@@ -48,7 +48,7 @@ export function cellIndex(
     return y * width + x;
 }
 
-/** Поворачивает смещения на целое число четвертей оборота вокруг опорной клетки. */
+/** Rotates offsets by an integer number of quarter turns around the anchor cell. */
 export function footprintAt(
     x: number,
     y: number,
@@ -88,7 +88,7 @@ export function footprintAt(
     });
 }
 
-/** Хранит эксклюзивную занятость без правил проходимости и игровых данных. */
+/** Stores exclusive occupancy without movement rules or game data. */
 export class OccupancyGrid {
     private readonly cells = new Map<number, GridOwner>();
 
@@ -105,24 +105,24 @@ export class OccupancyGrid {
         }
     }
 
-    /** Ревизия меняется один раз при фактическом изменении занятости. */
+    /** The revision changes once per actual occupancy change. */
     get revision(): number {
         return this.currentRevision;
     }
 
-    /** Возвращает владельца индекса или null для свободной клетки и неверного индекса. */
+    /** Returns the owner of an index, or null for a free or invalid index. */
     ownerAtIndex(index: number): GridOwner | null {
         return this.validIndex(index) ? (this.cells.get(index) ?? null) : null;
     }
 
-    /** Возвращает владельца клетки или null за границами и на свободной клетке. */
+    /** Returns the cell owner, or null outside the grid or for a free cell. */
     ownerAt(x: number, y: number): GridOwner | null {
         const index = cellIndex(this.width, this.height, x, y);
 
         return index === null ? null : this.ownerAtIndex(index);
     }
 
-    /** Занимает или очищает перечисленные клетки атомарно. Чужую занятость занять нельзя. */
+    /** Occupies or clears the listed cells atomically. Cells owned by others cannot be occupied. */
     setOccupant(indices: readonly number[], owner: GridOwner | null): boolean {
         if (owner !== null && !ownerValid(owner)) {
             return false;
@@ -186,7 +186,7 @@ export class OccupancyGrid {
         return true;
     }
 
-    /** Атомарно заменяет весь след владельца. При конфликте возвращает null без изменений. */
+    /** Atomically replaces the owner footprint. Returns null without changes on conflict. */
     place(owner: GridOwner, footprint: readonly GridPoint[]): GridChange | null {
         if (!ownerValid(owner) || !footprint.length) {
             return null;
@@ -226,7 +226,7 @@ export class OccupancyGrid {
             this.setOccupant(added, owner);
         }
 
-        // Публичная операция размещения имеет одну ревизию, даже если изменены обе группы.
+        // The public placement operation has one revision even when both groups change.
         if (removed.length && added.length) {
             this.currentRevision--;
         }
@@ -234,7 +234,7 @@ export class OccupancyGrid {
         return { revision: this.revision, added, removed };
     }
 
-    /** Освобождает весь след владельца, сохраняя занятость остальных. */
+    /** Releases the entire owner footprint while preserving other owners. */
     remove(owner: GridOwner): GridChange | null {
         const previous = this.owners.get(owner);
 
@@ -256,7 +256,7 @@ export class OccupancyGrid {
     }
 }
 
-/** Создаёт сетку с пустой занятостью. */
+/** Creates a grid with empty occupancy. */
 export function createOccupancyGrid(width: number, height: number): OccupancyGrid {
     return new OccupancyGrid(width, height);
 }

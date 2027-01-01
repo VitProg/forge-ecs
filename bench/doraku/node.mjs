@@ -34,7 +34,7 @@ const suite = runDorakuSuite({
               return globalThis.gc();
           }
         : () => {
-              // Дополнительных действий не требуется.
+              // No further action is required.
           },
     onCase: (value) => {
         return console.error(

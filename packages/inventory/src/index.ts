@@ -1,4 +1,4 @@
-/** Количество одного ресурса в одном хранилище. */
+/** Quantity of one resource in one storage. */
 export interface InventoryRequest {
     readonly storageId: string;
     readonly resource: string;
@@ -7,7 +7,7 @@ export interface InventoryRequest {
 
 declare const tokenBrand: unique symbol;
 
-/** Одноразовый токен, действительный только в создавшем его Inventory. */
+/** Single-use token valid only for the Inventory that created it. */
 export interface InventoryToken {
     readonly [tokenBrand]: true;
 }
@@ -20,21 +20,21 @@ interface Storage {
     readonly held: Quantities;
 }
 
-/** Проверяет идентификатор без преобразования пользовательских ключей. */
+/** Validates an identifier without transforming user keys. */
 function checkKey(key: string): void {
     if (typeof key !== 'string' || key.length === 0) {
         throw new TypeError('Inventory keys must be nonempty strings');
     }
 }
 
-/** Проверяет целое количество в безопасном диапазоне JavaScript. */
+/** Validates an integer quantity within the safe JavaScript range. */
 function checkAmount(amount: number): void {
     if (!Number.isSafeInteger(amount) || amount < 0) {
         throw new RangeError('Inventory amounts must be nonnegative safe integers');
     }
 }
 
-/** Проверяет сумму до изменения хранилища. */
+/** Validates the sum before changing storage. */
 function sum(left: number, right: number): number {
     const result = left + right;
 
@@ -43,7 +43,7 @@ function sum(left: number, right: number): number {
     return result;
 }
 
-/** Изменяет количество, удаляя пустые записи. */
+/** Changes a quantity and removes empty entries. */
 function setAmount(values: Quantities, resource: string, amount: number): void {
     if (amount === 0) {
         values.delete(resource);
@@ -52,13 +52,13 @@ function setAmount(values: Quantities, resource: string, amount: number): void {
     }
 }
 
-/** Количественные хранилища с атомарным резервированием и переносом. */
+/** Quantitative storage with atomic reservations and transfers. */
 export class Inventory {
     private readonly stores = new Map<string, Storage>();
 
     private readonly reservations = new Map<InventoryToken, Group>();
 
-    /** Создаёт пустое хранилище. Возвращает false при повторном ID. */
+    /** Creates empty storage. Returns false for a duplicate ID. */
     createStorage(id: string): boolean {
         checkKey(id);
 
@@ -71,14 +71,14 @@ export class Inventory {
         return true;
     }
 
-    /** Проверяет существование хранилища. */
+    /** Checks whether storage exists. */
     hasStorage(id: string): boolean {
         checkKey(id);
 
         return this.stores.has(id);
     }
 
-    /** Удаляет только пустое хранилище без активных резервов. */
+    /** Removes only empty storage without active reservations. */
     removeStorage(id: string): boolean {
         checkKey(id);
         const store = this.stores.get(id);
@@ -90,7 +90,7 @@ export class Inventory {
         return this.stores.delete(id);
     }
 
-    /** Возвращает полное количество ресурса или 0 для неизвестного ключа. */
+    /** Returns the total quantity, or 0 for an unknown key. */
     amount(id: string, resource: string): number {
         checkKey(id);
         checkKey(resource);
@@ -98,7 +98,7 @@ export class Inventory {
         return this.stores.get(id)?.quantities.get(resource) ?? 0;
     }
 
-    /** Возвращает количество за вычетом активных резервов. */
+    /** Returns the quantity after subtracting active reservations. */
     available(id: string, resource: string): number {
         checkKey(id);
         checkKey(resource);
@@ -107,7 +107,7 @@ export class Inventory {
         return (store?.quantities.get(resource) ?? 0) - (store?.held.get(resource) ?? 0);
     }
 
-    /** Добавляет ресурс в существующее хранилище. */
+    /** Adds a resource to existing storage. */
     deposit(id: string, resource: string, amount: number): boolean {
         checkKey(id);
         checkKey(resource);
@@ -127,7 +127,7 @@ export class Inventory {
         return true;
     }
 
-    /** Резервирует всю группу или возвращает undefined без изменений. */
+    /** Reserves the whole group or returns undefined without changes. */
     reserve(requests: readonly InventoryRequest[]): InventoryToken | undefined {
         if (requests.length === 0) {
             throw new RangeError('Inventory reservation must not be empty');
@@ -177,7 +177,7 @@ export class Inventory {
         return token;
     }
 
-    /** Освобождает резерв. Повторный или чужой токен возвращает false. */
+    /** Releases a reservation. Returns false for a reused or foreign token. */
     release(token: InventoryToken): boolean {
         const group = this.reservations.get(token);
 
@@ -190,7 +190,7 @@ export class Inventory {
         return true;
     }
 
-    /** Списывает резерв или переносит его в указанное хранилище целиком. */
+    /** Consumes a reservation or transfers it to the specified storage in full. */
     commit(token: InventoryToken, destination?: string): boolean {
         const group = this.reservations.get(token);
 
@@ -257,7 +257,7 @@ export class Inventory {
         return true;
     }
 
-    /** Переносит доступный ресурс между существующими хранилищами. */
+    /** Transfers an available resource between existing storages. */
     transfer(from: string, to: string, resource: string, amount: number): boolean {
         checkKey(from);
         checkKey(to);
@@ -286,7 +286,7 @@ export class Inventory {
         return true;
     }
 
-    /** Удаляет удержания по уже проверенному токену. */
+    /** Removes holds for a previously validated token. */
     private releaseGroup(token: InventoryToken, group: Group): void {
         for (const [id, values] of group) {
             const held = this.stores.get(id)!.held;

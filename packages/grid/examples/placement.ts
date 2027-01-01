@@ -1,6 +1,6 @@
 import { createOccupancyGrid, footprintAt } from '@forge-ecs/grid';
 
-/** Размещение повёрнутого здания с проверкой конфликтов. */
+/** Places a rotated building with conflict detection. */
 const grid = createOccupancyGrid(6, 5);
 const house = [
     [0, 0],

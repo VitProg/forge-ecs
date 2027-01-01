@@ -132,10 +132,10 @@ test('state dispatch reports captured masks, committed batches and rollback afte
                     throw new Error('dispatch failed');
                 },
                 clear() {
-                    // Тестовый пакет не хранит отдельный буфер значений.
+                    // The test package does not store a separate values buffer.
                 },
                 restore() {
-                    // Проверяется rollback dirty mask, а не пользовательского буфера.
+                    // Checks rollback of the dirty mask, not the user buffer.
                 },
             };
         },
@@ -199,10 +199,10 @@ test('dispatch observes detached versions while new changes survive rollback of 
                     throw new Error('failed');
                 },
                 clear() {
-                    // Тестовый пакет не хранит отдельный буфер значений.
+                    // The test package does not store a separate values buffer.
                 },
                 restore() {
-                    // Проверяется rollback dirty mask, а не пользовательского буфера.
+                    // Checks rollback of the dirty mask, not the user buffer.
                 },
             };
         },

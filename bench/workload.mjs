@@ -20,7 +20,7 @@ function whole(value, name, minimum) {
     return value;
 }
 
-/** Каждый sample имеет независимый setup; warm-up, проверки и cleanup вне таймера. */
+/** Each sample has an independent setup. Warm-up, checks and cleanup run outside the timer. */
 function measure(name, iterations, warmup, units, create) {
     const readings = [];
 
@@ -73,7 +73,7 @@ function measure(name, iterations, warmup, units, create) {
     };
 }
 
-/** Один и тот же deterministic workload запускается в Node и Chromium без bundler. */
+/** The same deterministic workload runs in Node and Chromium without a bundler. */
 export function runWorkload({ entities = 10000, iterations = 100, warmup = 20 } = {}) {
     whole(entities, 'entities', 1);
     whole(iterations, 'iterations', 1);

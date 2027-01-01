@@ -115,7 +115,7 @@ for (const mode of ['entity', 'components', 'stable', 'columns']) {
                       };
         let frame = 0;
         const runFrame = () => {
-            // Все структурные изменения до Query: stable/columns не обходят свой guard.
+            // All structural changes precede Query: stable/columns do not bypass their guard.
             if (frame % 2 === 0) {
                 for (let i = 0; i < options.mutate; i++) {
                     entities[i].setTag(dead);

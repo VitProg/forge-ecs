@@ -337,7 +337,7 @@ class Fixture {
             throw new Error('Entity/Query count mismatch');
         }
 
-        // Все частичные padding-компоненты должны остаться нулевыми, не только c1.
+        // All partial padding components must remain zero, not just c1.
         if (!create && entityPadding > 0) {
             const types = [c1, c2, c3];
 
@@ -398,7 +398,7 @@ class Fixture {
     }
 }
 
-/** Сопоставимый custom harness; это не BenchmarkDotNet и не historical leaderboard. */
+/** Comparable custom harness. This is neither BenchmarkDotNet nor a historical leaderboard. */
 export function runDorakuSuite(options: RunOptions = {}): SuiteResult {
     const configuration: BenchmarkConfiguration = {
         entityCount: options.entityCount ?? defaultConfiguration.entityCount,

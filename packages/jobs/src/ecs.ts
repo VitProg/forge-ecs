@@ -3,7 +3,7 @@ import type { Jobs, JobToken, JobWorkerId } from './index.js';
 
 export interface JobsEcsOptions<WorkerId extends JobWorkerId> {
     readonly workerId: (entity: Entity) => WorkerId;
-    /** Если true, удаление исполнителя или адаптера возвращает его заказ в очередь. */
+    /** When true, removing the worker or adapter returns its job to the queue. */
     readonly requeueOnRemove?: boolean;
 }
 
@@ -14,7 +14,7 @@ export interface JobsEcs<WorkerId extends JobWorkerId = number> {
     dispose(): void;
 }
 
-/** Связывает выдачу заказа с жизненным циклом сущности ForgeECS. */
+/** Connects job assignment to the ForgeECS entity lifecycle. */
 export function createJobsEcs<T, WorkerId extends JobWorkerId>(
     world: World,
     queue: Jobs<T, WorkerId>,
@@ -29,7 +29,7 @@ export function createJobsEcs<T, WorkerId extends JobWorkerId>(
         },
         {
             name: 'jobs.assignment',
-            // Скопированная сущность получает собственное назначение через claim.
+            // A copied entity receives its own assignment through claim.
             clone: () => {
                 return { token: undefined };
             },

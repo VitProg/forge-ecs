@@ -1,6 +1,6 @@
 import { createOccupancyGrid } from '@forge-ecs/grid';
 
-/** Перемещение бойца с сохранением занятой клетки другого бойца. */
+/** Moves a unit while preserving the cell occupied by another unit. */
 const grid = createOccupancyGrid(8, 8);
 
 grid.place('a', [[2, 2]]);
