@@ -1,4 +1,11 @@
-# Historial de cambios
+# Changelog
+
+## 0.5.4 — 2027-01-01
+
+- Se ha añadido el formateador opcional `toString(value)` a los descriptores para las herramientas de diagnóstico. El nombre y la presentación se definen junto al componente, sin acoplar Core a un inspector concreto.
+- Se han separado entidades, consultas, almacenamiento, relaciones, estados, registro de sistemas y snapshots en módulos internos, conservando el punto de entrada público y el comportamiento.
+- Se han incorporado al workspace los fuentes publicados de Movement, Path Following, Crowd y Spatial 0.2.0, con sus ejemplos y comprobaciones de CI.
+- Se han añadido borradores de publicación en tres idiomas, actualización de versiones y dependencias y reanudación tras un fallo.
 
 ## 0.5.2
 

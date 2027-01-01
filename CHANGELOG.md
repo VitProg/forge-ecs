@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4 — 2027-01-01
+
+- Added optional descriptor-owned `toString(value)` formatting for diagnostic tools. Names and formatting stay beside component definitions, without coupling Core to a particular inspector.
+- Split entity, query, storage, relation, state, system-registration and snapshot responsibilities into focused internal modules while preserving the public entry point and runtime behavior.
+- Restored the published Movement, Path Following and Crowd package sources and Spatial 0.2.0 to the workspace, with their examples and CI coverage.
+- Added reviewed multilingual release drafts, version/dependency updates and resumable publication tooling.
+
 ## 0.5.3
 
 - Add `World.getCatalog()` to collect registered definitions on demand. Descriptor and system metadata can include optional names and descriptions.
