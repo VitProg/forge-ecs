@@ -14,6 +14,8 @@ The camera follows events by default. Drag the map with a mouse or one finger to
 
 Click or tap a unit or building to highlight it and view its details. A selected unit's remaining route appears on the map while it is moving. To close the details and clear the highlight, use the button on the panel, select an empty spot on the map, or press **Esc** while the demo has focus.
 
+Land buildings keep a one-cell margin from water, including diagonal neighbors. Houses use a dedicated residential sprite.
+
 <NativeDemo demo="settlement" locale="en" />
 
 The demo uses [Jobs](../jobs.md) to track orders and worker assignments. [Inventory](../inventory.md) reserves, consumes and transfers quantities for deliveries and production. [Grid](../grid.md) provides cell geometry and exclusive occupancy for placement. The settlement defines terrain and building rules, and [path finding](../path-finding.md) searches the resulting navigation graph.
