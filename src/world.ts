@@ -38,6 +38,7 @@ import {
     normalizeGraphOptions,
     traverseGraph,
 } from './internal/graph-traversal.js';
+import { buildQueryCache, matchesQueryBinding } from './internal/query-cache.js';
 import type {
     BoundFilter,
     QueryBinding,
@@ -2010,75 +2011,23 @@ export class World {
         if (binding.cache?.version === this.structureVersion) {
             return binding.cache;
         }
-
-        const entities: Entity[] = [];
-        const ids: number[] = [];
-        const required = binding.required;
-        const excluded = binding.excluded;
-        const words = Math.ceil(this.entities.length / 32);
-
-        for (let word = 0; word < words; word++) {
-            let bits = binding.expression ? binding.expression.word(word) : 0xffffffff;
-
-            for (let j = 0; j < required.length; j++) {
-                bits &= required[j]!.bits[word] ?? 0;
-            }
-
-            for (let j = 0; j < excluded.length; j++) {
-                bits &= ~(excluded[j]!.bits[word] ?? 0);
-            }
-
-            while (bits !== 0) {
-                const bit = 31 - Math.clz32(bits & -bits);
-                const id = word * 32 + bit;
-                const entity = this.entities[id];
-
-                if (entity) {
-                    entities.push(entity);
-                    ids.push(id);
-                }
-
-                bits &= bits - 1;
-            }
-        }
-
-        const cache: QueryCache = {
-            version: this.structureVersion,
-            entities,
-            ids: Uint32Array.from(ids),
-        };
-
-        binding.cache = cache;
+        const cache = buildQueryCache(
+            binding,
+            this.structureVersion,
+            this.entities.length,
+            (id) => {
+                return this.entities[id];
+            },
+        );
         this.cachedBindings.add(binding);
 
         return cache;
     }
 
     private matches(binding: QueryBinding, entity: Entity): boolean {
-        if (!this.isEntityAlive(entity)) {
-            return false;
-        }
-
-        if (binding.expression) {
-            return binding.expression.test(entity);
-        }
-
-        const word = entity.id >>> 5;
-        const bit = 1 << (entity.id & 31);
-
-        for (let i = 0; i < binding.required.length; i++) {
-            if (((binding.required[i]!.bits[word] ?? 0) & bit) === 0) {
-                return false;
-            }
-        }
-
-        for (let i = 0; i < binding.excluded.length; i++) {
-            if (((binding.excluded[i]!.bits[word] ?? 0) & bit) !== 0) {
-                return false;
-            }
-        }
-
-        return true;
+        return matchesQueryBinding(binding, entity, (value) => {
+            return this.isEntityAlive(value);
+        });
     }
 
     /** @internal Один version check сохраняет mutation contract без повторных bitmap scans. */
