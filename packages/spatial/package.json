@@ -1,6 +1,6 @@
 {
     "name": "@forge-ecs/spatial",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "private": false,
     "type": "module",
     "author": "VitProg",
@@ -19,7 +19,13 @@
         "forge-ecs",
         "spatial-index",
         "2d",
-        "entity-component-system"
+        "entity-component-system",
+        "ecs",
+        "typescript",
+        "game-development",
+        "spatial-hash",
+        "proximity-query",
+        "collision-detection"
     ],
     "exports": {
         ".": {
@@ -31,6 +37,9 @@
         "dist/src",
         "dist/examples",
         "examples",
+        "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
         "README.md",
         "README.ru.md",
         "README.es.md",

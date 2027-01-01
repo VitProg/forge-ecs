@@ -106,6 +106,87 @@ test('radius queries include boundaries, handle zero radius, and use all-of tags
     harness.ecs.dispose();
 });
 
+test('bulk upserts and reusable buffers expose broadphase candidates and exact matches', () => {
+    const harness = createHarness({ cellSize: 1 });
+    const { spatial, Hostile } = harness;
+    const exact = createEntity(harness, 0.5, 0.5, [Hostile]);
+    const cornerCandidate = createEntity(harness, 1.4, 1.4, [Hostile]);
+    const far = createEntity(harness, 4, 4, [Hostile]);
+
+    spatial.updateMany([exact, cornerCandidate, far]);
+
+    const target = [far];
+
+    assert.strictEqual(
+        spatial.queryCandidatesInto({ x: 0.5, y: 0.5 }, 1, target, {
+            allTags: [Hostile],
+        }),
+        target,
+    );
+    assert.deepEqual(new Set(target), new Set([exact, cornerCandidate]));
+    assert.deepEqual(
+        spatial.queryRadiusInto({ x: 0.5, y: 0.5 }, 1, target, { allTags: [Hostile] }),
+        [exact],
+    );
+
+    harness.ecs.destroy(cornerCandidate);
+    spatial.queryCandidatesInto({ x: 0.5, y: 0.5 }, 1, target);
+    assert.deepEqual(target, [exact]);
+    spatial.dispose();
+    harness.ecs.dispose();
+});
+
+test('destructured updateMany keeps its index binding', () => {
+    const harness = createHarness();
+    const entity = createEntity(harness, -2, 4);
+    const { updateMany } = harness.spatial;
+
+    updateMany([entity]);
+
+    assert.deepEqual(harness.spatial.queryRadius({ x: -2, y: 4 }, 0), [entity]);
+    harness.spatial.dispose();
+    harness.ecs.dispose();
+});
+
+test('removing a position component does not implicitly remove its cached index entry', () => {
+    const harness = createHarness();
+    const entity = createEntity(harness, 2, 3);
+
+    harness.spatial.update(entity);
+
+    entity.delete(harness.Position);
+
+    assert.deepEqual(harness.spatial.queryRadius({ x: 2, y: 3 }, 0), [entity]);
+    assert.equal(harness.spatial.remove(entity), true);
+    assert.deepEqual(harness.spatial.queryRadius({ x: 2, y: 3 }, 0), []);
+    harness.spatial.dispose();
+    harness.ecs.dispose();
+});
+
+test('bulk upserts preserve single-world and stale-entity guards', () => {
+    const harness = createHarness();
+    const foreign = createHarness();
+    const live = createEntity(harness, 1, 1);
+    const other = createEntity(foreign, 1, 1);
+
+    harness.spatial.updateMany([live]);
+    assert.throws(() => {
+        return harness.spatial.updateMany([other]);
+    }, /stale or foreign/);
+    assert.throws(() => {
+        return harness.spatial.updateMany([live, other]);
+    }, /stale or foreign/);
+    assert.deepEqual(harness.spatial.queryRadius({ x: 1, y: 1 }, 0), [live]);
+    harness.ecs.destroy(live);
+    assert.throws(() => {
+        return harness.spatial.updateMany([live]);
+    }, /stale or foreign/);
+    harness.spatial.dispose();
+    foreign.spatial.dispose();
+    harness.ecs.dispose();
+    foreign.ecs.dispose();
+});
+
 test('negative cells, movement, remove, and result ownership are correct', () => {
     const harness = createHarness({ cellSize: 4 });
     const { spatial, Position } = harness;

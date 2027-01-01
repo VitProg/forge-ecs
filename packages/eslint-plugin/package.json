@@ -15,8 +15,11 @@
         "eslint",
         "eslint-plugin",
         "forge-ecs",
+        "ecs",
         "typescript",
-        "static-analysis"
+        "static-analysis",
+        "game-development",
+        "linting"
     ],
     "type": "module",
     "exports": {
@@ -28,6 +31,9 @@
     "files": [
         "index.mjs",
         "index.d.mts",
+        "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
         "README.md",
         "README.ru.md",
         "README.es.md",

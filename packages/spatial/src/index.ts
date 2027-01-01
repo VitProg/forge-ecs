@@ -1,4 +1,15 @@
-import type { ComponentDef, Entity, EntityGID, TagDef, World } from '@forge-ecs/core';
+import { all } from '@forge-ecs/core';
+import type {
+    ComponentDef,
+    Entity,
+    EntityGID,
+    NumericDef,
+    NumericField,
+    NumericRecord,
+    NumericSchema,
+    TagDef,
+    World,
+} from '@forge-ecs/core';
 
 /** Finite default query guard measured in visited grid cells, not a performance claim. */
 export const DEFAULT_MAX_CELLS_PER_QUERY = 16_384;
@@ -29,6 +40,9 @@ export interface SpatialIndexOptions<TPosition extends object> {
 export interface SpatialIndex {
     update(entity: Entity): void;
 
+    /** Upserts each entity in iteration order. Entries omitted from the iterable are retained. */
+    updateMany(entities: Iterable<Entity>): void;
+
     remove(entity: Entity): boolean;
 
     clear(): void;
@@ -37,6 +51,22 @@ export interface SpatialIndex {
 
     queryRadius(center: Point2D, radius: number, options?: SpatialQueryOptions): Entity[];
 
+    /** Reuses target and returns broadphase candidates in cells touching the radius bounds. */
+    queryCandidatesInto(
+        center: Point2D,
+        radius: number,
+        target: Entity[],
+        options?: SpatialQueryOptions,
+    ): Entity[];
+
+    /** Reuses target and returns exact point-radius matches. */
+    queryRadiusInto(
+        center: Point2D,
+        radius: number,
+        target: Entity[],
+        options?: SpatialQueryOptions,
+    ): Entity[];
+
     nearest(
         center: Point2D,
         maxRadius: number,
@@ -44,6 +74,18 @@ export interface SpatialIndex {
     ): Entity | undefined;
 
     anyInRadius(center: Point2D, radius: number, options?: SpatialQueryOptions): boolean;
+}
+
+/** Numeric position component whose typed columns provide the indexed x/y fields. */
+export type NumericXYSchema = NumericSchema & {
+    readonly x: NumericField;
+    readonly y: NumericField;
+};
+
+/** Spatial index created from an x/y numeric component. */
+export interface NumericSpatialIndex<S extends NumericXYSchema> extends SpatialIndex {
+    /** Upserts all matching entities directly from their numeric columns. */
+    updateNumericColumns(): void;
 }
 
 interface CellRange {
@@ -69,10 +111,18 @@ interface SpatialMatch {
 const MAX_CELL_COORDINATE = Number.MAX_SAFE_INTEGER - 1;
 
 /** Creates a world-bound 2D hash index over point centers. */
+export function createSpatialIndex<S extends NumericXYSchema>(
+    ecs: World,
+    options: SpatialIndexOptions<NumericRecord<S>> & { readonly position: NumericDef<S> },
+): NumericSpatialIndex<S>;
 export function createSpatialIndex<TPosition extends object>(
     ecs: World,
     options: SpatialIndexOptions<TPosition>,
-): SpatialIndex {
+): SpatialIndex;
+export function createSpatialIndex<TPosition extends object>(
+    ecs: World,
+    options: SpatialIndexOptions<TPosition>,
+): SpatialIndex | NumericSpatialIndex<NumericXYSchema> {
     assertPositiveFinite(options.cellSize, 'cellSize');
 
     if (typeof options.readPosition !== 'function') {
@@ -270,58 +320,157 @@ export function createSpatialIndex<TPosition extends object>(
         return result;
     };
 
+    const fillCandidates = (
+        center: Point2D,
+        radius: number,
+        target: Entity[],
+        queryOptions: SpatialQueryOptions | undefined,
+        exactRadius: boolean,
+    ): Entity[] => {
+        assertUsable();
+        target.length = 0;
+        const range = getCellRange(center, radius);
+
+        for (const entry of candidateEntries(range)) {
+            const entity = ecs.resolve(entry.gid);
+
+            if (!entity) {
+                removeEntry(entry);
+                continue;
+            }
+
+            if (
+                (exactRadius &&
+                    Math.hypot(entry.x - center.x, entry.y - center.y) > radius) ||
+                !matchesOptions(entity, entry, queryOptions)
+            ) {
+                continue;
+            }
+
+            target.push(entity);
+        }
+
+        return target;
+    };
+
+    const upsertEntityAt = (entity: Entity, x: number, y: number): void => {
+        assertUsable();
+
+        if (!ecs.isEntityAlive(entity)) {
+            throw new Error('Cannot index a stale or foreign entity.');
+        }
+
+        validateCoordinates(x, y, 'spatial position');
+        const gid = entity.gid;
+        const cellKey = getCellKey(x, y);
+        const key = gidKey(gid);
+        const previous = entries.get(key);
+
+        if (previous && previous.gid.world !== gid.world) {
+            throw new Error('Spatial index world identity mismatch.');
+        }
+
+        if (ownerWorld && ownerWorld !== gid.world) {
+            throw new Error(
+                'Spatial index cannot contain entities from multiple worlds.',
+            );
+        }
+
+        if (previous?.cellKey === cellKey) {
+            entries.set(key, {
+                gid,
+                key,
+                x,
+                y,
+                cellKey,
+            });
+
+            return;
+        }
+
+        if (previous) {
+            removeEntry(previous);
+        }
+
+        ownerWorld = gid.world;
+        const entry = { gid, key, x, y, cellKey };
+        const cell = cells.get(cellKey) ?? new Set<string>();
+
+        cell.add(key);
+        cells.set(cellKey, cell);
+        entries.set(key, entry);
+    };
+
+    const updateEntity = (entity: Entity): void => {
+        assertUsable();
+
+        if (!ecs.isEntityAlive(entity)) {
+            throw new Error('Cannot index a stale or foreign entity.');
+        }
+
+        const point = pointFromEntity(entity);
+
+        if (!ecs.isEntityAlive(entity)) {
+            throw new Error('Entity became stale while readPosition was running.');
+        }
+
+        upsertEntityAt(entity, point.x, point.y);
+    };
+
+    const updateNumericColumns = (): void => {
+        assertUsable();
+
+        if (!('numeric' in position) || !position.numeric) {
+            throw new TypeError(
+                'updateNumericColumns requires a numeric position component.',
+            );
+        }
+
+        if (!('x' in position.numeric) || !('y' in position.numeric)) {
+            throw new TypeError(
+                'Numeric position component must provide x and y fields.',
+            );
+        }
+
+        const numericPosition = position as unknown as NumericDef<NumericXYSchema>;
+        const numericQuery = ecs.query(all(numericPosition));
+
+        numericQuery.forEachColumns((ids, columns) => {
+            const entitiesById = new Map<number, Entity>();
+
+            for (const entity of ecs.query(all(numericPosition))) {
+                entitiesById.set(entity.id, entity);
+            }
+
+            for (const id of ids) {
+                const entity = entitiesById.get(id);
+
+                if (!entity || !ecs.isEntityAlive(entity)) {
+                    throw new Error(
+                        'Numeric column IDs must belong to live entities in this world.',
+                    );
+                }
+
+                upsertEntityAt(entity, columns.x[id], columns.y[id]);
+            }
+        });
+    };
+
     return {
+        updateNumericColumns,
+
         update(entity: Entity): void {
+            updateEntity(entity);
+        },
+
+        updateMany(entities: Iterable<Entity>): void {
             assertUsable();
 
-            if (!ecs.isEntityAlive(entity)) {
-                throw new Error('Cannot index a stale or foreign entity.');
+            // Deliberately incremental. If an iterator or position reader throws, earlier
+            // entities remain updated and later entities are not visited.
+            for (const entity of entities) {
+                updateEntity(entity);
             }
-
-            const gid = entity.gid;
-            const point = pointFromEntity(entity);
-
-            if (!ecs.isEntityAlive(entity)) {
-                throw new Error('Entity became stale while readPosition was running.');
-            }
-
-            const cellKey = getCellKey(point.x, point.y);
-            const key = gidKey(gid);
-            const previous = entries.get(key);
-
-            if (previous && previous.gid.world !== gid.world) {
-                throw new Error('Spatial index world identity mismatch.');
-            }
-
-            if (ownerWorld && ownerWorld !== gid.world) {
-                throw new Error(
-                    'Spatial index cannot contain entities from multiple worlds.',
-                );
-            }
-
-            if (previous?.cellKey === cellKey) {
-                entries.set(key, {
-                    gid,
-                    key,
-                    x: point.x,
-                    y: point.y,
-                    cellKey,
-                });
-
-                return;
-            }
-
-            if (previous) {
-                removeEntry(previous);
-            }
-
-            ownerWorld = gid.world;
-            const entry = { gid, key, x: point.x, y: point.y, cellKey };
-            const cell = cells.get(cellKey) ?? new Set<string>();
-
-            cell.add(key);
-            cells.set(cellKey, cell);
-            entries.set(key, entry);
         },
 
         remove(entity: Entity): boolean {
@@ -365,6 +514,14 @@ export function createSpatialIndex<TPosition extends object>(
         },
 
         queryRadius,
+
+        queryCandidatesInto(center, radius, target, queryOptions): Entity[] {
+            return fillCandidates(center, radius, target, queryOptions, false);
+        },
+
+        queryRadiusInto(center, radius, target, queryOptions): Entity[] {
+            return fillCandidates(center, radius, target, queryOptions, true);
+        },
 
         nearest(
             center: Point2D,
@@ -414,9 +571,17 @@ function validatePoint(value: Point2D, name: string): void {
     if (
         typeof value !== 'object' ||
         value === null ||
-        !Number.isFinite(value.x) ||
-        !Number.isFinite(value.y)
+        typeof value.x !== 'number' ||
+        typeof value.y !== 'number'
     ) {
+        throw new TypeError(`${name} must contain finite x and y coordinates.`);
+    }
+
+    validateCoordinates(value.x, value.y, name);
+}
+
+function validateCoordinates(x: number, y: number, name: string): void {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
         throw new TypeError(`${name} must contain finite x and y coordinates.`);
     }
 }

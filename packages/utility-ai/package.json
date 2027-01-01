@@ -19,7 +19,11 @@
         "forge-ecs",
         "utility-ai",
         "game-ai",
-        "typescript"
+        "typescript",
+        "ecs",
+        "game-development",
+        "artificial-intelligence",
+        "decision-making"
     ],
     "exports": {
         ".": {
@@ -31,6 +35,9 @@
         "dist/src",
         "dist/examples",
         "examples",
+        "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
         "README.md",
         "README.ru.md",
         "README.es.md",

@@ -1,0 +1,70 @@
+{
+    "name": "@forge-ecs/path-following",
+    "version": "0.1.1",
+    "private": false,
+    "type": "module",
+    "author": "VitProg",
+    "license": "MIT",
+    "description": "Prepared 2D paths and distance-based ECS path following for ForgeECS",
+    "keywords": [
+        "forge-ecs",
+        "ecs",
+        "entity-component-system",
+        "typescript",
+        "game-development",
+        "path-following",
+        "pathfinding",
+        "navigation",
+        "movement",
+        "2d"
+    ],
+    "homepage": "https://forge-ecs.vikbite.eu/path-following",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VitProg/forge-ecs.git",
+        "directory": "packages/path-following"
+    },
+    "bugs": {
+        "url": "https://github.com/VitProg/forge-ecs/issues"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/src/index.d.ts",
+            "import": "./dist/src/index.js"
+        }
+    },
+    "files": [
+        "dist/src",
+        "dist/examples",
+        "examples",
+        "CHANGELOG.md",
+        "CHANGELOG.ru.md",
+        "CHANGELOG.es.md",
+        "README.md",
+        "README.ru.md",
+        "README.es.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.example.json",
+        "typecheck": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json && node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.consumer.json --noEmit",
+        "test": "corepack pnpm run build && node --test test/*.test.mjs",
+        "example": "corepack pnpm run build && node dist/examples/path-following.js",
+        "prepack": "corepack pnpm run build"
+    },
+    "peerDependencies": {
+        "@forge-ecs/core": "^0.5.0",
+        "@forge-ecs/movement": "^0.1.0"
+    },
+    "devDependencies": {
+        "@forge-ecs/core": "workspace:^",
+        "@forge-ecs/movement": "workspace:^"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}

@@ -222,6 +222,18 @@ importers:
         specifier: workspace:^
         version: link:..
 
+  packages/crowd:
+    devDependencies:
+      '@forge-ecs/core':
+        specifier: workspace:^
+        version: link:../..
+      '@forge-ecs/movement':
+        specifier: workspace:^
+        version: link:../movement
+      '@forge-ecs/spatial':
+        specifier: workspace:^
+        version: link:../spatial
+
   packages/eslint-plugin:
     devDependencies:
       eslint:
@@ -235,6 +247,21 @@ importers:
         version: 8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(typescript@7.1.2)
 
   packages/ik: {}
+
+  packages/movement:
+    devDependencies:
+      '@forge-ecs/core':
+        specifier: workspace:^
+        version: link:../..
+
+  packages/path-following:
+    devDependencies:
+      '@forge-ecs/core':
+        specifier: workspace:^
+        version: link:../..
+      '@forge-ecs/movement':
+        specifier: workspace:^
+        version: link:../movement
 
   packages/pixi:
     devDependencies:
