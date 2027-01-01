@@ -33,6 +33,7 @@ import { Entity } from './entity.js';
 import { Query } from './query.js';
 import { IdStore } from './world-internal.js';
 import { WorldStoreRegistry } from './internal/world-store-registry.js';
+import { RelationIndex } from './internal/relation-index.js';
 import {
     findGraphPath,
     normalizeGraphOptions,
@@ -171,7 +172,7 @@ export class World {
 
     private stableDepth = 0;
 
-    private readonly inverse = new Map<symbol, Map<number, Set<number>>>();
+    private readonly relationIndex = new RelationIndex();
 
     private relationScans?: WeakMap<RelationScanCursor, RelationScanPosition>;
 
@@ -682,9 +683,9 @@ export class World {
             }
 
             const def = store.def as RelationDef;
-            const reverse = this.inverse.get(store.def.key);
+            const reverse = this.relationIndex.sources(store.def.key, id);
 
-            for (const source of [...(reverse?.get(id) ?? [])]) {
+            for (const source of [...(reverse ?? [])]) {
                 const links = store.values.get(source) as EntityGID[] | undefined;
 
                 if (
@@ -1442,11 +1443,11 @@ export class World {
             this.relationScans!.delete(cursor);
             position = previous;
         } else {
-            const incoming = this.inverse.get(def.key);
+            const incoming = this.relationIndex.sources(def.key, entity.id);
             const links: readonly EntityGID[] | ReadonlySet<number> | undefined =
                 direction === 'outgoing'
                     ? (store.values.get(entity.id) as EntityGID[] | undefined)
-                    : incoming?.get(entity.id);
+                    : incoming;
             const remaining =
                 links === undefined ? 0 : 'size' in links ? links.size : links.length;
 
@@ -1554,9 +1555,9 @@ export class World {
 
         this.store(def);
 
-        const reverse = this.inverse.get(def.key);
+        const reverse = this.relationIndex.sources(def.key, gid.id);
 
-        for (const source of reverse?.get(gid.id) ?? []) {
+        for (const source of reverse ?? []) {
             const e = this.entities[source];
 
             if (e) {
@@ -1579,9 +1580,9 @@ export class World {
         }
 
         if (direction === 'incoming') {
-            const reverse = this.inverse.get(def.key);
+            const reverse = this.relationIndex.sources(def.key, entity.id);
 
-            return [...(reverse?.get(entity.id) ?? [])].flatMap((id) => {
+            return [...(reverse ?? [])].flatMap((id) => {
                 return this.entities[id] ? [this.entities[id]!] : [];
             });
         }
@@ -1684,23 +1685,7 @@ export class World {
         source: number,
         targets: readonly EntityGID[],
     ): void {
-        let index = this.inverse.get(store.def.key);
-
-        if (!index) {
-            index = new Map();
-            this.inverse.set(store.def.key, index);
-        }
-
-        for (const target of targets) {
-            let sources = index.get(target.id);
-
-            if (!sources) {
-                sources = new Set();
-                index.set(target.id, sources);
-            }
-
-            sources.add(source);
-        }
+        this.relationIndex.add(store.def.key, source, targets);
     }
 
     private removeInverse(
@@ -1708,25 +1693,7 @@ export class World {
         source: number,
         targets: readonly EntityGID[],
     ): void {
-        const index = this.inverse.get(store.def.key);
-
-        if (!index) {
-            return;
-        }
-
-        for (const target of targets) {
-            const sources = index.get(target.id);
-
-            sources?.delete(source);
-
-            if (sources?.size === 0) {
-                index.delete(target.id);
-            }
-        }
-
-        if (!index.size) {
-            this.inverse.delete(store.def.key);
-        }
+        this.relationIndex.remove(store.def.key, source, targets);
     }
 
     /** Компилирует bitmap-expression; graph masks переиспользуются до structural mutation. */
@@ -2741,7 +2708,7 @@ export class World {
                 store.bits.fill(0);
             }
 
-            this.inverse.clear();
+            this.relationIndex.clear();
             this.events.clear();
         } finally {
             this.mutating = false;
