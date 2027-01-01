@@ -96,6 +96,20 @@ Use **Filters** to choose **all**, **none** or **any** conditions. **All** requi
 
 Use **Columns** to change the displayed composition. Select a row to inspect numeric fields, objects, Multi records and relation targets. **Pin** keeps the selected inspection target while you navigate; back/forward controls revisit selection history. Relation navigation and graph views are bounded. Multi indices belong to a snapshot and can change when records move; an application revision can make paging safer. Deleting an entity makes its old handle stale even if its numeric slot is reused.
 
+### Scene
+
+Select a Pixi renderer to browse its objects and batch instances. **Pick on canvas**
+selects a rendered object; the entity link opens its ECS inspector. Supported 3D
+targets use an outline and soft outer glow that respect occlusion. Other targets
+keep the bounds highlight.
+
+![A selected 3D object outlined behind an occluding object](/devtools/pixi-outline.png)
+
+**Raw data** shows highlighted JSON. Expand individual objects and arrays, or use
+**Expand all**, **Collapse all** and **Copy JSON**. Expanded paths are retained while
+the selected object updates. The footer shows **Live** during automatic refresh;
+hover it to see the last snapshot time.
+
 ### Queries
 
 Choose an operator, add searchable type conditions, then click **Run query**. Logical groups and relation operators support more detailed expressions. An empty filter can match every entity. Changing the draft does not silently rerun it: displayed results belong to the previous execution until you run again. **Count** counts with bounded work and reports the available result.

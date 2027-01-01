@@ -75,6 +75,20 @@ Combina **All**, **None** y **Any** para exigir, excluir o aceptar alguno de los
 
 Las columnas cambian la presentación y no la pertenencia al resultado. Selecciona una entidad para inspeccionarla, fíjala o vuelve a selecciones anteriores. La selección puede quedar fuera del filtro. Las secciones Numeric, Multi y Relations permiten explorar valores, entradas y vecinos. El grafo limita profundidad, nodos y aristas. Los índices Multi pueden cambiar al editar entradas.
 
+### Scene
+
+Selecciona un renderer de Pixi para explorar sus objetos e instancias de lote.
+**Pick on canvas** selecciona un objeto; su enlace abre la entidad ECS. Los objetos
+3D compatibles muestran un contorno y un halo suave que respetan la oclusión.
+Los demás conservan el resaltado de límites.
+
+![Contorno 3D parcialmente oculto por otro objeto](/devtools/pixi-outline.png)
+
+**Raw data** muestra JSON resaltado. Despliega objetos y matrices o utiliza
+**Expand all**, **Collapse all** y **Copy JSON**. Las rutas abiertas se conservan
+durante la actualización del objeto seleccionado. El pie muestra **Live** durante
+la actualización automática; su ayuda indica la hora de la última captura.
+
 ### Queries
 
 ![Consultas en tema oscuro](/devtools/queries-dark.png)
