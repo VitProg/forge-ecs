@@ -1,0 +1,42 @@
+{
+    "repository": "forge-ecs",
+    "branch": "main",
+    "tags": {
+        "core": "v",
+        "eslint-plugin": "eslint-v"
+    },
+    "manager": "corepack",
+    "lockArgs": ["pnpm", "install", "--lockfile-only", "--ignore-scripts"],
+    "lockfile": "pnpm-lock.yaml",
+    "format": ["node", "node_modules/prettier/bin/prettier.cjs", "--write"],
+    "checks": [
+        ["corepack", "pnpm", "format:check"],
+        ["corepack", "pnpm", "lint"],
+        ["corepack", "pnpm", "typecheck"],
+        ["corepack", "pnpm", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/movement", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/spatial", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/path-following", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/crowd", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/utility-ai", "typecheck"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/utility-ai", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/utility-ai", "example"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/ik", "typecheck"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/ik", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/ik", "example"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi", "typecheck"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi", "example"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi-3d", "typecheck"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi-3d", "test"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi-3d", "example"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi", "example:browser:build"],
+        ["corepack", "pnpm", "--filter", "@forge-ecs/pixi-3d", "example:browser:build"],
+        ["corepack", "pnpm", "plugin:test"],
+        ["corepack", "pnpm", "examples"],
+        ["corepack", "pnpm", "docs:check"],
+        ["corepack", "pnpm", "docs:links"],
+        ["corepack", "pnpm", "site:build"],
+        ["corepack", "pnpm", "pack:consumer"]
+    ]
+}
