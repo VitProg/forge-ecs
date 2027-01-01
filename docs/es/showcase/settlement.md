@@ -16,6 +16,8 @@ Haz clic o toca una unidad o un edificio para resaltarlo y ver sus datos. Si la 
 
 Los edificios terrestres mantienen una celda de separación del agua, incluidos los vecinos diagonales. Las casas usan un sprite residencial propio.
 
+Selecciona una casa para ver la ocupación de sus diez plazas y los residentes con sus funciones.
+
 <NativeDemo demo="settlement" locale="es" />
 
 En la demo, [Jobs](../jobs.md) registra los encargos y las asignaciones de trabajadores. [Inventory](../inventory.md) reserva, consume y transfiere cantidades para entregas y producción. [Grid](../grid.md) aporta la geometría y la ocupación exclusiva de celdas para colocar objetos. El asentamiento define las reglas del terreno y la construcción, y la [búsqueda de rutas](../path-finding.md) explora el grafo de navegación resultante.

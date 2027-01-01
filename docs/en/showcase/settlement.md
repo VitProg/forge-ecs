@@ -16,6 +16,8 @@ Click or tap a unit or building to highlight it and view its details. A selected
 
 Land buildings keep a one-cell margin from water, including diagonal neighbors. Houses use a dedicated residential sprite.
 
+Select a house to see its occupancy out of ten places and the residents with their roles.
+
 <NativeDemo demo="settlement" locale="en" />
 
 The demo uses [Jobs](../jobs.md) to track orders and worker assignments. [Inventory](../inventory.md) reserves, consumes and transfers quantities for deliveries and production. [Grid](../grid.md) provides cell geometry and exclusive occupancy for placement. The settlement defines terrain and building rules, and [path finding](../path-finding.md) searches the resulting navigation graph.
