@@ -1,6 +1,6 @@
 {
     "name": "@forge-ecs/jobs",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "private": false,
     "type": "module",
     "author": "VitProg",
@@ -15,7 +15,12 @@
     "bugs": {
         "url": "https://github.com/VitProg/forge-ecs/issues"
     },
-    "keywords": ["forge-ecs", "job-queue", "game-ai", "typescript"],
+    "keywords": [
+        "forge-ecs",
+        "job-queue",
+        "game-ai",
+        "typescript"
+    ],
     "exports": {
         ".": {
             "types": "./dist/src/index.d.ts",
@@ -49,7 +54,9 @@
         "@forge-ecs/core": "^0.5.0"
     },
     "peerDependenciesMeta": {
-        "@forge-ecs/core": { "optional": true }
+        "@forge-ecs/core": {
+            "optional": true
+        }
     },
     "devDependencies": {
         "@forge-ecs/core": "workspace:^"
