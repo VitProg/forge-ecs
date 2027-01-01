@@ -4,7 +4,7 @@
 
 <NativeDemo demo="city" locale="ru" />
 
-Сцена работает прямо на этой странице. Для инспекции мира через ForgeECS DevTools разрешите URL этой страницы в Settings расширения и откройте DevTools браузера. Подробности — в [руководстве по DevTools](../devtools.md).
+Для инспекции мира через ForgeECS DevTools разрешите URL этой страницы в Settings расширения и откройте DevTools браузера. Подробности — в [руководстве по DevTools](../devtools.md).
 
 ### Ссылки
 

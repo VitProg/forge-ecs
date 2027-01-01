@@ -21,7 +21,7 @@ PixiJS 3D draws actual cube geometry through `BatchedMesh3D`. The project is ins
 
 ### Controls
 
-- Choose a 1,000 or 10,000 cube preset, or use the count slider from 1,000 to 10,000 in steps of 1,000.
+- Choose a 1,000, 10,000, or 100,000 cube preset, or use the count slider from 1,000 to 100,000 in steps of 1,000.
 - Pause or resume the simulation.
 - Reset the simulation and camera to their initial state.
 - Adjust rotation speed from 0× to 3× in steps of 0.1.

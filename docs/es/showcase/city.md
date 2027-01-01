@@ -4,7 +4,7 @@ Explora una pequeña simulación urbana 3D con residentes, autobuses, coches y c
 
 <NativeDemo demo="city" locale="es" />
 
-La escena se ejecuta directamente en esta página. Para inspeccionar el mundo con ForgeECS DevTools, permite la URL de esta página en Settings de la extensión y abre DevTools del navegador. Consulta la [guía de DevTools](../devtools.md).
+Para inspeccionar el mundo con ForgeECS DevTools, permite la URL de esta página en Settings de la extensión y abre DevTools del navegador. Consulta la [guía de DevTools](../devtools.md).
 
 ### Enlaces
 
