@@ -1,4 +1,13 @@
-# Historial de cambios
+# Changelog
+
+## 0.2.2 — 2027-01-01
+
+# Pixi 3D 0.2.2
+
+- Se añade un controlador de resaltado que se crea al inspeccionar mallas e instancias de lote. El contorno cian y sus capas exteriores suaves respetan la profundidad de la escena.
+- El controlador está disponible en los contextos y mediante `createPixi3DInspectionHighlight(parent)` para renderizadores propios. Sigue las matrices actuales y libera los recursos de diagnóstico al terminar la inspección.
+- Se conservan los materiales y la geometría compartida de la aplicación. Los destinos planos, deformados, billboard, con cizallamiento o transparentes no compatibles mantienen el resaltado de límites.
+- Se actualizan las guías de instalación y API en inglés, ruso y español.
 
 ## 0.2.1
 
