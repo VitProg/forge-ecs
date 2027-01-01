@@ -31,6 +31,7 @@ import { Entity } from './entity.js';
 import { Query } from './query.js';
 import { WorldStoreRegistry } from './internal/world-store-registry.js';
 import { RelationIndex } from './internal/relation-index.js';
+import { EntitySlots } from './internal/entity-slots.js';
 import { ResourceRegistry } from './internal/resources.js';
 import type { ResourceEntry } from './internal/resources.js';
 import {
@@ -182,11 +183,7 @@ export class World {
 
     private epoch = 0;
 
-    private generations: number[] = [];
-
-    private entities: (Entity | undefined)[] = [];
-
-    private readonly free: number[] = [];
+    private readonly entitySlots = new EntitySlots();
 
     private readonly storeRegistry = new WorldStoreRegistry();
 
@@ -382,7 +379,7 @@ export class World {
     get entityCount(): number {
         let n = 0;
 
-        for (const e of this.entities) {
+        for (const e of this.entitySlots.values()) {
             if (e) {
                 n++;
             }
@@ -426,7 +423,7 @@ export class World {
                 cursor.version !== this.structureVersion ||
                 !Number.isSafeInteger(cursor.offset) ||
                 cursor.offset < 0 ||
-                cursor.offset > this.entities.length)
+                cursor.offset > this.entitySlots.length)
         ) {
             throw new RangeError('Invalid or stale entity scan cursor');
         }
@@ -436,11 +433,11 @@ export class World {
         const entities: Entity[] = [];
 
         while (
-            offset < this.entities.length &&
+            offset < this.entitySlots.length &&
             visited < maxVisited &&
             entities.length < limit
         ) {
-            const entity = this.entities[offset++];
+            const entity = this.entitySlots.get(offset++);
 
             visited++;
 
@@ -449,7 +446,7 @@ export class World {
             }
         }
 
-        const complete = offset === this.entities.length;
+        const complete = offset === this.entitySlots.length;
 
         return {
             entities,
@@ -598,15 +595,9 @@ export class World {
     ): Entity {
         this.assertMutable();
 
-        const id = this.free.pop() ?? this.generations.length;
-
-        if (this.generations[id] === undefined) {
-            this.generations[id] = 0;
-        }
-
-        const entity = new Entity(this, id, this.generations[id]!, this.epoch);
-
-        this.entities[id] = entity;
+        const entity = this.entitySlots.create((id, generation) => {
+            return new Entity(this, id, generation, this.epoch);
+        });
         this.changedStructure();
 
         if (entries.length) {
@@ -689,7 +680,7 @@ export class World {
     getEntities(): readonly Entity[] {
         this.assertOpen();
 
-        return this.entities.filter((entity): entity is Entity => {
+        return this.entitySlots.values().filter((entity): entity is Entity => {
             return entity !== undefined;
         });
     }
@@ -761,13 +752,13 @@ export class World {
             !this.disposed &&
             gid.world === this.identity &&
             gid.epoch === this.epoch &&
-            this.generations[gid.id] === gid.generation &&
-            this.entities[gid.id] !== undefined
+            this.entitySlots.getGeneration(gid.id) === gid.generation &&
+            this.entitySlots.get(gid.id) !== undefined
         );
     }
 
     resolve(gid: EntityGID): Entity | undefined {
-        return this.isAlive(gid) ? this.entities[gid.id] : undefined;
+        return this.isAlive(gid) ? this.entitySlots.get(gid.id) : undefined;
     }
 
     isEntityAlive(entity: Entity): boolean {
@@ -775,8 +766,8 @@ export class World {
             !this.disposed &&
             entity.belongsTo(this) &&
             entity.epoch === this.epoch &&
-            this.entities[entity.id] === entity &&
-            this.generations[entity.id] === entity.generation
+            this.entitySlots.get(entity.id) === entity &&
+            this.entitySlots.getGeneration(entity.id) === entity.generation
         );
     }
 
@@ -807,8 +798,7 @@ export class World {
 
         const id = entity.id;
 
-        this.entities[id] = undefined;
-        this.generations[id] = this.generations[id]! + 1;
+        this.entitySlots.invalidate(id);
         this.changedStructure();
 
         const errors: unknown[] = [];
@@ -842,7 +832,7 @@ export class World {
 
                 try {
                     if (def.onTargetDelete === 'destroy-source') {
-                        const e = this.entities[source];
+                        const e = this.entitySlots.get(source);
 
                         if (e) {
                             this.destroy(e);
@@ -867,9 +857,7 @@ export class World {
             }
         }
 
-        if (this.generations[id]! < MAX_GENERATION) {
-            this.free.push(id);
-        }
+        this.entitySlots.recycle(id);
 
         if (errors.length) {
             throw new AggregateError(errors, 'Entity cleanup failed');
@@ -1309,7 +1297,7 @@ export class World {
             visited++;
 
             if (typeof item.value === 'number') {
-                const source = this.entities[item.value];
+                const source = this.entitySlots.get(item.value);
 
                 if (source) {
                     targets.push(source.gid);
@@ -1381,7 +1369,7 @@ export class World {
         const reverse = this.relationIndex.sources(def.key, gid.id);
 
         for (const source of reverse ?? []) {
-            const e = this.entities[source];
+            const e = this.entitySlots.get(source);
 
             if (e) {
                 result.push(e);
@@ -1406,7 +1394,8 @@ export class World {
             const reverse = this.relationIndex.sources(def.key, entity.id);
 
             return [...(reverse ?? [])].flatMap((id) => {
-                return this.entities[id] ? [this.entities[id]!] : [];
+                const neighbor = this.entitySlots.get(id);
+                return neighbor ? [neighbor] : [];
             });
         }
 
@@ -1527,10 +1516,10 @@ export class World {
                 return this.store(def);
             },
             getEntity: (id) => {
-                return this.entities[id];
+                return this.entitySlots.get(id);
             },
             getEntityCount: () => {
-                return this.entities.length;
+                return this.entitySlots.length;
             },
             resolve: (gid) => {
                 return this.resolve(gid);
@@ -1652,9 +1641,9 @@ export class World {
         const cache = buildQueryCache(
             binding,
             this.structureVersion,
-            this.entities.length,
+            this.entitySlots.length,
             (id) => {
-                return this.entities[id];
+                return this.entitySlots.get(id);
             },
         );
         this.cachedBindings.add(binding);
@@ -1814,14 +1803,14 @@ export class World {
         const ctx = this.context(
             this.epoch,
             new Map(
-                this.entities.flatMap((e) => {
+                this.entitySlots.values().flatMap((e) => {
                     return e ? [[e.id, e.gid.generation] as const] : [];
                 }),
             ),
         );
         const entities: SavedEntity[] = [];
 
-        for (const e of this.entities) {
+        for (const e of this.entitySlots.values()) {
             if (e) {
                 const values: SavedEntry[] = [];
 
@@ -1870,7 +1859,7 @@ export class World {
 
         const snapshot: Snapshot = {
             version: 1,
-            generations: [...this.generations],
+            generations: [...this.entitySlots.allGenerations()],
             entities,
             state: this.invoke(() => {
                 return this.state.save(ctx);
@@ -1951,12 +1940,7 @@ export class World {
                     return new Entity(this, id, generation, entityEpoch);
                 },
             );
-            this.generations = table.generations;
-            this.entities = table.entities;
-            this.free.length = 0;
-            for (const id of table.free) {
-                this.free.push(id);
-            }
+            this.entitySlots.replace(table.generations, table.entities, table.free);
 
             // Bare entities тоже меняют query membership, даже если ни одного component payload нет.
             this.changedStructure();
@@ -1970,7 +1954,7 @@ export class World {
                 },
                 {
                     entity: (id) => {
-                        return this.entities[id]!;
+                        return this.entitySlots.get(id)!;
                     },
                     createMulti: (entity, definition) => {
                         return this.multi(entity, definition);
@@ -2044,9 +2028,7 @@ export class World {
 
         const errors: unknown[] = [];
 
-        this.entities = [];
-        this.generations = [];
-        this.free.length = 0;
+        this.entitySlots.clear();
         this.epoch++;
         this.changedStructure();
 
