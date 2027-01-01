@@ -47,17 +47,17 @@ console.log(jobs.status(repair));
 
 ## Queue API
 
-| API | Behavior |
-| --- | --- |
-| `new Jobs<T, WorkerId>(options?)` | Creates an independent queue. `T` is the payload type; `WorkerId` defaults to `number` and can be `number \| string`. Invalid `historyLimit` throws `RangeError`. |
-| `enqueue(data): number` | Adds a queued order and returns its numeric ID. The payload is retained by reference. |
-| `claim(jobId, workerId): JobToken \| null` | Claims a queued order for an available worker. Returns `null` if the order is absent or not queued, or the worker already holds a claim. |
-| `isCurrent(token): boolean` | Checks the original token object against the active claim. |
-| `complete(token): boolean` | Closes the claim as `completed`. Returns `false` for an invalid or stale token. |
-| `cancel(token, requeue = false): boolean` | Closes the claim as `cancelled`, or returns it to `queued` with `true`. Releases the worker. Returns `false` for an invalid token. |
-| `discard(jobId): boolean` | Cancels an unclaimed queued order. Returns `false` for an absent or nonqueued order. |
-| `status(jobId): JobStatus \| undefined` | Returns the current status, or `undefined` if the record is absent or has expired from history. |
-| `snapshot(): readonly JobSnapshot[]` | Returns records in enqueue order with `id`, `data`, `status` and `workerId`. A closed claim retains its worker ID; a requeued order has `null`. |
+| API                                        | Behavior                                                                                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new Jobs<T, WorkerId>(options?)`          | Creates an independent queue. `T` is the payload type; `WorkerId` defaults to `number` and can be `number \| string`. Invalid `historyLimit` throws `RangeError`. |
+| `enqueue(data): number`                    | Adds a queued order and returns its numeric ID. The payload is retained by reference.                                                                             |
+| `claim(jobId, workerId): JobToken \| null` | Claims a queued order for an available worker. Returns `null` if the order is absent or not queued, or the worker already holds a claim.                          |
+| `isCurrent(token): boolean`                | Checks the original token object against the active claim.                                                                                                        |
+| `complete(token): boolean`                 | Closes the claim as `completed`. Returns `false` for an invalid or stale token.                                                                                   |
+| `cancel(token, requeue = false): boolean`  | Closes the claim as `cancelled`, or returns it to `queued` with `true`. Releases the worker. Returns `false` for an invalid token.                                |
+| `discard(jobId): boolean`                  | Cancels an unclaimed queued order. Returns `false` for an absent or nonqueued order.                                                                              |
+| `status(jobId): JobStatus \| undefined`    | Returns the current status, or `undefined` if the record is absent or has expired from history.                                                                   |
+| `snapshot(): readonly JobSnapshot[]`       | Returns records in enqueue order with `id`, `data`, `status` and `workerId`. A closed claim retains its worker ID; a requeued order has `null`.                   |
 
 ## Types and token ownership
 
@@ -97,13 +97,13 @@ try {
 }
 ```
 
-| API | Behavior |
-| --- | --- |
-| `createJobsEcs(world, queue, options): JobsEcs` | Connects one queue to a world. `JobsEcsOptions` requires `workerId` and accepts `requeueOnRemove` (default `true`). |
-| `claim(jobId, entity): JobToken \| null` | Claims for a live entity in that world. Returns `null` for a foreign or stale entity, a busy worker, an unavailable order or a disposed adapter. |
-| `complete(token): boolean` | Completes an assignment issued by this adapter and removes its entity marker. Returns `false` for an untracked or stale token. |
-| `cancel(token, requeue?): boolean` | Releases an adapter assignment. Explicit `true` requeues it; the default is `false`. Returns `false` for an untracked or stale token. |
-| `dispose(): void` | Releases only this adapter's tracked assignments. Safe to call repeatedly. Entity deletion and world disposal also release tracked claims, requeuing by default or cancelling when `requeueOnRemove` is `false`. |
+| API                                             | Behavior                                                                                                                                                                                                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createJobsEcs(world, queue, options): JobsEcs` | Connects one queue to a world. `JobsEcsOptions` requires `workerId` and accepts `requeueOnRemove` (default `true`).                                                                                              |
+| `claim(jobId, entity): JobToken \| null`        | Claims for a live entity in that world. Returns `null` for a foreign or stale entity, a busy worker, an unavailable order or a disposed adapter.                                                                 |
+| `complete(token): boolean`                      | Completes an assignment issued by this adapter and removes its entity marker. Returns `false` for an untracked or stale token.                                                                                   |
+| `cancel(token, requeue?): boolean`              | Releases an adapter assignment. Explicit `true` requeues it; the default is `false`. Returns `false` for an untracked or stale token.                                                                            |
+| `dispose(): void`                               | Releases only this adapter's tracked assignments. Safe to call repeatedly. Entity deletion and world disposal also release tracked claims, requeuing by default or cancelling when `requeueOnRemove` is `false`. |
 
 The exported `JobsEcs<WorkerId>` and `JobsEcsOptions<WorkerId>` types describe the adapter. Cloned entities do not inherit claims. If a structural change is rejected, the adapter leaves the claim available for retry. Avoid closing adapter-owned tokens directly through the queue because the adapter also owns the entity marker.
 

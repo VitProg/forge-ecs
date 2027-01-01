@@ -39,17 +39,17 @@ Limits and errors
 
 ## API
 
-| API | Behavior |
-| --- | --- |
-| `new Inventory()` | Creates an independent inventory. |
-| `createStorage(id)` / `hasStorage(id)` | Creates empty storage, returning false for duplicates, or checks existence. |
-| `removeStorage(id)` | Removes an empty storage without holds; returns false if missing or nonempty. |
-| `amount(id, resource)` / `available(id, resource)` | Returns total or unreserved quantity respectively. Unknown storage or resource reads as 0. |
-| `deposit(id, resource, amount)` | Adds to an existing storage. Returns false if missing; zero is allowed. |
-| `reserve(requests)` | Returns a token for the whole group or `undefined` if insufficient. Requests may span storages. |
-| `commit(token, destination?)` | Consumes held resources or moves them to the destination. Holds already in the destination are released. Returns false for an invalid token or missing destination. |
-| `release(token)` | Releases a hold. Returns false for a foreign or used token. |
-| `transfer(from, to, resource, amount)` | Immediately moves available resources. Returns false if a storage is missing or availability is insufficient. Moving to the same storage is a no-op when available. |
+| API                                                | Behavior                                                                                                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new Inventory()`                                  | Creates an independent inventory.                                                                                                                                   |
+| `createStorage(id)` / `hasStorage(id)`             | Creates empty storage, returning false for duplicates, or checks existence.                                                                                         |
+| `removeStorage(id)`                                | Removes an empty storage without holds; returns false if missing or nonempty.                                                                                       |
+| `amount(id, resource)` / `available(id, resource)` | Returns total or unreserved quantity respectively. Unknown storage or resource reads as 0.                                                                          |
+| `deposit(id, resource, amount)`                    | Adds to an existing storage. Returns false if missing; zero is allowed.                                                                                             |
+| `reserve(requests)`                                | Returns a token for the whole group or `undefined` if insufficient. Requests may span storages.                                                                     |
+| `commit(token, destination?)`                      | Consumes held resources or moves them to the destination. Holds already in the destination are released. Returns false for an invalid token or missing destination. |
+| `release(token)`                                   | Releases a hold. Returns false for a foreign or used token.                                                                                                         |
+| `transfer(from, to, resource, amount)`             | Immediately moves available resources. Returns false if a storage is missing or availability is insufficient. Moving to the same storage is a no-op when available. |
 
 ## `InventoryRequest` contains `storageId`, `resource` and `amount`. `InventoryToken` is an opaque, single-use object tied to its creating inventory. `amount` includes held quantities; `available` excludes them. Duplicate requests are summed before availability is checked.
 
