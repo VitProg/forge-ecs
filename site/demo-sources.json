@@ -1,7 +1,7 @@
 {
     "cubes": {
         "repository": "VitProg/forge-ecs-cubes",
-        "ref": "1aabaf6d74b26eff0ebb9df4b89aa5ae080dbcfe"
+        "ref": "14ce8684c7ec80771123c080c41e814b78103904"
     },
     "nbody": {
         "repository": "VitProg/forge-ecs-nbody",

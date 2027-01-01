@@ -22,6 +22,7 @@ PixiJS 3D dibuja geometría real de cubos mediante `BatchedMesh3D`. El proyecto 
 ### Controles
 
 - Elige un preset de 1.000, 10.000 o 100.000 cubos, o usa el control de cantidad de 1.000 a 100.000 en pasos de 1.000.
+- Ajusta la separación entre los cubos y su tamaño.
 - Pausa o reanuda la simulación.
 - Restablece la simulación y la cámara a su estado inicial.
 - Ajusta la velocidad de rotación de 0× a 3× en pasos de 0,1.
