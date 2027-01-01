@@ -1,0 +1,76 @@
+import type { EntityGID, EventDef, ResourceDef } from './descriptors.js';
+import type { EntityTypeDef } from './query-filters.js';
+import type { Entity } from './entity.js';
+import type { ColumnIndex } from './numeric.js';
+import type { StateDef } from './state.js';
+import type { SystemRegistrationInfo } from './features.js';
+
+/** Borrowed list of matching IDs does not expose mutating TypedArray methods. */
+export interface EntityIds extends Iterable<number> {
+    readonly length: number;
+
+    readonly [index: number]: number;
+}
+
+/** Курсор ограниченного обхода слотов мира. */
+export interface EntityScanCursor {
+    readonly offset: number;
+    readonly version: number;
+    readonly world: symbol;
+}
+
+/** Ограничения страницы и количества проверяемых слотов. */
+export interface EntityScanOptions {
+    readonly cursor?: EntityScanCursor;
+    readonly limit?: number;
+    readonly maxVisited?: number;
+}
+
+/** Результат чтения страницы без создания запроса. */
+export interface EntityScanResult {
+    readonly entities: readonly Entity[];
+    readonly nextCursor: EntityScanCursor | null;
+    readonly visited: number;
+    readonly structuralVersion: number;
+    readonly complete: boolean;
+}
+
+declare const relationScanCursorBrand: unique symbol;
+
+/** Непрозрачный одноразовый курсор обхода связей. */
+export interface RelationScanCursor {
+    readonly [relationScanCursorBrand]: true;
+}
+
+/** Ограничения обхода исходящих или входящих связей. */
+export interface RelationScanOptions {
+    readonly direction?: 'outgoing' | 'incoming';
+    readonly cursor?: RelationScanCursor;
+    readonly limit?: number;
+    readonly maxVisited?: number;
+}
+
+/** Страница GID соседей и состояние обхода. */
+export interface RelationScanResult {
+    readonly targets: readonly EntityGID[];
+    readonly nextCursor: RelationScanCursor | null;
+    readonly visited: number;
+    readonly structuralVersion: number;
+    readonly complete: boolean;
+}
+
+/** Confirmed matching indices for a specific ForColumns callback. */
+export interface QueryEntityIds<Scope> extends EntityIds {
+    readonly [index: number]: ColumnIndex<Scope>;
+
+    [Symbol.iterator](): IterableIterator<ColumnIndex<Scope>, undefined, unknown>;
+}
+
+/** Снимок определений, доступных в конкретном мире. */
+export interface WorldCatalog {
+    readonly descriptors: readonly EntityTypeDef[];
+    readonly resources: readonly ResourceDef<any>[];
+    readonly events: readonly EventDef<any>[];
+    readonly states: readonly StateDef<any, any, any, any>[];
+    readonly systems: readonly SystemRegistrationInfo[];
+}

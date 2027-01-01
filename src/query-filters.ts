@@ -4,7 +4,7 @@ import type {
     EntityGID,
     RelationDef,
 } from './descriptors.js';
-import type { Entity } from './world.js';
+import type { Entity } from './entity.js';
 
 /** A type whose presence can be checked on an entity. */
 export type EntityTypeDef = DescriptorBase & {
