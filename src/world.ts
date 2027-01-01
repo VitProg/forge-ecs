@@ -284,6 +284,9 @@ export class World {
         isAlive: (gid) => {
             return this.isAlive(gid);
         },
+        ensureMulti: (entity, store) => {
+            this.multi(entity, store.def as MultiDef<object>);
+        },
         addPreparedMulti: (entity, store, value) => {
             const multi = this.multi(entity, store.def as MultiDef<object>);
             multi.addPrepared(value);
