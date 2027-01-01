@@ -33,6 +33,11 @@ import { Entity } from './entity.js';
 import { Query } from './query.js';
 import { IdStore } from './world-internal.js';
 import { WorldStoreRegistry } from './internal/world-store-registry.js';
+import {
+    findGraphPath,
+    normalizeGraphOptions,
+    traverseGraph,
+} from './internal/graph-traversal.js';
 import type {
     BoundFilter,
     QueryBinding,
@@ -1560,35 +1565,6 @@ export class World {
         return result;
     }
 
-    private graphOptions(options: TraverseOptions): {
-        maxDepth: number;
-        includeStart: boolean;
-        direction: 'outgoing' | 'incoming';
-    } {
-        const maxDepth = options.maxDepth ?? Infinity;
-        const direction = options.direction ?? 'outgoing';
-
-        if (
-            options.maxDepth !== undefined &&
-            (!Number.isSafeInteger(maxDepth) || maxDepth < 0)
-        ) {
-            throw new RangeError('Invalid graph maxDepth');
-        }
-
-        if (
-            options.includeStart !== undefined &&
-            typeof options.includeStart !== 'boolean'
-        ) {
-            throw new TypeError('Invalid includeStart');
-        }
-
-        if (direction !== 'outgoing' && direction !== 'incoming') {
-            throw new TypeError('Invalid graph direction');
-        }
-
-        return { maxDepth, includeStart: options.includeStart ?? false, direction };
-    }
-
     private neighbors(
         def: RelationDef,
         entity: Entity,
@@ -1617,51 +1593,6 @@ export class World {
         );
     }
 
-    private walk(
-        def: RelationDef,
-        start: Entity,
-        direction: 'outgoing' | 'incoming',
-        maxDepth: number,
-        includeStart: boolean,
-        cycleRoot: boolean,
-    ): Entity[] {
-        if (def.kind !== 'relation') {
-            throw new TypeError('Graph requires a relation descriptor');
-        }
-
-        this.store(def);
-
-        const visited = new Set([start.id]);
-        const result: Entity[] = includeStart ? [start] : [];
-        let hasRoot = includeStart;
-        const queue: { entity: Entity; depth: number }[] = [{ entity: start, depth: 0 }];
-
-        for (let cursor = 0; cursor < queue.length; cursor++) {
-            const current = queue[cursor]!;
-
-            if (current.depth >= maxDepth) {
-                continue;
-            }
-
-            for (const next of this.neighbors(def, current.entity, direction)) {
-                if (next === start && cycleRoot && !hasRoot) {
-                    result.push(start);
-                    hasRoot = true;
-                }
-
-                if (visited.has(next.id)) {
-                    continue;
-                }
-
-                visited.add(next.id);
-                result.push(next);
-                queue.push({ entity: next, depth: current.depth + 1 });
-            }
-        }
-
-        return result;
-    }
-
     /** BFS без рекурсии, дублей и повторного входа в стартовый узел через цикл. */
     traverse(
         def: RelationDef,
@@ -1671,15 +1602,22 @@ export class World {
         this.assertOpen();
 
         const start = this.entityRef(startRef)!;
-        const config = this.graphOptions(options);
+        const config = normalizeGraphOptions(options);
 
-        return this.walk(
-            def,
+        if (def.kind !== 'relation') {
+            throw new TypeError('Graph requires a relation descriptor');
+        }
+
+        this.store(def);
+
+        return traverseGraph(
             start,
             config.direction,
             config.maxDepth,
             config.includeStart,
-            false,
+            (entity, direction) => {
+                return this.neighbors(def, entity, direction);
+            },
         );
     }
 
@@ -1710,7 +1648,7 @@ export class World {
 
         const start = this.entityRef(startRef)!;
         const target = this.entityRef(targetRef)!;
-        const config = this.graphOptions(options);
+        const config = normalizeGraphOptions(options);
 
         if (def.kind !== 'relation') {
             throw new TypeError('Graph requires a relation descriptor');
@@ -1718,42 +1656,16 @@ export class World {
 
         this.store(def);
 
-        if (start === target && config.includeStart) {
-            return [start];
-        }
-
-        const parents = new Map<Entity, Entity | undefined>([[start, undefined]]);
-        const queue = [{ entity: start, depth: 0 }];
-
-        for (let cursor = 0; cursor < queue.length; cursor++) {
-            const current = queue[cursor]!;
-
-            if (current.depth >= config.maxDepth) {
-                continue;
-            }
-
-            for (const next of this.neighbors(def, current.entity, config.direction)) {
-                if (next === target) {
-                    const path: Entity[] = [current.entity];
-
-                    while (parents.get(path[path.length - 1]!)) {
-                        path.push(parents.get(path[path.length - 1]!)!);
-                    }
-
-                    path.reverse();
-                    path.push(next);
-
-                    return path;
-                }
-
-                if (!parents.has(next)) {
-                    parents.set(next, current.entity);
-                    queue.push({ entity: next, depth: current.depth + 1 });
-                }
-            }
-        }
-
-        return [];
+        return findGraphPath(
+            start,
+            target,
+            config.direction,
+            config.maxDepth,
+            config.includeStart,
+            (entity, direction) => {
+                return this.neighbors(def, entity, direction);
+            },
+        );
     }
 
     hasPath(
@@ -1947,7 +1859,7 @@ export class World {
         }
 
         const direct = filter.mode === 'related-to' || filter.mode === 'related-from';
-        const config = this.graphOptions(filter.options);
+        const config = normalizeGraphOptions(filter.options);
         const maxDepth = direct ? 1 : config.maxDepth;
         const direction =
             filter.mode === 'related-to' || filter.mode === 'reachable-to'
@@ -1965,12 +1877,14 @@ export class World {
             const root = this.resolve(gid);
 
             if (root) {
-                for (const entity of this.walk(
-                    relation,
+                for (const entity of traverseGraph(
                     root,
                     direction,
                     maxDepth,
                     !direct && config.includeStart,
+                    (current, nextDirection) => {
+                        return this.neighbors(relation, current, nextDirection);
+                    },
                     true,
                 )) {
                     bits[entity.id >>> 5]! |= 1 << (entity.id & 31);
