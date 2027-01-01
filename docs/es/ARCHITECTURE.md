@@ -1,6 +1,20 @@
 # Arquitectura, límites y extensiones de ForgeECS
 
-Vigente para la API **0.5.0**, 2026-12-29. Las ideas de StaticECS influyeron en la arquitectura.
+Vigente para la API **0.5.3**, 2027-01-01. Las ideas de StaticECS influyeron en la arquitectura.
+
+## Estructura interna de módulos
+
+La API publicada sigue en **0.5.3**. La modularización de Core en este repositorio es una refactorización interna y todavía no se ha publicado como una nueva versión del paquete. Los exports públicos siguen pasando por `src/index.ts`.
+
+- Entity y Query están separados en `src/entity.ts`, `src/query.ts` y `src/query-types.ts`.
+- `src/world.ts` sigue siendo el coordinador de World. Los contratos internos compartidos están en `src/world-internal.ts` y `src/world-types.ts`.
+- `src/internal/world-store-registry.ts` coordina el registro y almacenamiento de componentes. El almacenamiento Numeric y Multi permanece en `src/numeric.ts` y `src/multi.ts`.
+- El recorrido del grafo, el índice de relations, la caché de queries y la compilación de filtros tienen módulos internos bajo `src/internal/`.
+- `src/features.ts` es una fachada pública sobre `src/features/feature-registry.ts` y las fábricas y registries de `src/systems/`.
+- `src/state.ts` es una fachada pública sobre los módulos de tipos, fábrica, handle, registry, sections y codec de `src/state/`.
+- La preparación de snapshots, la validación del encabezado, la serialización y los helpers flat codec están en `src/internal/snapshot/`. `World.load` todavía se encarga de reset, reconstrucción, instalación y callbacks `onRestored`. La parte restante de la ejecución de queries también sigue en `src/world.ts`.
+
+El punto `182020c` pasó 108 pruebas dirigidas, comprobaciones de tipos, comprobaciones de tipos de consumidores y una compilación. El índice inverso de relations de `d0de320` pasó 43 pruebas. La preparación de snapshots de `a931738` pasó comprobaciones de tipos, consumer type checks, una compilación y 48 pruebas de World/state/audit. La ejecución de queries y las responsabilidades restantes de World siguen en curso. Esta estructura no afirma que World o la ejecución de queries ya se hayan descompuesto por completo.
 
 ## Contratos principales
 

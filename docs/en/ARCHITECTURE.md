@@ -1,6 +1,20 @@
 # Architecture, Limits, and Extensions
 
-Current for API **0.5.0**, 2026-12-29. Ideas from StaticECS influenced the architecture.
+Current for API **0.5.3**, 2027-01-01. Ideas from StaticECS influenced the architecture.
+
+## Internal module layout
+
+The published API remains **0.5.3**. The repository's Core modularization is an internal refactor and has not been published as a new package release. Public exports continue through `src/index.ts`.
+
+- Entity and query contracts are separated into `src/entity.ts`, `src/query.ts`, and `src/query-types.ts`.
+- `src/world.ts` remains the World coordinator. Shared internal contracts are in `src/world-internal.ts` and `src/world-types.ts`.
+- Component registration and storage are coordinated by `src/internal/world-store-registry.ts`. Numeric and Multi storage remain in `src/numeric.ts` and `src/multi.ts`.
+- Graph traversal, relation indexing, query-cache evaluation, and filter compilation have internal modules under `src/internal/`.
+- `src/features.ts` is a public facade over `src/features/feature-registry.ts` and the factories and registries under `src/systems/`.
+- `src/state.ts` is a public facade over the state types, factory, handle, registry, sections, and codec modules under `src/state/`.
+- Snapshot preparation, header validation, serialization, and flat codec helpers are under `src/internal/snapshot/`. `World.load` still owns reset, reconstruction, installation, and `onRestored` callbacks. The remaining query execution work also still involves `src/world.ts`.
+
+The `182020c` checkpoint passed 108 targeted tests, type checks, consumer type checks, and a build. The reverse relation index at `d0de320` passed 43 tests. Snapshot preparation at `a931738` passed type checks, consumer type checks, a build, and 48 World/state/audit tests. Query execution and the remaining World responsibilities are still in progress. This layout does not claim that World or query execution has been fully decomposed.
 
 ## Core contracts
 

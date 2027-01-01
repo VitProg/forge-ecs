@@ -1,6 +1,20 @@
 # Архитектура, ограничения и расширения ForgeECS
 
-Актуально для API **0.5.0**, 2026-12-29. На формирование архитектуры повлияли идеи StaticECS.
+Актуально для API **0.5.3**, 2027-01-01. На формирование архитектуры повлияли идеи StaticECS.
+
+## Внутренняя структура модулей
+
+Опубликованный API остаётся на версии **0.5.3**. Модульная переработка Core в репозитории является внутренним рефакторингом и пока не выпущена как новая версия пакета. Публичные экспорты по-прежнему проходят через `src/index.ts`.
+
+- Entity и Query разделены на `src/entity.ts`, `src/query.ts` и `src/query-types.ts`.
+- `src/world.ts` остаётся координатором World. Общие внутренние контракты вынесены в `src/world-internal.ts` и `src/world-types.ts`.
+- Регистрацией и хранилищем компонентов управляет `src/internal/world-store-registry.ts`. Numeric- и Multi-хранилища остаются в `src/numeric.ts` и `src/multi.ts`.
+- Обход графа, индексация relations, расчёт query cache и компиляция фильтров размещены во внутренних модулях `src/internal/`.
+- `src/features.ts` — публичный фасад над `src/features/feature-registry.ts`, а также фабриками и реестрами из `src/systems/`.
+- `src/state.ts` — публичный фасад над модулями типов, фабрики, handle, registry, sections и codec в `src/state/`.
+- Подготовка snapshot, проверка заголовка, сериализация и flat codec вынесены в `src/internal/snapshot/`. `World.load` по-прежнему отвечает за reset, реконструкцию, установку данных и вызовы `onRestored`. Оставшаяся часть query execution также связана с `src/world.ts`.
+
+Контрольная точка `182020c` прошла 108 целевых тестов, typecheck, consumer typecheck и build. Обратный индекс relations в `d0de320` прошёл 43 теста. Подготовка snapshot в `a931738` прошла typecheck, consumer typecheck, build и 48 тестов World/state/audit. Query execution и оставшиеся обязанности World всё ещё в работе. Эта карта не означает, что World или query execution уже полностью декомпозированы.
 
 ## Основные контракты
 

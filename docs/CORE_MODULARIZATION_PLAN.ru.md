@@ -2,7 +2,24 @@
 
 ## Статус и порядок
 
-Согласовано пользователем: начать сразу после завершения текущей декомпозиции City, её интеграционной проверки и актуализации документации. Дополнительного подтверждения старта не требуется. До этого этапа исходники Core не менять.
+Декомпозиция City, её интеграция и актуализация документации завершены. Модульная работа Core начата на ветке `codex/core-modules`. Опубликованная версия пакета остаётся **0.5.3**. Это внутренний рефакторинг, для него не объявлен новый релиз.
+
+### Текущий статус модулей
+
+| Область | Состояние | Граница в исходниках |
+| --- | --- | --- |
+| Entity и Query | Завершено на текущем проверенном этапе | `entity.ts`, `query.ts`, `query-types.ts` |
+| Регистрация и хранение компонентов | Выделено | `internal/world-store-registry.ts`, существующие `numeric.ts` и `multi.ts` |
+| Обход графа | Выделен | `internal/graph-traversal.ts` |
+| Query cache и компиляция фильтров | Выделены | `internal/query-cache.ts`, `internal/query-filter-compiler.ts` |
+| Features и системы | Фасады и registry/factory разделены | `features.ts`, `features/`, `systems/` |
+| State | Фасад, типы, factory, handle, registry, sections и codec разделены | `state.ts`, `state/` |
+| Relations и graph traversal | Обратный индекс и обход графа выделены; `d0de320` прошёл 43 теста | `internal/relation-index.ts`, `internal/graph-traversal.ts` |
+| Исполнение Query | В работе | `query.ts`, `world.ts` |
+| Snapshot | Подготовка, header validation и сериализация выделены; `a931738` прошёл typecheck, consumer typecheck, build и 48 World/state/audit tests. `World.load` всё ещё отвечает за reset, reconstruction, installation и `onRestored` | `internal/snapshot/`, `world.ts` |
+| World coordinator | Существенная координация runtime остаётся в `world.ts` | `world.ts`, `world-internal.ts`, `world-types.ts` |
+
+Контрольная точка `182020c` прошла 108 целевых тестов, typecheck, consumer typecheck и build. Проверки после этой точки нужны для дальнейших изменений snapshot, query execution и relation index. Полный набор проверок финального рефакторинга ещё не завершён.
 
 ## Основание
 
@@ -29,17 +46,17 @@ Read-only аудит origin/main 76402fc, @forge-ecs/core 0.5.3:
 
 ## Порядок малых шагов
 
-1. Зафиксировать актуальные экспорты, зависимости и границы внутренних контрактов. Проверить существующие consumer/type tests.
-2. Отделить Entity, Query и связанные типы; убрать обратные runtime-импорты через узкие внутренние контракты.
-3. Выделить регистрацию и хранение компонентов, presence/index structures, copy/clone и интеграцию numeric/Multi.
-4. Выделить relations, обратные индексы и graph traversal.
-5. Выделить query binding/compiler, cache и execution; сохранить hot-path и structural guard semantics.
-6. Выделить snapshot schema/validation, codecs, save/load и восстановление ссылок. Сохранить JSON format и границы безопасной точки.
-7. Оставить World координатором подсистем и публичным facade lifecycle, ресурсов, состояний и диагностических операций.
-8. Разделить state.ts на типы/фабрику, handles/sections и registry/lifecycle без изменения typed setters/actions/dispatch.
-9. Разделить features.ts на фабрики/контракты систем, system registry/execution и feature registry.
-10. Numeric schema/storage разделять только при подтверждённой пользе; это не блокер основных шагов.
-11. Проверить финальные зависимости, отсутствие дублирующих реализаций и случайного расширения exports. Актуализировать архитектуру, README и справочные страницы EN/RU/ES.
+1. **Выполнено на проверенной контрольной точке.** Зафиксированы экспорты и внутренние контракты, прошли consumer/type checks.
+2. **Выполнено.** Entity, Query и связанные типы вынесены из `world.ts`.
+3. **Выделено.** Реестр хранения компонентов вынесен. Copy/clone и интеграцию Numeric/Multi сверить в итоговом аудите.
+4. **Выполнено на проверенных срезах.** Graph traversal и обратный индекс relations выделены; `d0de320` прошёл 43 теста.
+5. **Частично выполнено.** Query cache и filter compiler выделены. Query execution и сохранение hot-path/guard semantics остаются в работе.
+6. **Частично выполнено.** Подготовка snapshot, schema, header validation и сериализация вынесены. `World.load` всё ещё владеет reset, реконструкцией, установкой и `onRestored`; дальнейшее разбиение и проверка остаются в работе.
+7. **В работе.** World остаётся координатором, однако его внутренние runtime-обязанности ещё не полностью разделены.
+8. **Выполнено на проверенной контрольной точке.** State facade и внутренние модули выделены без намеренного изменения публичных setters/actions/dispatch.
+9. **Выполнено на проверенной контрольной точке.** Feature registry и system factories/registry разделены.
+10. **Не начиналось.** Numeric schema/storage разделять только при подтверждённой пользе. Это не блокер основных шагов.
+11. **В работе.** Архитектурные страницы и README обновляются по подтверждённой структуре. Финальный аудит exports, зависимостей, повторных реализаций и полный набор финальных проверок ещё впереди.
 
 ## Работа агентами
 
