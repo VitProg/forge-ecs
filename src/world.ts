@@ -22,8 +22,6 @@ import type {
     EntityRef,
     EntityTypeDef,
     GraphSearchOptions,
-    LogicalFilter,
-    PresenceFilter,
     QueryFilter,
     TraverseOptions,
 } from './query-filters.js';
@@ -31,6 +29,14 @@ import { Entity } from './entity.js';
 import { Query } from './query.js';
 import { WorldStoreRegistry } from './internal/world-store-registry.js';
 import { RelationIndex } from './internal/relation-index.js';
+import {
+    linkRelation,
+    relationNeighbors,
+    relationSources,
+    relationTargets,
+    unlinkRelation,
+} from './internal/relation-operations.js';
+import { scanRelations as scanRelationPage } from './internal/relation-scan.js';
 import { EntitySlots } from './internal/entity-slots.js';
 import { ResourceRegistry } from './internal/resources.js';
 import type { ResourceEntry } from './internal/resources.js';
@@ -46,7 +52,15 @@ import {
     traverseGraph,
 } from './internal/graph-traversal.js';
 import { buildQueryCache, matchesQueryBinding } from './internal/query-cache.js';
+import { prepareQueryBinding } from './internal/query-binding.js';
 import { compileQueryFilter } from './internal/query-filter-compiler.js';
+import {
+    runAddMany,
+    runDeleteMany,
+    runDestroyEntities,
+    runNewEntities,
+    runSetMany,
+} from './internal/entity-batch.js';
 import {
     runColumns as executeColumns,
     runEntityComponents as executeEntityComponents,
@@ -86,8 +100,8 @@ import type {
 } from './world-types.js';
 import type { SelectedComponents } from './query-types.js';
 import { serializeSnapshot } from './internal/snapshot/flat-codec.js';
+import { createSnapshot } from './internal/snapshot/write.js';
 import { integer, MAX_GENERATION, record } from './internal/snapshot/schema.js';
-import type { SavedEntry, SavedEntity, Snapshot } from './internal/snapshot/schema.js';
 import { validateSnapshotHeader } from './internal/snapshot/validation.js';
 import { prepareSnapshotLoad } from './internal/snapshot/prepare.js';
 import {
@@ -643,37 +657,24 @@ export class World {
         count: number,
         initialize?: (entity: Entity, index: number) => void,
     ): readonly Entity[] {
-        this.assertMutable();
-
-        if (!Number.isSafeInteger(count) || count < 0) {
-            throw new RangeError('Invalid entity count');
-        }
-
-        const created: Entity[] = [];
-
-        try {
-            for (let i = 0; i < count; i++) {
-                const entity = this.newEntity();
-
-                created.push(entity);
-
-                if (initialize) {
-                    this.invoke(() => {
-                        return initialize(entity, i);
-                    });
-                }
-            }
-        } catch (error) {
-            try {
-                this.destroyEntities(created);
-            } catch (cleanup) {
-                throw new AggregateError([error, cleanup], 'NewEntities rollback failed');
-            }
-
-            throw error;
-        }
-
-        return created;
+        return runNewEntities(
+            {
+                assertMutable: () => {
+                    this.assertMutable();
+                },
+                newEntity: () => {
+                    return this.newEntity();
+                },
+                invoke: (callback) => {
+                    return this.invoke(callback);
+                },
+                destroyEntities: (entities) => {
+                    return this.destroyEntities(entities);
+                },
+            },
+            count,
+            initialize,
+        );
     }
 
     /** Независимый массив wrappers; ID не заменяет проверку lifetime. */
@@ -703,37 +704,20 @@ export class World {
 
     /** Удаляет уникальные живые entities; stale ссылки своего мира пропускаются. */
     destroyEntities(values: Iterable<EntityRef>): number {
-        this.assertMutable();
-
-        const entities = new Set<Entity>();
-
-        for (const value of values) {
-            const entity = this.entityRef(value, true);
-
-            if (entity) {
-                entities.add(entity);
-            }
-        }
-
-        const errors: unknown[] = [];
-
-        for (const entity of entities) {
-            if (entity.isAlive) {
-                try {
+        return runDestroyEntities(
+            {
+                assertMutable: () => {
+                    this.assertMutable();
+                },
+                resolveEntityRef: (value, staleAllowed) => {
+                    return this.entityRef(value, staleAllowed);
+                },
+                destroyEntity: (entity) => {
                     entity.destroy();
-                } catch (error) {
-                    errors.push(error);
-                }
-            }
-        }
-
-        if (errors.length) {
-            throw new AggregateError(errors, 'Batch entity cleanup failed');
-        }
-
-        return [...entities].filter((entity) => {
-            return !entity.isAlive;
-        }).length;
+                },
+            },
+            values,
+        );
     }
 
     destroyAllEntities(): number {
@@ -961,86 +945,75 @@ export class World {
         entity: Entity,
         ...entries: ComponentEntries<D>
     ): void {
-        this.assertMutable();
-        this.assertEntity(entity);
-
-        const prepared: { store: Store; value: unknown }[] = [];
-
-        this.stableDepth++;
-
-        try {
-            for (const [def, value] of entries) {
-                if (def.kind !== 'component') {
-                    throw new TypeError('SetMany requires component descriptors');
-                }
-
-                const store = this.store(def);
-                const copy = store.copy(value);
-
-                store.numeric?.validate(copy as NumericRecord<NumericSchema>);
-                prepared.push({ store, value: copy });
-            }
-        } finally {
-            this.stableDepth--;
-        }
-
-        for (const { store, value } of prepared) {
-            this.assertEntity(entity);
-            this.deleteStore(entity.id, store);
-            this.install(entity.id, store, value);
-        }
+        runSetMany(
+            {
+                assertMutable: () => {
+                    this.assertMutable();
+                },
+                assertEntity: (value) => {
+                    this.assertEntity(value);
+                },
+                store: (def) => {
+                    return this.store(def);
+                },
+                enterStable: () => {
+                    this.stableDepth++;
+                },
+                exitStable: () => {
+                    this.stableDepth--;
+                },
+                deleteStore: (id, store) => {
+                    this.deleteStore(id, store);
+                },
+                install: (id, store, value) => {
+                    this.install(id, store, value);
+                },
+            },
+            entity,
+            entries,
+        );
     }
 
     addMany(entity: Entity, defs: readonly ComponentToken[]): void {
-        this.assertMutable();
-        this.assertEntity(entity);
-
-        const stores = defs.map((def) => {
-            const store = this.store(def);
-
-            if (store.def.kind !== 'component') {
-                throw new TypeError('AddMany requires components');
-            }
-
-            return store;
-        });
-
-        for (const store of stores) {
-            this.ensure(entity, store.def as ComponentDef<object>);
-        }
+        runAddMany(
+            {
+                assertMutable: () => {
+                    this.assertMutable();
+                },
+                assertEntity: (value) => {
+                    this.assertEntity(value);
+                },
+                store: (def) => {
+                    return this.store(def);
+                },
+                ensure: (value, def) => {
+                    this.ensure(value, def);
+                },
+            },
+            entity,
+            defs,
+        );
     }
 
     deleteMany(entity: Entity, defs: readonly EntityTypeDef[]): number {
-        this.assertMutable();
-        this.assertEntity(entity);
-
-        const stores = new Set(
-            defs.map((def) => {
-                return this.store(def);
-            }),
+        return runDeleteMany(
+            {
+                assertMutable: () => {
+                    this.assertMutable();
+                },
+                assertEntity: (value) => {
+                    this.assertEntity(value);
+                },
+                store: (def) => {
+                    return this.store(def);
+                },
+                deleteStore: (id, store) => {
+                    this.deleteStore(id, store);
+                },
+            },
+            entity,
+            defs,
         );
-        const errors: unknown[] = [];
-        let count = 0;
-
-        for (const store of stores) {
-            this.assertEntity(entity);
-
-            if (store.values.has(entity.id)) {
-                count++;
-
-                try {
-                    this.deleteStore(entity.id, store);
-                } catch (error) {
-                    errors.push(error);
-                }
-            }
-        }
-
-        if (errors.length) {
-            throw new AggregateError(errors, 'DeleteMany cleanup failed');
-        }
-
-        return count;
     }
 
     /** Copies владеют только логическими данными; clone hooks исполняются без structural mutations. */
@@ -1153,53 +1126,11 @@ export class World {
     }
 
     link(entity: Entity, def: RelationDef, target: Entity | EntityGID): void {
-        this.assertMutable();
-        this.assertEntity(entity);
-
-        const gid = target instanceof Entity ? target.gid : target;
-
-        if (!this.isAlive(gid)) {
-            throw new Error('Stale or foreign relation target');
-        }
-
-        const store = this.store(def);
-        const links = (store.values.get(entity.id) as EntityGID[] | undefined) ?? [];
-
-        if (
-            (def.many &&
-                links.some((g) => {
-                    return g.id === gid.id && g.generation === gid.generation;
-                })) ||
-            (!def.many &&
-                links.length === 1 &&
-                links[0]!.id === gid.id &&
-                links[0]!.generation === gid.generation)
-        ) {
-            return;
-        }
-
-        this.changedStructure();
-        this.removeInverse(store, entity.id, links);
-
-        if (!def.many) {
-            links.length = 0;
-        }
-
-        if (
-            !links.some((g) => {
-                return g.id === gid.id && g.generation === gid.generation;
-            })
-        ) {
-            links.push(gid);
-        }
-
-        store.values.set(entity.id, links);
-        this.addInverse(store, entity.id, links);
-        this.presence(store, entity.id, true);
+        linkRelation(this.relationOperationsHost(), entity, def, target);
     }
 
     targets(id: number, def: RelationDef): readonly EntityGID[] {
-        return [...((this.store(def).values.get(id) as EntityGID[] | undefined) ?? [])];
+        return relationTargets(this.relationOperationsHost(), id, def);
     }
 
     /** Читает ограниченную страницу связей без копирования всей смежности. */
@@ -1208,175 +1139,47 @@ export class World {
         target: Entity | EntityGID,
         options: RelationScanOptions = {},
     ): RelationScanResult {
-        this.assertOpen();
-        const {
-            direction = 'outgoing',
-            cursor,
-            limit = 100,
-            maxVisited = 1000,
-        } = options;
-
-        if (direction !== 'outgoing' && direction !== 'incoming') {
-            throw new RangeError('Invalid relation scan direction');
-        }
-
-        if (
-            !Number.isSafeInteger(limit) ||
-            limit < 1 ||
-            !Number.isSafeInteger(maxVisited) ||
-            maxVisited < 1
-        ) {
-            throw new RangeError('Relation scan limits must be positive safe integers');
-        }
-
-        if (def.kind !== 'relation') {
-            throw new TypeError('Expected a relation descriptor');
-        }
-
-        const store = this.store(def);
-        const entity = this.entityRef(target)!;
-        const version = this.structureVersion;
-        let position: RelationScanPosition;
-
-        if (cursor !== undefined) {
-            const previous = this.relationScans?.get(cursor);
-
-            if (
-                !previous ||
-                previous.definition !== def ||
-                previous.entity !== entity ||
-                previous.direction !== direction ||
-                previous.version !== version
-            ) {
-                throw new RangeError('Invalid, consumed or stale relation scan cursor');
-            }
-
-            this.relationScans!.delete(cursor);
-            position = previous;
-        } else {
-            const incoming = this.relationIndex.sources(def.key, entity.id);
-            const links: readonly EntityGID[] | ReadonlySet<number> | undefined =
-                direction === 'outgoing'
-                    ? (store.values.get(entity.id) as EntityGID[] | undefined)
-                    : incoming;
-            const remaining =
-                links === undefined ? 0 : 'size' in links ? links.size : links.length;
-
-            if (!links || remaining === 0) {
-                return {
-                    targets: [],
-                    nextCursor: null,
-                    visited: 0,
-                    structuralVersion: version,
-                    complete: true,
-                };
-            }
-
-            position = {
-                definition: def,
-                entity,
-                direction,
-                version,
-                iterator: links.values(),
-                remaining,
-            };
-        }
-
-        const targets: EntityGID[] = [];
-        let visited = 0;
-
-        while (position.remaining > 0 && visited < maxVisited && targets.length < limit) {
-            const item = position.iterator.next();
-
-            if (item.done) {
-                position.remaining = 0;
-                break;
-            }
-
-            position.remaining--;
-            visited++;
-
-            if (typeof item.value === 'number') {
-                const source = this.entitySlots.get(item.value);
-
-                if (source) {
-                    targets.push(source.gid);
-                }
-            } else if (this.isAlive(item.value)) {
-                targets.push(item.value);
-            }
-        }
-
-        const complete = position.remaining === 0;
-        let nextCursor: RelationScanCursor | null = null;
-
-        if (!complete) {
-            nextCursor = Object.freeze({}) as RelationScanCursor;
-            (this.relationScans ??= new WeakMap()).set(nextCursor, position);
-        }
-
-        return { targets, nextCursor, visited, structuralVersion: version, complete };
+        return scanRelationPage(
+            {
+                structureVersion: this.structureVersion,
+                relationIndex: this.relationIndex,
+                getEntity: (id) => {
+                    return this.entitySlots.get(id);
+                },
+                assertOpen: () => {
+                    this.assertOpen();
+                },
+                store: (relation) => {
+                    return this.store(relation);
+                },
+                entityRef: (value) => {
+                    return this.entityRef(value);
+                },
+                isAlive: (gid) => {
+                    return this.isAlive(gid);
+                },
+                getScanPosition: (cursor) => {
+                    return this.relationScans?.get(cursor);
+                },
+                consumeScanPosition: (cursor) => {
+                    this.relationScans?.delete(cursor);
+                },
+                putScanPosition: (cursor, position) => {
+                    (this.relationScans ??= new WeakMap()).set(cursor, position);
+                },
+            },
+            def,
+            target,
+            options,
+        );
     }
 
     unlink(id: number, def: RelationDef, target?: Entity | EntityGID): boolean {
-        this.assertMutable();
-
-        const store = this.store(def);
-
-        if (!target) {
-            return this.deleteStore(id, store);
-        }
-
-        const gid = target instanceof Entity ? target.gid : target;
-
-        if (gid.world !== this.identity || gid.epoch !== this.epoch) {
-            throw new Error('Foreign/stale relation target');
-        }
-
-        const links = (store.values.get(id) as EntityGID[] | undefined) ?? [];
-        const next = links.filter((g) => {
-            return g.id !== gid.id || g.generation !== gid.generation;
-        });
-
-        if (next.length === links.length) {
-            return false;
-        }
-
-        this.changedStructure();
-        this.removeInverse(store, id, links);
-
-        if (next.length) {
-            store.values.set(id, next);
-            this.addInverse(store, id, next);
-        } else {
-            this.deleteStore(id, store);
-        }
-
-        return true;
+        return unlinkRelation(this.relationOperationsHost(), id, def, target);
     }
 
     sources(def: RelationDef, target: Entity | EntityGID): readonly Entity[] {
-        const gid = target instanceof Entity ? target.gid : target;
-
-        if (!this.isAlive(gid)) {
-            throw new Error('Stale/foreign target');
-        }
-
-        const result: Entity[] = [];
-
-        this.store(def);
-
-        const reverse = this.relationIndex.sources(def.key, gid.id);
-
-        for (const source of reverse ?? []) {
-            const e = this.entitySlots.get(source);
-
-            if (e) {
-                result.push(e);
-            }
-        }
-
-        return result;
+        return relationSources(this.relationOperationsHost(), def, target);
     }
 
     private neighbors(
@@ -1384,28 +1187,7 @@ export class World {
         entity: Entity,
         direction: 'outgoing' | 'incoming',
     ): Entity[] {
-        const store = this.store(def);
-
-        if (def.kind !== 'relation') {
-            throw new TypeError('Graph requires a relation descriptor');
-        }
-
-        if (direction === 'incoming') {
-            const reverse = this.relationIndex.sources(def.key, entity.id);
-
-            return [...(reverse ?? [])].flatMap((id) => {
-                const neighbor = this.entitySlots.get(id);
-                return neighbor ? [neighbor] : [];
-            });
-        }
-
-        return ((store.values.get(entity.id) as EntityGID[] | undefined) ?? []).flatMap(
-            (gid) => {
-                const value = this.resolve(gid);
-
-                return value ? [value] : [];
-            },
-        );
+        return relationNeighbors(this.relationOperationsHost(), def, entity, direction);
     }
 
     /** BFS без рекурсии, дублей и повторного входа в стартовый узел через цикл. */
@@ -1508,6 +1290,45 @@ export class World {
         this.relationIndex.remove(store.def.key, source, targets);
     }
 
+    private relationOperationsHost() {
+        return {
+            identity: this.identity,
+            epoch: this.epoch,
+            entitySlots: this.entitySlots,
+            relationIndex: this.relationIndex,
+            assertMutable: () => {
+                this.assertMutable();
+            },
+            assertEntity: (entity: Entity) => {
+                this.assertEntity(entity);
+            },
+            isAlive: (gid: EntityGID) => {
+                return this.isAlive(gid);
+            },
+            store: (def: RelationDef) => {
+                return this.store(def);
+            },
+            changedStructure: () => {
+                this.changedStructure();
+            },
+            removeInverse: (store: Store, source: number, targets: readonly EntityGID[]) => {
+                this.removeInverse(store, source, targets);
+            },
+            addInverse: (store: Store, source: number, targets: readonly EntityGID[]) => {
+                this.addInverse(store, source, targets);
+            },
+            presence: (store: Store, id: number, present: boolean) => {
+                this.presence(store, id, present);
+            },
+            deleteStore: (id: number, store: Store) => {
+                return this.deleteStore(id, store);
+            },
+            resolve: (gid: EntityGID) => {
+                return this.resolve(gid);
+            },
+        };
+    }
+
     /** Компилирует bitmap-expression; graph masks переиспользуются до structural mutation. */
     private compileFilter(filter: QueryFilter): BoundFilter {
         return compileQueryFilter(filter, {
@@ -1536,99 +1357,28 @@ export class World {
         ...filters: F
     ): Query<SelectedComponents<F>> {
         this.assertOpen();
-
-        const simple = filters.every((filter) => {
-            return filter.mode === 'all' || filter.mode === 'none';
-        });
-
-        if (!simple) {
-            const expression = this.compileFilter({ mode: 'and', filters });
-            const existing = this.queryBindings.get(expression.key);
-
-            if (existing?.query) {
-                return existing.query as unknown as Query<SelectedComponents<F>>;
-            }
-
-            const components: Store[] = [];
-            const collect = (filter: QueryFilter): void => {
-                if (filter.mode === 'all') {
-                    for (const def of filter.types) {
-                        if (def.kind === 'component') {
-                            components.push(this.store(def));
-                        }
-                    }
-                } else if (filter.mode === 'and') {
-                    for (const child of filter.filters) {
-                        collect(child);
-                    }
-                }
-            };
-
-            for (const filter of filters) {
-                collect(filter);
-            }
-
-            const binding: QueryBinding = {
-                required: [],
-                excluded: [],
-                components,
-                expression,
-            };
-            const query = new Query<SelectedComponents<F>>(this, binding);
-
-            binding.query = query as unknown as Query;
-            this.queryBindings.set(expression.key, binding);
-
-            return query;
-        }
-
-        const flatFilters = filters as readonly PresenceFilter[];
-        const parts: string[] = [];
-
-        for (const filter of flatFilters) {
-            parts.push(filter.mode);
-
-            for (const def of filter.types) {
-                parts.push(String(this.store(def).index));
-            }
-
-            parts.push(';');
-        }
-
         // Shared binding исключает удержание каждой временной Query, создаваемой пользователем в Update.
-        const key = parts.join(':');
-        let binding = this.queryBindings.get(key);
+        const prepared = prepareQueryBinding(
+            filters,
+            (def) => {
+                return this.store(def);
+            },
+            (filter) => {
+                return this.compileFilter(filter);
+            },
+        );
+        let binding = this.queryBindings.get(prepared.key);
 
         if (binding?.query) {
             return binding.query as unknown as Query<SelectedComponents<F>>;
         }
 
-        const required: Store[] = [];
-        const excluded: Store[] = [];
-        const components: Store[] = [];
-
-        for (const filter of flatFilters) {
-            for (const def of filter.types) {
-                const store = this.store(def);
-
-                if (filter.mode === 'all') {
-                    required.push(store);
-
-                    if (def.kind === 'component') {
-                        components.push(store);
-                    }
-                } else {
-                    excluded.push(store);
-                }
-            }
-        }
-
-        binding = { required, excluded, components };
+        binding = prepared.createBinding();
 
         const query = new Query<SelectedComponents<F>>(this, binding);
 
         binding.query = query as unknown as Query;
-        this.queryBindings.set(key, binding);
+        this.queryBindings.set(prepared.key, binding);
 
         return query;
     }
@@ -1800,72 +1550,56 @@ export class World {
         this.assertMutable();
         this.assertSafePoint();
 
-        const ctx = this.context(
-            this.epoch,
-            new Map(
-                this.entitySlots.values().flatMap((e) => {
-                    return e ? [[e.id, e.gid.generation] as const] : [];
-                }),
-            ),
-        );
-        const entities: SavedEntity[] = [];
-
-        for (const e of this.entitySlots.values()) {
-            if (e) {
-                const values: SavedEntry[] = [];
-
-                for (const store of this.storeRegistry.values()) {
-                    const type = store.def.stableId;
-
-                    if (!type || !store.values.has(e.id)) {
-                        continue;
-                    }
-
-                    const value = store.values.get(e.id);
-                    const saved =
-                        store.def.kind === 'multi'
-                            ? (value as MultiValue<object>).values()
-                                  .map((v) => {
-                                      return store.write(v, ctx);
-                                  })
-                            : store.def.kind === 'relation'
-                              ? (value as EntityGID[]).map((g) => {
-                                    return ctx.encodeGid(g);
-                                })
-                              : store.def.kind === 'tag'
-                                ? true
-                                : store.write(value, ctx);
-
-                    values.push({ type, value: saved });
-                }
-
-                entities.push({ id: e.id, generation: e.gid.generation, values });
-            }
-        }
-
-        const resources: SavedEntry[] = [];
-        const ids = new Set<string>();
-
-        for (const entry of this.resources.values()) {
-            if (entry.owned && entry.def.stableId) {
-                if (ids.has(entry.def.stableId)) {
-                    throw new Error('Duplicate resource stable ID');
-                }
-
-                ids.add(entry.def.stableId);
-                resources.push({ type: entry.def.stableId, value: entry.write(ctx) });
-            }
-        }
-
-        const snapshot: Snapshot = {
-            version: 1,
-            generations: [...this.entitySlots.allGenerations()],
-            entities,
-            state: this.invoke(() => {
-                return this.state.save(ctx);
+        const snapshot = createSnapshot({
+            entities: this.entitySlots.values().flatMap((entity) => {
+                return entity
+                    ? [{ id: entity.id, generation: entity.gid.generation }]
+                    : [];
             }),
-            resources,
-        };
+            generations: this.entitySlots.allGenerations(),
+            stores: () => {
+                return Array.from(this.storeRegistry.values(), (store) => ({
+                    handle: store,
+                    stableId: store.def.stableId,
+                    kind: store.def.kind,
+                    has: (id: number) => {
+                        return store.values.has(id);
+                    },
+                    get: (id: number) => {
+                        return store.values.get(id);
+                    },
+                    write: (value: unknown, context: CodecContext) => {
+                        return store.write(value, context);
+                    },
+                }));
+            },
+            resources: () => {
+                return Array.from(this.resources.values(), (entry) => ({
+                    stableId: entry.def.stableId,
+                    owned: entry.owned,
+                    write: (context: CodecContext) => {
+                        return entry.write(context);
+                    },
+                }));
+            },
+            createCodecContext: () => {
+                return this.context(
+                    this.epoch,
+                    new Map(
+                        this.entitySlots.values().flatMap((entity) => {
+                            return entity
+                                ? [[entity.id, entity.gid.generation] as const]
+                                : [];
+                        }),
+                    ),
+                );
+            },
+            saveState: (context: CodecContext) => {
+                return this.invoke(() => {
+                    return this.state.save(context);
+                });
+            },
+        });
 
         return serializeSnapshot(snapshot);
     }
