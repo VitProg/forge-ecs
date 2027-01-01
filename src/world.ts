@@ -30,6 +30,7 @@ import { Query } from './query.js';
 import { WorldStoreRegistry } from './internal/world-store-registry.js';
 import { RelationIndex } from './internal/relation-index.js';
 import {
+    cleanupIncomingRelationTargets,
     linkRelation,
     relationNeighbors,
     relationSources,
@@ -795,51 +796,31 @@ export class World {
             }
         }
 
-        for (const store of this.storeRegistry.values()) {
-            if (store.def.kind !== 'relation') {
-                continue;
-            }
-
-            const def = store.def as RelationDef;
-            const reverse = this.relationIndex.sources(store.def.key, id);
-
-            for (const source of [...(reverse ?? [])]) {
-                const links = store.values.get(source) as EntityGID[] | undefined;
-
-                if (
-                    !links?.some((g) => {
-                        return g.id === id && g.generation === entity.gid.generation;
-                    })
-                ) {
-                    continue;
-                }
-
-                try {
-                    if (def.onTargetDelete === 'destroy-source') {
-                        const e = this.entitySlots.get(source);
-
-                        if (e) {
-                            this.destroy(e);
-                        }
-                    } else {
-                        const remaining = links.filter((g) => {
-                            return g.id !== id || g.generation !== entity.gid.generation;
-                        });
-
-                        this.removeInverse(store, source, links);
-
-                        if (remaining.length) {
-                            store.values.set(source, remaining);
-                            this.addInverse(store, source, remaining);
-                        } else {
-                            this.deleteStore(source, store);
-                        }
-                    }
-                } catch (e) {
-                    errors.push(e);
-                }
-            }
-        }
+        cleanupIncomingRelationTargets(
+            {
+                relationIndex: this.relationIndex,
+                stores: () => {
+                    return this.storeRegistry.values();
+                },
+                getEntity: (source) => {
+                    return this.entitySlots.get(source);
+                },
+                destroySource: (source) => {
+                    this.destroy(source);
+                },
+                removeInverse: (store, source, targets) => {
+                    this.removeInverse(store, source, targets);
+                },
+                addInverse: (store, source, targets) => {
+                    this.addInverse(store, source, targets);
+                },
+                deleteStore: (source, store) => {
+                    return this.deleteStore(source, store);
+                },
+            },
+            entity,
+            errors,
+        );
 
         this.entitySlots.recycle(id);
 

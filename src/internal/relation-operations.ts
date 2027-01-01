@@ -21,6 +21,70 @@ export interface RelationOperationsHost {
     resolve(gid: EntityGID): Entity | undefined;
 }
 
+/** Узкий порт обработки связей, у которых удалённая сущность была target. */
+export interface RelationTargetDeletionHost {
+    readonly relationIndex: RelationIndex;
+    stores(): Iterable<Store>;
+    getEntity(id: number): Entity | undefined;
+    destroySource(entity: Entity): void;
+    removeInverse(store: Store, source: number, targets: readonly EntityGID[]): void;
+    addInverse(store: Store, source: number, targets: readonly EntityGID[]): void;
+    deleteStore(id: number, store: Store): boolean;
+}
+
+/** Применяет onTargetDelete для входящих связей, сохраняя порядок и собирая ошибки cleanup. */
+export function cleanupIncomingRelationTargets(
+    host: RelationTargetDeletionHost,
+    target: Entity,
+    errors: unknown[],
+): void {
+    for (const store of host.stores()) {
+        if (store.def.kind !== 'relation') {
+            continue;
+        }
+
+        const def = store.def as RelationDef;
+        const reverse = host.relationIndex.sources(store.def.key, target.id);
+
+        for (const source of [...(reverse ?? [])]) {
+            const links = store.values.get(source) as EntityGID[] | undefined;
+
+            if (
+                !links?.some((gid) => {
+                    return gid.id === target.id && gid.generation === target.gid.generation;
+                })
+            ) {
+                continue;
+            }
+
+            try {
+                if (def.onTargetDelete === 'destroy-source') {
+                    const entity = host.getEntity(source);
+
+                    if (entity) {
+                        host.destroySource(entity);
+                    }
+                } else {
+                    const remaining = links.filter((gid) => {
+                        return gid.id !== target.id || gid.generation !== target.gid.generation;
+                    });
+
+                    host.removeInverse(store, source, links);
+
+                    if (remaining.length) {
+                        store.values.set(source, remaining);
+                        host.addInverse(store, source, remaining);
+                    } else {
+                        host.deleteStore(source, store);
+                    }
+                }
+            } catch (error) {
+                errors.push(error);
+            }
+        }
+    }
+}
+
 /** Adds a relation while preserving single-target replacement and reverse-index invariants. */
 export function linkRelation(
     host: RelationOperationsHost,
