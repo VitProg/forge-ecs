@@ -62,10 +62,17 @@ import type {
     WorldCatalog,
 } from './world-types.js';
 import type { SelectedComponents } from './query-types.js';
-import { checkFlat, flat, schemaOf } from './internal/snapshot/flat-codec.js';
+import {
+    checkFlat,
+    flat,
+    schemaOf,
+    serializeSnapshot,
+} from './internal/snapshot/flat-codec.js';
 import type { FlatSchema } from './internal/snapshot/flat-codec.js';
 import { integer, MAX_GENERATION, record } from './internal/snapshot/schema.js';
 import type { SavedEntry, SavedEntity, Snapshot } from './internal/snapshot/schema.js';
+import { validateSnapshotHeader } from './internal/snapshot/validation.js';
+import { prepareSnapshotLoad } from './internal/snapshot/prepare.js';
 
 export { Entity, Query };
 export { flatCodec } from './internal/snapshot/flat-codec.js';
@@ -2443,7 +2450,7 @@ export class World {
             resources,
         };
 
-        return JSON.stringify(snapshot);
+        return serializeSnapshot(snapshot);
     }
 
     /** Валидирует snapshot и codecs до очистки. Ошибки user hooks после очистки оставляют пустой мир. */
@@ -2451,138 +2458,62 @@ export class World {
         this.assertMutable();
         this.assertSafePoint();
 
-        const raw: unknown = JSON.parse(json);
-
-        if (
-            !record(raw) ||
-            raw.version !== 1 ||
-            !Array.isArray(raw.generations) ||
-            !raw.generations.every((g) => {
-                return integer(g) && g <= MAX_GENERATION;
-            }) ||
-            !Array.isArray(raw.entities) ||
-            !Array.isArray(raw.resources)
-        ) {
-            throw new Error('Invalid snapshot envelope');
-        }
-
-        const generations: number[] = raw.generations;
-        const ids = new Map<number, number>();
-
-        for (const e of raw.entities) {
-            if (
-                !record(e) ||
-                !integer(e.id) ||
-                !integer(e.generation) ||
-                e.generation >= MAX_GENERATION ||
-                e.generation !== generations[e.id] ||
-                ids.has(e.id) ||
-                !Array.isArray(e.values)
-            ) {
-                throw new Error('Invalid snapshot entity');
-            }
-
-            ids.set(e.id, e.generation);
-        }
-
+        const header = validateSnapshotHeader(JSON.parse(json) as unknown);
         const epoch = this.epoch + 1;
-        const ctx = this.context(epoch, ids);
-        const prepared: { id: number; values: { store: Store; value: unknown }[] }[] = [];
-
-        for (const e of raw.entities as SavedEntity[]) {
-            const seen = new Set<string>();
-            const values: { store: Store; value: unknown }[] = [];
-
-            for (const entry of e.values) {
-                if (
-                    !record(entry) ||
-                    typeof entry.type !== 'string' ||
-                    seen.has(entry.type)
-                ) {
-                    throw new Error('Invalid/duplicate snapshot component');
-                }
-
-                seen.add(entry.type);
-
-                const store = this.storeRegistry.getByStableId(entry.type);
+        const prepared = prepareSnapshotLoad<Store, ResourceEntry>(header, epoch, {
+            createCodecContext: (nextEpoch, ids) => {
+                return this.context(nextEpoch, ids);
+            },
+            resolveStore: (stableId) => {
+                const store = this.storeRegistry.getByStableId(stableId);
 
                 if (!store) {
-                    throw new Error('Unknown snapshot component');
+                    return undefined;
                 }
 
-                let value: unknown;
-
-                if (store.def.kind === 'multi') {
-                    if (!Array.isArray(entry.value)) {
-                        throw new Error('Invalid Multi snapshot');
-                    }
-
-                    value = entry.value.map((v) => {
-                        return store.read(v, ctx);
-                    });
-                } else if (store.def.kind === 'relation') {
-                    if (
-                        !Array.isArray(entry.value) ||
-                        (!(store.def as RelationDef).many && entry.value.length > 1)
-                    ) {
-                        throw new Error('Invalid relation snapshot');
-                    }
-
-                    value = entry.value.map((v) => {
-                        return ctx.decodeGid(v);
-                    });
-                } else if (store.def.kind === 'tag') {
-                    if (entry.value !== true) {
-                        throw new Error('Invalid tag snapshot');
-                    }
-
-                    value = true;
-                } else {
-                    value = store.read(entry.value, ctx);
+                if (store.def.kind === 'tag') {
+                    return { kind: 'tag', handle: store };
                 }
 
-                values.push({ store, value });
-            }
+                if (store.def.kind === 'relation') {
+                    return {
+                        kind: 'relation',
+                        many: (store.def as RelationDef).many ?? false,
+                        handle: store,
+                        read: store.read,
+                    };
+                }
 
-            prepared.push({ id: e.id, values });
-        }
+                return {
+                    kind: store.def.kind,
+                    handle: store,
+                    read: store.read,
+                };
+            },
+            prepareState: (value, context) => {
+                return this.invoke(() => {
+                    return this.state.prepareLoad(value, context);
+                });
+            },
+            resolveOwnedResource: (stableId) => {
+                const entry = [...this.resources.values()].find((value) => {
+                    return value.owned && value.def.stableId === stableId;
+                });
 
-        const applyState = this.invoke(() => {
-            return this.state.prepareLoad(raw.state, ctx);
+                return entry ? { handle: entry, read: entry.read } : undefined;
+            },
+            countOwnedStableResources: () => {
+                return [...this.resources.values()].filter((entry) => {
+                    return entry.owned && entry.def.stableId;
+                }).length;
+            },
         });
-        const resourceUpdates: { entry: ResourceEntry; value: unknown }[] = [];
-        const resourceIds = new Set<string>();
-
-        for (const value of raw.resources) {
-            if (
-                !record(value) ||
-                typeof value.type !== 'string' ||
-                resourceIds.has(value.type)
-            ) {
-                throw new Error('Invalid resource snapshot');
-            }
-
-            resourceIds.add(value.type);
-
-            const entry = [...this.resources.values()].find((e) => {
-                return e.owned && e.def.stableId === value.type;
-            });
-
-            if (!entry) {
-                throw new Error('Unknown resource snapshot');
-            }
-
-            resourceUpdates.push({ entry, value: entry.read(value.value, ctx) });
-        }
-
-        if (
-            resourceIds.size !==
-            [...this.resources.values()].filter((e) => {
-                return e.owned && e.def.stableId;
-            }).length
-        ) {
-            throw new Error('Resource snapshot schemas mismatch');
-        }
+        const {
+            generations,
+            entityGenerations: ids,
+            applyState,
+            resourceUpdates,
+        } = prepared;
 
         this.reset();
         this.epoch = epoch;
@@ -2607,7 +2538,7 @@ export class World {
             // Bare entities тоже меняют query membership, даже если ни одного component payload нет.
             this.changedStructure();
 
-            for (const e of prepared) {
+            for (const e of prepared.entities) {
                 for (const { store, value } of e.values) {
                     if (store.def.kind === 'multi') {
                         const entity = this.entities[e.id]!;
@@ -2627,7 +2558,7 @@ export class World {
             }
 
             for (const update of resourceUpdates) {
-                update.entry.replace(update.value);
+                update.resource.replace(update.value);
             }
 
             this.invoke(applyState);

@@ -1,5 +1,6 @@
 import type { Codec } from '../../descriptors.js';
 import { record } from './schema.js';
+import type { Snapshot } from './schema.js';
 
 export type FlatSchema = ReadonlyMap<string, string>;
 
@@ -60,4 +61,9 @@ export function flatCodec<T extends object>(template: T): Codec<T> {
             return checkFlat(value, schema) as T;
         },
     };
+}
+
+/** Serializes the existing version-one snapshot envelope without changing its JSON representation. */
+export function serializeSnapshot(snapshot: Snapshot): string {
+    return JSON.stringify(snapshot);
 }
