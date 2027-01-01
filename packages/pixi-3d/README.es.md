@@ -150,3 +150,9 @@ El ejemplo de desarrollo con Vite 8 requiere Node.js 24 y escucha en `http://127
 | `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Recurso runtime y contexto para integraciones que inspeccionan raíces activas, slots, el padre, renderer o view. Los contextos quedan inactivos al eliminar el recurso del mundo. `focusBounds` es un callback de cámara proporcionado por la aplicación. |
 
 Las formas de pose son `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale` y `Pixi3DWorldPosition`. Los tipos de fábrica son `Pixi3DFeatureOptions`, `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData` y `Pixi3DCreationScope`. `Pixi3DDisplayObject` equivale a `Container3D | Mesh3D`. El paquete reexporta como types `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D` y `PointData3D`. Consulta las [declaraciones de la API](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).
+
+## Resaltado de diagnóstico opcional
+
+El contexto de render expone el callback diferido `createInspectionHighlight`. Un contexto personalizado puede usar `createPixi3DInspectionHighlight(parent)`. Pase un nodo o una concesión de posición de lote vigente a `update` y llame a `clear` o `dispose` al terminar.
+
+El contorno utiliza geometría ampliada con prueba de profundidad y una capa exterior suave. Comparte la geometría y conserva los materiales del juego. Para geometría plana, deformada, con orientación a cámara, con cizallamiento o materiales directos no compatibles, `update` devuelve false y permite usar un resaltado en pantalla.

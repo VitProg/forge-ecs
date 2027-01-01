@@ -4,12 +4,15 @@ import {
     createPixi3DRenderContextList,
     type Pixi3DRenderContext,
     type Pixi3DBounds,
+    type Pixi3DInspectionHighlight,
 } from './render-context.js';
 
 export {
     Pixi3DRenderContexts,
     type Pixi3DRenderContext,
     type Pixi3DBounds,
+    type Pixi3DInspectionHighlight,
+    type Pixi3DInspectionTarget,
 } from './render-context.js';
 import {
     all,
@@ -37,6 +40,15 @@ import {
     type PointerSelectionPolicy,
     type PointerSelectionSample,
 } from '@forge-ecs/pixi/pointer-selection';
+
+/** Lazily creates a diagnostic outline for a custom or feature-owned 3D scene. */
+export async function createPixi3DInspectionHighlight(
+    parent: Container3D,
+): Promise<Pixi3DInspectionHighlight> {
+    const { createInspectionHighlight } = await import('./inspection-highlight.js');
+
+    return createInspectionHighlight(parent);
+}
 
 /** A 3D Pixi scene node owned directly by one ECS entity. */
 export type Pixi3DDisplayObject = Container3D | Mesh3D;
@@ -958,6 +970,9 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>
         registerServices(world) {
             const context: Pixi3DRenderContext = {
                 kind: 'pixi-3d',
+                createInspectionHighlight: () => {
+                    return createPixi3DInspectionHighlight(options.parent);
+                },
                 parent: options.parent,
                 readPose,
                 getAlpha,
