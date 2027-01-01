@@ -33,12 +33,24 @@ const roads = [
     [],
 ];
 const closed = new Set<string>();
-const route = findPath(0, 3, (node) => roads[node]!.filter((e) => !closed.has(e.road)), {
-    heuristic: (node, goal) =>
-        Math.abs(points[node]!.x - points[goal]!.x) +
-        Math.abs(points[node]!.y - points[goal]!.y),
-    maxExpansions: 100,
-});
+const route = findPath(
+    0,
+    3,
+    (node) => {
+        return roads[node]!.filter((e) => {
+            return !closed.has(e.road);
+        });
+    },
+    {
+        heuristic: (node, goal) => {
+            return (
+                Math.abs(points[node]!.x - points[goal]!.x) +
+                Math.abs(points[node]!.y - points[goal]!.y)
+            );
+        },
+        maxExpansions: 100,
+    },
+);
 
 if (route.status === 'found') {
     console.log(route.nodes, route.edges, route.cost); // [0, 2, 3], cost 2

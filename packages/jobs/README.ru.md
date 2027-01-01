@@ -75,7 +75,9 @@ import { createJobsEcs } from '@forge-ecs/jobs/ecs';
 const world = createWorld();
 const jobs = new Jobs<{ part: string }>();
 const assignments = createJobsEcs(world, jobs, {
-    workerId: (entity) => entity.id,
+    workerId: (entity) => {
+        return entity.id;
+    },
 });
 
 world.initialize();
@@ -88,6 +90,7 @@ try {
     if (token) {
         first.destroy();
         const replacement = assignments.claim(job, world.newEntity());
+
         if (replacement) {
             assignments.complete(replacement);
         }

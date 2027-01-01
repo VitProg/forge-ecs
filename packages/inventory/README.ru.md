@@ -18,6 +18,7 @@ npm install @forge-ecs/inventory
 import { Inventory } from '@forge-ecs/inventory';
 
 const inventory = new Inventory();
+
 inventory.createStorage('shelf');
 inventory.createStorage('cart');
 inventory.deposit('shelf', 'wood', 4);
@@ -26,10 +27,15 @@ const token = inventory.reserve([
     { storageId: 'shelf', resource: 'wood', amount: 3 },
     { storageId: 'shelf', resource: 'stone', amount: 2 },
 ]);
+
 if (token) {
     console.log(inventory.available('shelf', 'wood')); // 1
-    if (!inventory.commit(token, 'cart')) inventory.release(token);
+
+    if (!inventory.commit(token, 'cart')) {
+        inventory.release(token);
+    }
 }
+
 console.log(inventory.amount('cart', 'wood')); // 3
 ```
 

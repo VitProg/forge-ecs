@@ -24,11 +24,17 @@ const shape = [
     [0, 1],
 ] as const;
 const placed = grid.place('house', footprintAt(2, 1, shape, 1));
-if (!placed) throw new Error('Placement failed');
+
+if (!placed) {
+    throw new Error('Placement failed');
+}
+
 console.log(grid.ownerAt(2, 1), placed.revision);
 const conflict = grid.place('tower', [[2, 1]]);
+
 console.log(conflict === null); // true
 const moved = grid.place('house', footprintAt(4, 2, shape));
+
 console.log(moved?.added, grid.remove('house')?.removed);
 ```
 
