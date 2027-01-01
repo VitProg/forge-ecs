@@ -1,7 +1,15 @@
-# Inventario
+# Inventory
 
-<!--@include: ../../packages/inventory/README.es.md{2,}-->
+Reserva suministros mientras una tarea espera. Confirma la reserva al recoger la carga o libérala si se cancela antes de recogerla.
 
-## Carga en Settlement
+<!--@include: ../../packages/inventory/README.es.md{5,}-->
 
-Una reserva retiene los recursos hasta su recogida. Al recogerlos, el trabajador ejecuta la reserva y los recursos pasan a su carga. Si se cancela el encargo antes de la recogida, se libera la reserva. Si la ruta queda bloqueada después de la recogida, el trabajador conserva la carga hasta que pueda devolverla. Consulta [Encargos](jobs.md) y [Settlement](showcase/settlement.md).
+## Ejemplos
+
+El ejemplo de fabricación consume un grupo de recursos. El de carga transfiere recursos y gestiona cancelaciones.
+
+<<< ../../packages/inventory/examples/crafting.ts
+
+<<< ../../packages/inventory/examples/cargo.ts
+
+Consulta [Jobs](jobs.md) y [Settlement](showcase/settlement.md).

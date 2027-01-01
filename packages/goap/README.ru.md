@@ -10,15 +10,13 @@
 
 ### Подготовка
 
-Для проверки локальной сборки в другом проекте установите архив командой `npm install ./forge-ecs-goap-0.1.1.tgz`.
-
-Из корня репозитория ForgeECS соберите Core и запустите два примера без графического интерфейса. Пакету нужен Node.js 22 или новее. Точка входа `@forge-ecs/goap/planner` работает без загрузки Core. ECS-контроллер импортируется из `@forge-ecs/goap` и использует peer-зависимость `@forge-ecs/core@^0.5.0`.
+Установите опубликованный пакет и его peer-зависимость Core в проект. Поддерживается Node.js 22 или новее.
 
 ```sh
-corepack pnpm install --frozen-lockfile
-corepack pnpm --filter @forge-ecs/core build
-corepack pnpm --filter @forge-ecs/goap example
+npm install @forge-ecs/goap @forge-ecs/core
 ```
+
+Точка входа `@forge-ecs/goap/planner` работает без загрузки Core. ECS-контроллер импортируется из `@forge-ecs/goap` и требует `@forge-ecs/core@^0.5.0`.
 
 ### Пример чистого планирования
 

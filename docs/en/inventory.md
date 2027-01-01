@@ -1,7 +1,15 @@
 # Inventory
 
-<!--@include: ../../packages/inventory/README.md{2,}-->
+Use inventory to hold supplies while a job is pending. Commit when a worker picks up cargo, or release when the job is cancelled before pickup.
 
-## Cargo in Settlement
+<!--@include: ../../packages/inventory/README.md{5,}-->
 
-Reservations hold supplies until pickup. Pickup commits the reservation to the cargo carried by the worker. Cancelling an order before pickup releases its reservation. If the route is blocked after pickup, the worker keeps the cargo until it can be returned. See [Jobs](jobs.md) and [Settlement](showcase/settlement.md).
+## Examples
+
+The crafting example consumes a group of resources. The cargo example transfers resources and handles cancellation.
+
+<<< ../../packages/inventory/examples/crafting.ts
+
+<<< ../../packages/inventory/examples/cargo.ts
+
+See [Jobs](jobs.md) and [Settlement](showcase/settlement.md) for a larger workflow.

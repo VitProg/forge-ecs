@@ -2,41 +2,70 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Historial de cambios](CHANGELOG.es.md)
 
-Búsqueda A* determinista en grafos dirigidos ponderados. El paquete no tiene dependencias de ejecución. Usa los nodos y las aristas de la ruta para construir geometría de movimiento en Path Following.
+Encuentra una ruta de coste mínimo en un grafo dirigido y ponderado. Proporciona una función que devuelva las aristas salientes para carreteras, salas o cuadrículas generadas. El paquete no tiene dependencias de ejecución.
 
-## Buscar una ruta
+## Instalación
+
+```sh
+npm install @forge-ecs/path-finding
+```
+
+## Carreteras ponderadas
+
+El ejemplo elige dos carreteras baratas frente a la carretera principal más cara. Añade un identificador a `closed` y repite la búsqueda. La distancia Manhattan es una cota inferior porque cada arista avanza un paso de la cuadrícula y cuesta al menos uno.
 
 ```ts
 import { findPath } from '@forge-ecs/path-finding';
 
-const graph = [[{ to: 1, cost: 2 }], []];
-const route = findPath<number>(
-    0,
-    1,
-    (node) => {
-        return graph[node]!;
-    },
-    { maxExpansions: 100 },
-);
+const points = [
+    { x: 0, y: 0 },
+    { x: 1, y: 0 },
+    { x: 0, y: 1 },
+    { x: 1, y: 1 },
+];
+const roads = [
+    [
+        { to: 1, cost: 5, road: 'main' },
+        { to: 2, cost: 1, road: 'side' },
+    ],
+    [{ to: 3, cost: 1, road: 'east' }],
+    [{ to: 3, cost: 1, road: 'south' }],
+    [],
+];
+const closed = new Set<string>();
+const route = findPath(0, 3, (node) => roads[node]!.filter((e) => !closed.has(e.road)), {
+    heuristic: (node, goal) =>
+        Math.abs(points[node]!.x - points[goal]!.x) +
+        Math.abs(points[node]!.y - points[goal]!.y),
+    maxExpansions: 100,
+});
 
 if (route.status === 'found') {
-    console.log(route.nodes, route.edges, route.cost);
+    console.log(route.nodes, route.edges, route.cost); // [0, 2, 3], cost 2
+} else if (route.status === 'budget-exhausted') {
+    console.log('Retry with a larger budget', route.expanded);
+} else {
+    console.log('No route', route.expanded);
 }
 ```
 
-`findPath(start, goal, neighbors, options?)` busca en el grafo que aporta la aplicación. La función `neighbors` devuelve un iterable de aristas salientes `Edge<Node>` con los campos `to` y `cost`. El resultado conserva las aristas originales y sus campos adicionales. Se admiten aristas paralelas. Las claves de los nodos se comparan como en un `Map` de JavaScript. Si la clave es un objeto, reutiliza la misma instancia.
+## API
 
-## Coste, heurística y presupuesto
+`findPath<Node, Arc extends Edge<Node> = Edge<Node>>(start, goal, neighbors, options?)` devuelve `PathResult<Node, Arc>`. `neighbors(node)` devuelve un iterable de aristas salientes. `Edge<Node>` tiene los campos readonly `to: Node` y `cost: number`. Se conservan los campos adicionales. `SearchOptions<Node>` acepta `heuristic?: (node, goal) => number` y `maxExpansions?: number`. Los nodos se comparan como claves de `Map` de JavaScript. Reutiliza las mismas instancias de objetos.
 
-- Devuelve solo aristas transitables con costes finitos y no negativos. Mantén estables el grafo y el orden de las aristas durante cada búsqueda. Las prioridades iguales siguen el orden de inserción. Una ruta más barata puede reabrir un nodo.
-- La función opcional `heuristic(node, goal)` debe devolver una cota inferior finita y no negativa del coste restante, y cero en la meta. El valor predeterminado es cero, lo que equivale al algoritmo de Dijkstra. Si cambia el mapa, inicia una búsqueda nueva con las aristas actuales.
-- `maxExpansions` admite un entero seguro no negativo o `Infinity`, que es el valor predeterminado. Cada visita a las aristas salientes de un nodo cuenta como una expansión. La meta y las entradas obsoletas de la cola no consumen presupuesto.
-- Un límite inválido o un coste o estimación inválidos encontrados durante la búsqueda provocan un `RangeError`. También se lanza si la meta es alcanzable pero incluso el coste acumulado mínimo desborda el rango numérico.
+## Reglas de búsqueda
 
-## Leer el resultado
+- Los costes deben ser finitos y no negativos. Se admiten aristas de coste cero y paralelas. Excluye las carreteras cerradas de neighbors. Mantén estables el grafo y el orden de las aristas durante la búsqueda. Las prioridades iguales siguen el orden de descubrimiento. Una ruta más barata puede reabrir un nodo.
+- Para obtener un resultado óptimo, la heurística debe ser finita, no negativa, cero en la meta y no superar el coste restante. Por defecto es cero, lo que da el algoritmo de Dijkstra. Una heurística admisible inconsistente puede causar expansiones repetidas.
+- El presupuesto predeterminado es `Infinity`. Acepta un entero seguro no negativo o `Infinity`. Cada expansión visita las aristas salientes de un nodo. La meta y las entradas obsoletas no consumen presupuesto. Si origen y meta coinciden, se obtiene un resultado incluso con presupuesto cero.
+- Los límites, costes o estimaciones inválidos encontrados provocan `RangeError`. También ocurre si el coste mínimo acumulado de una meta alcanzable supera el rango numérico. Las excepciones de las funciones proporcionadas se propagan.
 
-- `found` incluye `nodes`, `edges`, `cost` y `expanded`. Si el origen coincide con la meta, la ruta tiene un nodo, ninguna arista, coste cero y cero expansiones. Este caso se acepta incluso con presupuesto cero.
-- `budget-exhausted` incluye `expanded`. Aumenta el presupuesto y repite la búsqueda.
-- `unreachable` incluye `expanded` e indica que no hay ruta en el grafo suministrado.
+## Resultados
 
-Ejecuta `corepack pnpm --filter @forge-ecs/path-finding example` desde la raíz del repositorio. El ejemplo del almacén encuentra el pasillo de menor coste, toma un desvío tras un cierre y devuelve `unreachable` cuando ambos pasillos están cerrados.
+- `found` incluye `nodes` con ambos extremos, las `edges` originales, `cost` y `expanded`. Si origen y meta coinciden, devuelve un nodo sin aristas y coste cero.
+- `unreachable` incluye `expanded`. La cola se agotó sin alcanzar la meta.
+- `budget-exhausted` incluye `expanded`. La búsqueda se detuvo antes de otra expansión. Aumenta el presupuesto o modifica el grafo. No se devuelve una ruta parcial.
+
+## Moverse por la ruta
+
+Path Finding devuelve nodos y aristas del grafo. Conviértelos en geometría continua para [Path Following](https://forge-ecs.vikbite.eu/es/path-following), que ejecuta el movimiento. Repite la búsqueda cuando cambie el mapa.

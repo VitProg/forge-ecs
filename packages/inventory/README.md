@@ -1,66 +1,56 @@
 # @forge-ecs/inventory
 
-[English](https://forge-ecs.vikbite.eu/inventory) · [Русский](https://forge-ecs.vikbite.eu/ru/inventory) · [Español](https://forge-ecs.vikbite.eu/es/inventory)
+[English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Changelog](CHANGELOG.md)
 
-Track quantities in named storages. Reserve several resources or several storages as one operation, then consume the reservation or move it to a destination.
+Track resource quantities in named storages. Reserve several resources atomically, then consume them or move them to another storage.
 
-## Setup
+## Install
 
-Use Node.js 22 or later. From the repository root, install the workspace and run the examples.
+Node.js 22+
 
 ```sh
-corepack pnpm install --frozen-lockfile
-corepack pnpm --filter @forge-ecs/inventory example
-corepack pnpm --filter @forge-ecs/inventory test
+npm install @forge-ecs/inventory
 ```
 
-The package runs independently of ForgeECS Core. To try a locally packed build in another project, install it with `npm install ./forge-ecs-inventory-0.1.1.tgz`.
-
-## API
-
-| API                                    | Behavior                                                                                                                                           |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createStorage(id)`                    | Creates an empty storage. Returns false if the ID already exists.                                                                                  |
-| `hasStorage(id)`                       | Checks whether a storage exists.                                                                                                                   |
-| `removeStorage(id)`                    | Removes an empty storage without active reservations. Returns false if missing or nonempty.                                                        |
-| `amount(id, resource)`                 | Reads the total quantity, including held resources. An unknown storage or resource reads as 0.                                                     |
-| `available(id, resource)`              | Reads the quantity available after subtracting active reservations. An unknown storage or resource reads as 0.                                     |
-| `deposit(id, resource, amount)`        | Adds a quantity to an existing storage. Returns false if it does not exist.                                                                        |
-| `reserve(requests)`                    | Returns a token for the whole group, or `undefined` if any requested quantity is unavailable. A failed reservation leaves every storage unchanged. |
-| `commit(token, destination?)`          | Consumes the held resources. With a destination, moves them there atomically. Returns false for an unknown destination or an invalid token.        |
-| `release(token)`                       | Releases the hold. A foreign or already used token returns false.                                                                                  |
-| `transfer(from, to, resource, amount)` | Moves available resources between existing storages. Returns `false` if either storage is missing or the source lacks the available quantity.      |
-
-`InventoryRequest` has `storageId`, `resource` and `amount`. `InventoryToken` is opaque.
+## Reserve and transfer
 
 ```ts
 import { Inventory } from '@forge-ecs/inventory';
 
 const inventory = new Inventory();
-
 inventory.createStorage('shelf');
+inventory.createStorage('cart');
 inventory.deposit('shelf', 'wood', 4);
-inventory.deposit('shelf', 'iron', 2);
+inventory.deposit('shelf', 'stone', 2);
 const token = inventory.reserve([
     { storageId: 'shelf', resource: 'wood', amount: 3 },
-    { storageId: 'shelf', resource: 'iron', amount: 2 },
+    { storageId: 'shelf', resource: 'stone', amount: 2 },
 ]);
-
 if (token) {
-    inventory.commit(token);
+    console.log(inventory.available('shelf', 'wood')); // 1
+    if (!inventory.commit(token, 'cart')) inventory.release(token);
 }
+console.log(inventory.amount('cart', 'wood')); // 3
 ```
 
-## Rules and errors
+## Data model
 
-Keys are nonempty strings. Quantities are nonnegative safe integers, and each reservation entry must be positive. Empty reservations and invalid quantities throw `RangeError`. Invalid keys throw `TypeError`. Duplicate entries for a storage and resource are added together before checking availability. Overflow throws `RangeError` before any change.
+Limits and errors
 
-Reserving reduces `available` and leaves `amount` unchanged. Releasing makes the quantity available at its source again. A successful commit without a destination consumes the reserved quantity. With a destination, quantities held there are simply released and quantities from other storages are moved there. A failed commit leaves the token and its reservation active. Keep the token object from `reserve` until a successful commit or release. A copy, a token from another instance, or a token that has been used cannot change the inventory.
+## API
 
-An `Inventory` is synchronous and in memory. The application defines the meaning of quantities, reservations across game phases, and persistence. Use `transfer` for an immediate move, or reserve first when a job needs to hold resources before pickup.
+| API | Behavior |
+| --- | --- |
+| `new Inventory()` | Creates an independent inventory. |
+| `createStorage(id)` / `hasStorage(id)` | Creates empty storage, returning false for duplicates, or checks existence. |
+| `removeStorage(id)` | Removes an empty storage without holds; returns false if missing or nonempty. |
+| `amount(id, resource)` / `available(id, resource)` | Returns total or unreserved quantity respectively. Unknown storage or resource reads as 0. |
+| `deposit(id, resource, amount)` | Adds to an existing storage. Returns false if missing; zero is allowed. |
+| `reserve(requests)` | Returns a token for the whole group or `undefined` if insufficient. Requests may span storages. |
+| `commit(token, destination?)` | Consumes held resources or moves them to the destination. Holds already in the destination are released. Returns false for an invalid token or missing destination. |
+| `release(token)` | Releases a hold. Returns false for a foreign or used token. |
+| `transfer(from, to, resource, amount)` | Immediately moves available resources. Returns false if a storage is missing or availability is insufficient. Moving to the same storage is a no-op when available. |
 
-## Examples
+## `InventoryRequest` contains `storageId`, `resource` and `amount`. `InventoryToken` is an opaque, single-use object tied to its creating inventory. `amount` includes held quantities; `available` excludes them. Duplicate requests are summed before availability is checked.
 
-The crafting example reserves wood and iron before consuming both. The cargo example moves ore into a truck, cancels a delivery, returns the cargo, and retries.
-
-[Crafting](https://github.com/VitProg/forge-ecs/blob/main/packages/inventory/examples/crafting.ts) · [Cargo](https://github.com/VitProg/forge-ecs/blob/main/packages/inventory/examples/cargo.ts)
+Keys must be nonempty strings or methods throw `TypeError`. Quantities must be nonnegative safe integers; reservation entries must be positive and the group nonempty. Invalid quantities and overflow throw `RangeError` before changes. A failed reservation changes nothing. A failed commit leaves the token active. Storage and reservations live in memory.

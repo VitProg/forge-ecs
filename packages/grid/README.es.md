@@ -1,41 +1,50 @@
 # @forge-ecs/grid
 
-[English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Historial de cambios](CHANGELOG.es.md)
+[English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Changelog](CHANGELOG.md)
 
-Geometría discreta y ocupación exclusiva de celdas para colocar objetos y para juegos por turnos. El paquete no tiene dependencias de ejecución. La aplicación define el terreno, la transitabilidad y los costes de movimiento.
+Geometría de cuadrícula discreta y ocupación exclusiva de celdas para colocación, tácticas y simulaciones. La aplicación define las reglas de terreno y movimiento.
 
-## Colocar una huella
+## Instalación
+
+Node.js 22+
+
+```sh
+npm install @forge-ecs/grid
+```
+
+## Colocar y mover una huella
 
 ```ts
 import { createOccupancyGrid, footprintAt } from '@forge-ecs/grid';
 
 const grid = createOccupancyGrid(6, 5);
-const house = [
-    [0, 0],
-    [1, 0],
-    [0, 1],
-] as const;
-const placed = grid.place('house', footprintAt(2, 1, house, 1));
-
-if (placed) {
-    console.log(placed.revision, placed.added);
-}
-
-console.log(grid.ownerAt(1, 1));
+const shape = [[0, 0], [1, 0], [0, 1]] as const;
+const placed = grid.place('house', footprintAt(2, 1, shape, 1));
+if (!placed) throw new Error('Placement failed');
+console.log(grid.ownerAt(2, 1), placed.revision);
+const conflict = grid.place('tower', [[2, 1]]);
+console.log(conflict === null); // true
+const moved = grid.place('house', footprintAt(4, 2, shape));
+console.log(moved?.added, grid.remove('house')?.removed);
 ```
 
-## Coordenadas y propietarios
+## Modelo de datos
 
-- `createOccupancyGrid(width, height)` y `new OccupancyGrid(width, height)` crean una cuadrícula vacía con revisión cero. Las dimensiones deben ser enteros seguros positivos y su producto debe ser un entero seguro. Las dimensiones inválidas provocan un `RangeError`.
-- `cellIndex(width, height, x, y)` convierte coordenadas con base cero en el índice por filas `y * width + x`. Devuelve `null` si las dimensiones son inválidas, las coordenadas quedan fuera de la cuadrícula o no son enteros seguros.
-- `footprintAt(x, y, offsets, quarterTurns = 0)` gira cada desplazamiento `GridPoint` y lo traslada a la celda de anclaje. Un cuarto de vuelta positivo convierte `[dx, dy]` en `[-dy, dx]`. Se permiten giros negativos. Los argumentos que no sean enteros seguros y el desbordamiento de coordenadas provocan un `RangeError`. Los límites y la ocupación se comprueban al colocar la huella.
-- Un `GridOwner` es una cadena no vacía o un entero seguro. `ownerAt(x, y)` y `ownerAtIndex(index)` devuelven el propietario o `null` para una celda libre o una posición inválida.
+Límites y errores
 
-## Ocupación y revisión
+## API
 
-- `place(owner, footprint)` reemplaza de forma atómica toda la huella del propietario. Devuelve un `GridChange` con `revision` y los índices `added` y `removed`. Devuelve `null` si el propietario es inválido, la huella está vacía, repite una celda, sale de los límites o coincide con otro propietario.
-- `remove(owner)` libera todas las celdas del propietario. Devuelve el cambio o `null` si el propietario no ocupa ninguna celda.
-- `setOccupant(indices, owner)` ocupa solo los índices indicados. Pasa `null` para liberar esas celdas, incluso si pertenecen a varios propietarios. La operación devuelve `false` si el propietario es inválido, hay índices inválidos o duplicados, o se intenta ocupar una celda ajena. Si falla, la ocupación se conserva.
-- Cada operación exitosa que modifica la ocupación incrementa `revision` exactamente una vez. Repetir la misma colocación devuelve listas de cambios vacías y conserva la revisión.
+| API | Comportamiento |
+| --- | --- |
+| `createOccupancyGrid(width, height)` / `new OccupancyGrid(width, height)` | Crea una cuadrícula vacía con revisión 0. |
+| `cellIndex(width, height, x, y)` | Devuelve un índice o `null` si los datos son inválidos. |
+| `footprintAt(x, y, offsets, quarterTurns = 0)` | Gira los desplazamientos alrededor del ancla y los traslada. Un giro transforma `[dx, dy]` en `[-dy, dx]`; se permiten giros negativos. |
+| `width`, `height`, `revision` | Lee las dimensiones y la revisión de ocupación. |
+| `ownerAt(x, y)` / `ownerAtIndex(index)` | Devuelve el propietario o `null` para una posición libre o inválida. |
+| `place(owner, footprint)` | Reemplaza toda la huella de forma atómica. Devuelve `GridChange` o `null` por propietario inválido, huella vacía, duplicados, límites o conflictos. |
+| `setOccupant(indices, owner)` | Ocupa los índices indicados. `null` los libera, incluso si pertenecen a distintos propietarios. Devuelve `false` por índices inválidos o duplicados, propietario inválido o conflicto. |
+| `remove(owner)` | Libera toda la huella y devuelve el cambio o `null` si no existe. Una modificación incrementa la revisión una vez, una operación sin cambios la conserva. |
 
-Ejecuta `corepack pnpm --filter @forge-ecs/grid example` desde la raíz del repositorio. El ejemplo de colocación gira un edificio e impide que se superponga con otro. El ejemplo táctico mueve una unidad y conserva la ocupación de la otra.
+## Cada celda tiene como máximo un propietario. Los propietarios son cadenas no vacías o enteros seguros. Las coordenadas empiezan en cero. El índice es `y * width + x`. `GridPoint` es una tupla `[x, y]` de solo lectura. `GridChange` contiene `revision` y las listas de índices `added` y `removed`.
+
+Las dimensiones deben ser enteros seguros positivos y su producto debe ser seguro. El constructor lanza `RangeError` si son inválidas. `footprintAt` lanza `RangeError` por coordenadas, desplazamientos o giros inválidos y desbordamiento. Una colocación fallida conserva la cuadrícula. La aplicación gestiona la transitabilidad, las rutas y la persistencia.

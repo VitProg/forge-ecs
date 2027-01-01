@@ -2,40 +2,49 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Changelog](CHANGELOG.md)
 
-Discrete geometry and exclusive cell occupancy for placement and turn-based games. The package has no runtime dependencies. The application defines terrain, passability and movement costs.
+Discrete grid geometry and exclusive cell occupancy for placement, tactics and simulations. Your application supplies terrain and movement rules.
 
-## Place a footprint
+## Install
+
+Node.js 22+
+
+```sh
+npm install @forge-ecs/grid
+```
+
+## Place and move a footprint
 
 ```ts
 import { createOccupancyGrid, footprintAt } from '@forge-ecs/grid';
 
 const grid = createOccupancyGrid(6, 5);
-const house = [
-    [0, 0],
-    [1, 0],
-    [0, 1],
-] as const;
-const placed = grid.place('house', footprintAt(2, 1, house, 1));
-
-if (placed) {
-    console.log(placed.revision, placed.added);
-}
-
-console.log(grid.ownerAt(1, 1));
+const shape = [[0, 0], [1, 0], [0, 1]] as const;
+const placed = grid.place('house', footprintAt(2, 1, shape, 1));
+if (!placed) throw new Error('Placement failed');
+console.log(grid.ownerAt(2, 1), placed.revision);
+const conflict = grid.place('tower', [[2, 1]]);
+console.log(conflict === null); // true
+const moved = grid.place('house', footprintAt(4, 2, shape));
+console.log(moved?.added, grid.remove('house')?.removed);
 ```
 
-## Coordinates and owners
+## Data model
 
-- `createOccupancyGrid(width, height)` or `new OccupancyGrid(width, height)` starts with all cells empty and revision zero. Dimensions must be positive safe integers, and their product must be a safe integer. Invalid dimensions throw `RangeError`.
-- `cellIndex(width, height, x, y)` converts zero-based coordinates to the row-major index `y * width + x`, or returns `null` for invalid dimensions or coordinates outside the grid. Coordinates must be safe integers.
-- `footprintAt(x, y, offsets, quarterTurns = 0)` rotates each `GridPoint` offset around the anchor and translates it. One positive turn maps `[dx, dy]` to `[-dy, dx]`. Negative turns are allowed. Non-safe integers and coordinate overflow throw `RangeError`. Grid bounds and occupancy are validated when placing the result.
-- A `GridOwner` is a nonempty string or a safe integer. `ownerAt(x, y)` and `ownerAtIndex(index)` return that value or `null` for a free cell or an invalid location.
+Limits and errors
 
-## Occupancy and revision
+## API
 
-- `place(owner, footprint)` replaces the owner's entire footprint atomically. It returns a `GridChange` with `revision`, `added` and `removed` indices, or `null` if the footprint is empty, repeats a cell, crosses the boundary or overlaps another owner. An invalid owner also yields `null`.
-- `remove(owner)` releases all cells owned by that owner. It returns the change or `null` when the owner has no occupied cells.
-- `setOccupant(indices, owner)` claims just the listed indices. Pass `null` to clear them, including cells held by different owners. The whole operation returns `false` on an invalid owner, invalid or duplicate indices, or a claim conflicting with another owner. The grid remains unchanged on failure.
-- Each successful operation that changes occupancy increments `revision` exactly once. Repeating an unchanged placement leaves the revision unchanged and returns empty change lists.
+| API | Behavior |
+| --- | --- |
+| `createOccupancyGrid(width, height)` / `new OccupancyGrid(width, height)` | Create an empty grid at revision 0. |
+| `cellIndex(width, height, x, y)` | Returns an index or `null` for invalid input. |
+| `footprintAt(x, y, offsets, quarterTurns = 0)` | Rotates offsets around an anchor and translates them. One turn maps `[dx, dy]` to `[-dy, dx]`; negative turns are allowed. |
+| `width`, `height`, `revision` | Read grid dimensions and occupancy revision. |
+| `ownerAt(x, y)` / `ownerAtIndex(index)` | Returns the owner or `null` for a free or invalid location. |
+| `place(owner, footprint)` | Atomically replaces the entire footprint. Returns `GridChange` or `null` for invalid owners, empty or duplicate cells, out-of-bounds cells or conflicts. |
+| `setOccupant(indices, owner)` | Claims listed indices; `null` clears them, including cells of different owners. Returns `false` on invalid or duplicate indices, invalid owner or conflict. |
+| `remove(owner)` | Releases the owner's entire footprint and returns a change, or `null` if absent. A real change increments revision once; a no-op does not. |
 
-Run `corepack pnpm --filter @forge-ecs/grid example` from the repository root. The placement example rotates a building and rejects an overlap. The tactics example moves a unit while preserving another unit's occupancy.
+## A cell has at most one owner. Owners are nonempty strings or safe integers. Coordinates start at zero. Indices use `y * width + x`. `GridPoint` is a readonly `[x, y]` tuple. A `GridChange` contains `revision`, `added` and `removed` index arrays.
+
+Positive safe integer dimensions and a safe integer area are required. Invalid dimensions throw `RangeError` in the constructor. Coordinate and offset overflow or noninteger turns in `footprintAt` throw `RangeError`. Placement failures leave the grid unchanged. Terrain, pathfinding and persistence belong to the application.

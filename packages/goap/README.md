@@ -10,15 +10,13 @@ The domain defines up to 32 named boolean facts. A state assigns a value to ever
 
 ### Setup
 
-From the ForgeECS repository root, build Core and run the two headless examples. The package uses Node.js 22 or later. The entry point `@forge-ecs/goap/planner` can run without loading Core. The ECS controller is available from `@forge-ecs/goap` and uses `@forge-ecs/core@^0.5.0` as a peer dependency.
-
-To try a locally packed build in another project, install it with `npm install ./forge-ecs-goap-0.1.1.tgz`.
+Install the published package and its Core peer dependency in your project. Node.js 22 or later is supported.
 
 ```sh
-corepack pnpm install --frozen-lockfile
-corepack pnpm --filter @forge-ecs/core build
-corepack pnpm --filter @forge-ecs/goap example
+npm install @forge-ecs/goap @forge-ecs/core
 ```
+
+The `@forge-ecs/goap/planner` entry point runs without loading Core. Import the ECS controller from `@forge-ecs/goap`; it requires `@forge-ecs/core@^0.5.0`.
 
 ### Standalone example
 
