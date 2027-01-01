@@ -10,7 +10,14 @@ Búsqueda A* determinista en grafos dirigidos ponderados. El paquete no tiene de
 import { findPath } from '@forge-ecs/path-finding';
 
 const graph = [[{ to: 1, cost: 2 }], []];
-const route = findPath<number>(0, 1, (node) => graph[node]!, { maxExpansions: 100 });
+const route = findPath<number>(
+    0,
+    1,
+    (node) => {
+        return graph[node]!;
+    },
+    { maxExpansions: 100 },
+);
 
 if (route.status === 'found') {
     console.log(route.nodes, route.edges, route.cost);

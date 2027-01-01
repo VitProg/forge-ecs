@@ -8,7 +8,7 @@ Jobs tracks typed work orders and assigns each order to one worker. A worker can
 
 The root export runs without a browser or ForgeECS Core. It requires Node.js 22 or later. This example returns a repair order to the queue when the first drone loses contact.
 
-To try a locally packed build in another project, install it with `npm install ./forge-ecs-jobs-0.1.0.tgz`. Install ForgeECS Core as well if you use the ECS adapter.
+To try a locally packed build in another project, install it with `npm install ./forge-ecs-jobs-0.1.1.tgz`. Install ForgeECS Core as well if you use the ECS adapter.
 
 ```ts
 import { Jobs } from '@forge-ecs/jobs';
@@ -17,25 +17,30 @@ const jobs = new Jobs<{ part: string }, string>();
 const repair = jobs.enqueue({ part: 'antenna' });
 const first = jobs.claim(repair, 'drone-a');
 
-if (first) jobs.cancel(first, true);
+if (first) {
+    jobs.cancel(first, true);
+}
 
 const replacement = jobs.claim(repair, 'drone-b');
-if (replacement) jobs.complete(replacement);
+
+if (replacement) {
+    jobs.complete(replacement);
+}
 ```
 
 ### Queue API
 
-| API | Behavior |
-| --- | --- |
-| `new Jobs<T, WorkerId>(options?)` | Creates an independent queue. Payloads use `T`. Worker IDs are numbers by default and may also be strings. |
-| `enqueue(data)` | Stores the payload and returns the numeric ID of a queued order. |
-| `claim(jobId, workerId)` | Returns a token for the assignment. Returns `null` if the order is missing or unavailable, or the worker already has a claim in this queue. |
-| `isCurrent(token)` | Checks whether the token is the original object for a currently active assignment. |
-| `complete(token)` | Closes the assignment with status `completed`. Returns `false` if the token is invalid. |
-| `cancel(token, requeue = false)` | Closes the assignment with status `cancelled`, or returns the order to `queued` if `requeue` is true. Returns `false` if the token is invalid. |
-| `discard(jobId)` | Cancels a queued order. Returns `false` for missing orders and orders that have already left the queue. |
-| `status(jobId)` | Returns `queued`, `claimed`, `completed`, `cancelled`, or `undefined` if the order is absent from the queue and its history. |
-| `snapshot()` | Lists known orders in enqueue order. Each record contains `id`, `data`, `status`, and `workerId`. |
+| API                               | Behavior                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new Jobs<T, WorkerId>(options?)` | Creates an independent queue. Payloads use `T`. Worker IDs are numbers by default and may also be strings.                                     |
+| `enqueue(data)`                   | Stores the payload and returns the numeric ID of a queued order.                                                                               |
+| `claim(jobId, workerId)`          | Returns a token for the assignment. Returns `null` if the order is missing or unavailable, or the worker already has a claim in this queue.    |
+| `isCurrent(token)`                | Checks whether the token is the original object for a currently active assignment.                                                             |
+| `complete(token)`                 | Closes the assignment with status `completed`. Returns `false` if the token is invalid.                                                        |
+| `cancel(token, requeue = false)`  | Closes the assignment with status `cancelled`, or returns the order to `queued` if `requeue` is true. Returns `false` if the token is invalid. |
+| `discard(jobId)`                  | Cancels a queued order. Returns `false` for missing orders and orders that have already left the queue.                                        |
+| `status(jobId)`                   | Returns `queued`, `claimed`, `completed`, `cancelled`, or `undefined` if the order is absent from the queue and its history.                   |
+| `snapshot()`                      | Lists known orders in enqueue order. Each record contains `id`, `data`, `status`, and `workerId`.                                              |
 
 Retain the original token object for completion or cancellation. A copy, a token from another queue, and a token from a previous claim are invalid. Requeuing releases the worker and keeps the order's original position in the snapshot. Payloads are retained by reference. `historyLimit` accepts a nonnegative safe integer and defaults to `JOB_HISTORY_LIMIT` (64). A limit of 0 discards closed records immediately. Live orders are kept regardless of the history limit.
 
@@ -50,13 +55,21 @@ import { createJobsEcs } from '@forge-ecs/jobs/ecs';
 
 const world = createWorld();
 const jobs = new Jobs<{ part: string }>();
-const assignments = createJobsEcs(world, jobs, { workerId: (entity) => entity.id });
+const assignments = createJobsEcs(world, jobs, {
+    workerId: (entity) => {
+        return entity.id;
+    },
+});
+
 world.initialize();
 
 const job = jobs.enqueue({ part: 'antenna' });
 const worker = world.newEntity();
 const token = assignments.claim(job, worker);
-if (token) assignments.complete(token);
+
+if (token) {
+    assignments.complete(token);
+}
 
 world.dispose();
 ```

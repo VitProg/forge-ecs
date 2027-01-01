@@ -10,7 +10,7 @@ El dominio define hasta 32 hechos booleanos con nombre. Un estado asigna un valo
 
 ### Preparación
 
-Para probar un paquete local en otro proyecto, instálalo con `npm install ./forge-ecs-goap-0.1.0.tgz`.
+Para probar un paquete local en otro proyecto, instálalo con `npm install ./forge-ecs-goap-0.1.1.tgz`.
 
 Desde la raíz del repositorio de ForgeECS, compila Core y ejecuta los dos ejemplos sin interfaz gráfica. El paquete requiere Node.js 22 o posterior. El punto de entrada `@forge-ecs/goap/planner` funciona sin cargar Core. Importa el controlador ECS desde `@forge-ecs/goap`, que tiene como dependencia de par `@forge-ecs/core@^0.5.0`.
 

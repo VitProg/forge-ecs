@@ -34,39 +34,56 @@ interface Job<T, WorkerId extends JobWorkerId> {
 /** Синхронная очередь с эксклюзивной выдачей работы. Выбор заказа остаётся у приложения. */
 export class Jobs<T, WorkerId extends JobWorkerId = number> {
     private nextJobId = 1;
+
     private nextAssignment = 1;
+
     private readonly records = new Map<number, Job<T, WorkerId>>();
+
     private readonly assignments = new Map<WorkerId, JobToken<WorkerId>>();
+
     private readonly closedIds: number[] = [];
+
     private readonly historyLimit: number;
 
     constructor(options: JobsOptions = {}) {
         this.historyLimit = options.historyLimit ?? JOB_HISTORY_LIMIT;
+
         if (!Number.isSafeInteger(this.historyLimit) || this.historyLimit < 0) {
-            throw new RangeError('Jobs historyLimit must be a non-negative safe integer.');
+            throw new RangeError(
+                'Jobs historyLimit must be a non-negative safe integer.',
+            );
         }
     }
 
     enqueue(data: T): number {
         const id = this.nextJobId;
+
         do {
-            this.nextJobId = this.nextJobId === Number.MAX_SAFE_INTEGER ? 1 : this.nextJobId + 1;
+            this.nextJobId =
+                this.nextJobId === Number.MAX_SAFE_INTEGER ? 1 : this.nextJobId + 1;
         } while (this.records.has(this.nextJobId));
+
         this.records.set(id, { id, data, status: 'queued', workerId: null, token: null });
+
         return id;
     }
 
     claim(jobId: number, workerId: WorkerId): JobToken<WorkerId> | null {
         const job = this.records.get(jobId);
-        if (job?.status !== 'queued' || this.assignments.has(workerId)) return null;
+
+        if (job?.status !== 'queued' || this.assignments.has(workerId)) {
+            return null;
+        }
 
         const token = Object.freeze({ jobId, workerId, assignment: this.nextAssignment });
+
         this.nextAssignment =
             this.nextAssignment === Number.MAX_SAFE_INTEGER ? 1 : this.nextAssignment + 1;
         this.assignments.set(workerId, token);
         job.workerId = workerId;
         job.token = token;
         job.status = 'claimed';
+
         return token;
     }
 
@@ -86,9 +103,14 @@ export class Jobs<T, WorkerId extends JobWorkerId = number> {
     /** Отменяет ещё не выданный заказ. */
     discard(jobId: number): boolean {
         const job = this.records.get(jobId);
-        if (job?.status !== 'queued') return false;
+
+        if (job?.status !== 'queued') {
+            return false;
+        }
+
         job.status = 'cancelled';
         this.keepRecentClosed(jobId);
+
         return true;
     }
 
@@ -98,27 +120,40 @@ export class Jobs<T, WorkerId extends JobWorkerId = number> {
 
     /** Возвращает записи в порядке постановки в очередь; payload передаётся по ссылке. */
     snapshot(): readonly JobSnapshot<T, WorkerId>[] {
-        return Array.from(this.records.values(), ({ id, data, status, workerId }) => ({
-            id,
-            data,
-            status,
-            workerId,
-        }));
+        return Array.from(this.records.values(), ({ id, data, status, workerId }) => {
+            return {
+                id,
+                data,
+                status,
+                workerId,
+            };
+        });
     }
 
     private close(token: JobToken<WorkerId>, status: JobStatus): boolean {
         const job = this.records.get(token.jobId);
-        if (job?.token !== token) return false;
+
+        if (job?.token !== token) {
+            return false;
+        }
+
         this.assignments.delete(token.workerId);
         job.token = null;
         job.workerId = status === 'queued' ? null : token.workerId;
         job.status = status;
-        if (status !== 'queued') this.keepRecentClosed(job.id);
+
+        if (status !== 'queued') {
+            this.keepRecentClosed(job.id);
+        }
+
         return true;
     }
 
     private keepRecentClosed(id: number): void {
         this.closedIds.push(id);
-        if (this.closedIds.length > this.historyLimit) this.records.delete(this.closedIds.shift()!);
+
+        if (this.closedIds.length > this.historyLimit) {
+            this.records.delete(this.closedIds.shift()!);
+        }
     }
 }

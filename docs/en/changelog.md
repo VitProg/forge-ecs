@@ -22,10 +22,10 @@ Published releases of Core and the optional packages. Select a package to read i
 
 Version 0.1.0 is prepared in the repository and has not been published.
 
-| Package | Version | Documentation |
-| --- | --- | --- |
-| [`@forge-ecs/goap`](changelog/goap.md) | [0.1.0](changelog/goap.md) | [Guide](goap.md) |
-| [`@forge-ecs/grid`](changelog/grid.md) | [0.1.0](changelog/grid.md) | [Guide](grid.md) |
-| [`@forge-ecs/inventory`](changelog/inventory.md) | [0.1.0](changelog/inventory.md) | [Guide](inventory.md) |
-| [`@forge-ecs/jobs`](changelog/jobs.md) | [0.1.0](changelog/jobs.md) | [Guide](jobs.md) |
+| Package                                                | Version                            | Documentation            |
+| ------------------------------------------------------ | ---------------------------------- | ------------------------ |
+| [`@forge-ecs/goap`](changelog/goap.md)                 | [0.1.0](changelog/goap.md)         | [Guide](goap.md)         |
+| [`@forge-ecs/grid`](changelog/grid.md)                 | [0.1.0](changelog/grid.md)         | [Guide](grid.md)         |
+| [`@forge-ecs/inventory`](changelog/inventory.md)       | [0.1.0](changelog/inventory.md)    | [Guide](inventory.md)    |
+| [`@forge-ecs/jobs`](changelog/jobs.md)                 | [0.1.0](changelog/jobs.md)         | [Guide](jobs.md)         |
 | [`@forge-ecs/path-finding`](changelog/path-finding.md) | [0.1.0](changelog/path-finding.md) | [Guide](path-finding.md) |

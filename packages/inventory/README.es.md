@@ -14,21 +14,21 @@ corepack pnpm --filter @forge-ecs/inventory example
 corepack pnpm --filter @forge-ecs/inventory test
 ```
 
-El paquete funciona sin ForgeECS Core. Para probar un paquete local en otro proyecto, instálalo con `npm install ./forge-ecs-inventory-0.1.0.tgz`.
+El paquete funciona sin ForgeECS Core. Para probar un paquete local en otro proyecto, instálalo con `npm install ./forge-ecs-inventory-0.1.1.tgz`.
 
 ## API
 
-| API | Comportamiento |
-| --- | --- |
-| `createStorage(id)` | Crea un almacén vacío. Devuelve false si el ID ya existe. |
-| `hasStorage(id)` | Comprueba si existe un almacén. |
-| `removeStorage(id)` | Elimina un almacén vacío sin reservas activas. Devuelve false si no existe o contiene recursos. |
-| `amount(id, resource)` | Lee la cantidad total, incluidas las reservas. Un recurso o almacén desconocido devuelve 0. |
-| `available(id, resource)` | Lee la cantidad disponible tras descontar las reservas activas. Un recurso o almacén desconocido devuelve 0. |
-| `deposit(id, resource, amount)` | Añade recursos a un almacén existente. Devuelve false si no existe. |
-| `reserve(requests)` | Devuelve un token para todo el grupo o `undefined` si falta alguna cantidad. Si falla la reserva, las existencias quedan intactas. |
-| `commit(token, destination?)` | Consume la reserva. Con un destino, la transfiere de forma atómica. Devuelve false para un destino o token desconocido. |
-| `release(token)` | Libera la reserva. Un token ajeno o usado devuelve false. |
+| API                                    | Comportamiento                                                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createStorage(id)`                    | Crea un almacén vacío. Devuelve false si el ID ya existe.                                                                                               |
+| `hasStorage(id)`                       | Comprueba si existe un almacén.                                                                                                                         |
+| `removeStorage(id)`                    | Elimina un almacén vacío sin reservas activas. Devuelve false si no existe o contiene recursos.                                                         |
+| `amount(id, resource)`                 | Lee la cantidad total, incluidas las reservas. Un recurso o almacén desconocido devuelve 0.                                                             |
+| `available(id, resource)`              | Lee la cantidad disponible tras descontar las reservas activas. Un recurso o almacén desconocido devuelve 0.                                            |
+| `deposit(id, resource, amount)`        | Añade recursos a un almacén existente. Devuelve false si no existe.                                                                                     |
+| `reserve(requests)`                    | Devuelve un token para todo el grupo o `undefined` si falta alguna cantidad. Si falla la reserva, las existencias quedan intactas.                      |
+| `commit(token, destination?)`          | Consume la reserva. Con un destino, la transfiere de forma atómica. Devuelve false para un destino o token desconocido.                                 |
+| `release(token)`                       | Libera la reserva. Un token ajeno o usado devuelve false.                                                                                               |
 | `transfer(from, to, resource, amount)` | Transfiere recursos disponibles entre almacenes existentes. Devuelve `false` si falta algún almacén o la cantidad disponible en origen es insuficiente. |
 
 `InventoryRequest` contiene `storageId`, `resource` y `amount`. `InventoryToken` es un token opaco.
@@ -37,6 +37,7 @@ El paquete funciona sin ForgeECS Core. Para probar un paquete local en otro proy
 import { Inventory } from '@forge-ecs/inventory';
 
 const inventory = new Inventory();
+
 inventory.createStorage('shelf');
 inventory.deposit('shelf', 'wood', 4);
 inventory.deposit('shelf', 'iron', 2);
@@ -44,7 +45,10 @@ const token = inventory.reserve([
     { storageId: 'shelf', resource: 'wood', amount: 3 },
     { storageId: 'shelf', resource: 'iron', amount: 2 },
 ]);
-if (token) inventory.commit(token);
+
+if (token) {
+    inventory.commit(token);
+}
 ```
 
 ## Reglas y errores

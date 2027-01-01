@@ -24,69 +24,124 @@ export function createJobsEcs<T, WorkerId extends JobWorkerId>(
     const requeueOnRemove = options.requeueOnRemove ?? true;
     let disposed = false;
     const Assignment = component<{ token: JobToken<WorkerId> | undefined }>(
-        () => ({ token: undefined }),
+        () => {
+            return { token: undefined };
+        },
         {
             name: 'jobs.assignment',
             // Скопированная сущность получает собственное назначение через claim.
-            clone: () => ({ token: undefined }),
+            clone: () => {
+                return { token: undefined };
+            },
             onDelete({ token }) {
-                if (token && active.delete(token)) queue.cancel(token, requeueOnRemove);
+                if (token && active.delete(token)) {
+                    queue.cancel(token, requeueOnRemove);
+                }
             },
         },
     );
 
     world.types.component(Assignment);
-    world.systems.addCallOnce({ name: 'jobs.lifecycle', init() {}, destroy: dispose });
+    world.systems.addCallOnce({
+        name: 'jobs.lifecycle',
+        init() {
+            /* Lifecycle cleanup runs in destroy. */
+        },
+        destroy: dispose,
+    });
 
     function claim(jobId: number, entity: Entity): JobToken<WorkerId> | null {
-        if (disposed || world.resolve(entity.gid) !== entity) return null;
+        if (disposed || world.resolve(entity.gid) !== entity) {
+            return null;
+        }
+
         const workerId = options.workerId(entity);
-        if (disposed || world.resolve(entity.gid) !== entity) return null;
+
+        if (disposed || world.resolve(entity.gid) !== entity) {
+            return null;
+        }
+
         const previous = entity.tryGet(Assignment)?.token;
-        if (previous && queue.isCurrent(previous)) return null;
-        if (previous) active.delete(previous);
+
+        if (previous && queue.isCurrent(previous)) {
+            return null;
+        }
+
+        if (previous) {
+            active.delete(previous);
+        }
 
         const token = queue.claim(jobId, workerId);
-        if (!token) return null;
+
+        if (!token) {
+            return null;
+        }
+
         try {
-            entity.ensure(Assignment).ref(Assignment).token = token;
+            entity.ensure(Assignment)
+                .ref(Assignment).token = token;
             active.set(token, entity);
+
             return token;
         } catch (error) {
             queue.cancel(token, true);
+
             throw error;
         }
     }
 
-    function close(token: JobToken<WorkerId>, complete: boolean, requeue = false): boolean {
+    function close(
+        token: JobToken<WorkerId>,
+        complete: boolean,
+        requeue = false,
+    ): boolean {
         const entity = active.get(token);
-        if (!entity) return false;
+
+        if (!entity) {
+            return false;
+        }
+
         if (world.resolve(entity.gid) === entity) {
             const marker = entity.tryGet(Assignment);
+
             if (marker?.token === token) {
                 marker.token = undefined;
+
                 try {
                     entity.delete(Assignment);
                 } catch (error) {
                     marker.token = token;
+
                     throw error;
                 }
             }
         }
+
         active.delete(token);
+
         return complete ? queue.complete(token) : queue.cancel(token, requeue);
     }
 
     function dispose(): void {
-        if (disposed) return;
-        for (const token of active.keys()) close(token, false, requeueOnRemove);
+        if (disposed) {
+            return;
+        }
+
+        for (const token of active.keys()) {
+            close(token, false, requeueOnRemove);
+        }
+
         disposed = true;
     }
 
     return {
         claim,
-        complete: (token) => close(token, true),
-        cancel: (token, requeue) => close(token, false, requeue),
+        complete: (token) => {
+            return close(token, true);
+        },
+        cancel: (token, requeue) => {
+            return close(token, false, requeue);
+        },
         dispose,
     };
 }

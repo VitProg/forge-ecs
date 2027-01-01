@@ -17,7 +17,10 @@ const house = [
 ] as const;
 const placed = grid.place('house', footprintAt(2, 1, house, 1));
 
-if (placed) console.log(placed.revision, placed.added);
+if (placed) {
+    console.log(placed.revision, placed.added);
+}
+
 console.log(grid.ownerAt(1, 1));
 ```
 
