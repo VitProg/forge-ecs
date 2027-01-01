@@ -8,14 +8,16 @@ La API publicada sigue en **0.5.3**. La modularización de Core en este reposito
 
 - Entity y Query están separados en `src/entity.ts`, `src/query.ts` y `src/query-types.ts`.
 - `src/world.ts` sigue siendo el coordinador de World. Los contratos internos compartidos están en `src/world-internal.ts` y `src/world-types.ts`.
-- `src/internal/world-store-registry.ts` coordina el registro y almacenamiento de componentes. El almacenamiento Numeric y Multi permanece en `src/numeric.ts` y `src/multi.ts`.
-- El recorrido del grafo, el índice de relations, la caché de queries y la compilación de filtros tienen módulos internos bajo `src/internal/`.
+- El registro y las operaciones de almacenamiento de componentes se reparten entre `src/internal/world-store-registry.ts` y `src/internal/component-store.ts`. El almacenamiento Numeric y Multi permanece en `src/numeric.ts` y `src/multi.ts`.
+- El recorrido del grafo, el índice y las operaciones de relations, la caché de queries y la compilación de filtros tienen módulos internos bajo `src/internal/`.
 - `src/features.ts` es una fachada pública sobre `src/features/feature-registry.ts` y las fábricas y registries de `src/systems/`.
 - `src/state.ts` es una fachada pública sobre los módulos de tipos, fábrica, handle, registry, sections y codec de `src/state/`.
-- Los bucles de ejecución de queries de entity/component están en `src/internal/query-execution.ts`. Los iterators de Query y otras responsabilidades runtime relacionadas siguen en las capas públicas de Query y World.
-- La preparación de snapshots, la validación del encabezado, la serialización y los helpers flat codec están en `src/internal/snapshot/`. `World.load` todavía se encarga de reset, reconstrucción, instalación y callbacks `onRestored`.
+- Los bucles de ejecución de queries entity/component, la selección de resultados, las operaciones terminales y los iterators lazy están en `src/internal/query-execution.ts` y `src/internal/query-selection.ts`.
+- El registro y la ownership de recursos están en `src/internal/resources.ts`.
+- Los flujos de copy y clone de entidades están en `src/internal/entity-copy.ts`.
+- La preparación, escritura, validación del encabezado, serialización, flat codecs y los bucles de restauración de snapshots están en `src/internal/snapshot/`. World coordina safe points y ciclo de vida para reset, publicación de epoch, instalación y cleanup.
 
-En el checkpoint `cf78cef` pasaron la compilación, las comprobaciones de tipos públicos y de consumidores, y 161/161 pruebas runtime ordinarias. El benchmark benchdoraku se excluyó explícitamente de esa ejecución. Checkpoints anteriores incluyen 108 pruebas dirigidas en `182020c`, 43 pruebas del índice de relations en `d0de320` y 48 pruebas World/state/audit, además de comprobaciones de tipos y compilación, para la preparación de snapshots en `a931738`. Los bucles de ejecución de Query ya están separados, pero World todavía conserva storage, clone, lifecycle, resources, query iterators y la instalación de snapshots. La refactorización sigue incompleta.
+En el checkpoint `abd9e0a` pasaron la compilación, las comprobaciones de tipos públicos y de consumidores, y 161/161 pruebas runtime ordinarias. El benchmark benchdoraku siguió explícitamente excluido. Checkpoints anteriores incluyen 108 pruebas dirigidas en `182020c`, 43 pruebas del índice de relations en `d0de320` y 48 pruebas World/state/audit, además de comprobaciones de tipos y compilación, para la preparación de snapshots en `a931738`. La ejecución y selección de Query, component store, copy/clone, resources, preparación/escritura/restauración de snapshots y la política de borrado de target relations tienen límites separados. La modularización de Core en esta rama está completa. World conserva guards, ciclo de vida de entidades, wiring de subsistemas y commit/cleanup de snapshots. La rama aún no se ha integrado en main y la versión publicada sigue siendo 0.5.3. No se afirma una mejora de rendimiento por el mero traslado de código.
 
 ## Contratos principales
 

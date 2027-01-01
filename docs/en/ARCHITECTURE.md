@@ -8,14 +8,16 @@ The published API remains **0.5.3**. The repository's Core modularization is an 
 
 - Entity and query contracts are separated into `src/entity.ts`, `src/query.ts`, and `src/query-types.ts`.
 - `src/world.ts` remains the World coordinator. Shared internal contracts are in `src/world-internal.ts` and `src/world-types.ts`.
-- Component registration and storage are coordinated by `src/internal/world-store-registry.ts`. Numeric and Multi storage remain in `src/numeric.ts` and `src/multi.ts`.
-- Graph traversal, relation indexing, query-cache evaluation, and filter compilation have internal modules under `src/internal/`.
+- Component registration and storage use `src/internal/world-store-registry.ts` and `src/internal/component-store.ts`. Numeric and Multi storage remain in `src/numeric.ts` and `src/multi.ts`.
+- Graph traversal, relation indexing, relation operations, query-cache evaluation, and filter compilation have internal modules under `src/internal/`.
 - `src/features.ts` is a public facade over `src/features/feature-registry.ts` and the factories and registries under `src/systems/`.
 - `src/state.ts` is a public facade over the state types, factory, handle, registry, sections, and codec modules under `src/state/`.
-- Entity/component query execution loops are in `src/internal/query-execution.ts`. Query iterators and other related runtime behavior remain in the public query and World layers.
-- Snapshot preparation, header validation, serialization, and flat codec helpers are under `src/internal/snapshot/`. `World.load` still owns reset, reconstruction, installation, and `onRestored` callbacks.
+- Entity/component query execution loops, selection terminals, and lazy iterators are in `src/internal/query-execution.ts` and `src/internal/query-selection.ts`.
+- Resource registration and ownership are handled by `src/internal/resources.ts`.
+- Entity copy and clone flows are in `src/internal/entity-copy.ts`.
+- Snapshot preparation, writing, header validation, serialization, flat codecs, and restore loops are under `src/internal/snapshot/`. World retains the safe-point and lifecycle coordination around reset, epoch publication, installation, and cleanup.
 
-At checkpoint `cf78cef`, the build, public type checks, and consumer type checks passed, along with 161/161 ordinary runtime tests. The benchdoraku benchmark was explicitly excluded from that test run. Earlier checkpoints include 108 targeted tests at `182020c`, 43 relation-index tests at `d0de320`, and 48 World/state/audit tests plus type checks and build for snapshot preparation at `a931738`. Query execution loops are extracted, but World still owns storage, clone, lifecycle, resources, query iterators, and snapshot installation. The refactor is not complete.
+At checkpoint `abd9e0a`, build, public type checks, consumer type checks, and 161/161 ordinary runtime tests passed. The benchdoraku benchmark remained explicitly excluded. Earlier checkpoints include 108 targeted tests at `182020c`, 43 relation-index tests at `d0de320`, and 48 World/state/audit tests plus type checks and build for snapshot preparation at `a931738`. Query execution, selection, component-store operations, entity copy/clone, resources, snapshot preparation/write/restore, and relation target deletion policy have extracted boundaries. The Core modularization on this branch is complete. World retains guards, entity lifecycle, subsystem wiring, and snapshot commit/cleanup. The branch has not been merged into main, and the published package remains 0.5.3. No performance gain is claimed from code movement.
 
 ## Core contracts
 

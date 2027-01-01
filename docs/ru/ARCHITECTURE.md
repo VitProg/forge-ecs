@@ -8,14 +8,16 @@
 
 - Entity и Query разделены на `src/entity.ts`, `src/query.ts` и `src/query-types.ts`.
 - `src/world.ts` остаётся координатором World. Общие внутренние контракты вынесены в `src/world-internal.ts` и `src/world-types.ts`.
-- Регистрацией и хранилищем компонентов управляет `src/internal/world-store-registry.ts`. Numeric- и Multi-хранилища остаются в `src/numeric.ts` и `src/multi.ts`.
-- Обход графа, индексация relations, расчёт query cache и компиляция фильтров размещены во внутренних модулях `src/internal/`.
+- Регистрация и операции хранилищ компонентов разделены между `src/internal/world-store-registry.ts` и `src/internal/component-store.ts`. Numeric- и Multi-хранилища остаются в `src/numeric.ts` и `src/multi.ts`.
+- Обход графа, индексация и операции relations, расчёт query cache и компиляция фильтров размещены во внутренних модулях `src/internal/`.
 - `src/features.ts` — публичный фасад над `src/features/feature-registry.ts`, а также фабриками и реестрами из `src/systems/`.
 - `src/state.ts` — публичный фасад над модулями типов, фабрики, handle, registry, sections и codec в `src/state/`.
-- Циклы исполнения entity/component Query вынесены в `src/internal/query-execution.ts`. Query iterators и другие связанные runtime-обязанности остаются в публичном query-слое и World.
-- Подготовка snapshot, проверка заголовка, сериализация и flat codec вынесены в `src/internal/snapshot/`. `World.load` по-прежнему отвечает за reset, реконструкцию, установку данных и вызовы `onRestored`.
+- Циклы исполнения entity/component Query, выбор результатов, terminal-операции и lazy iterators вынесены в `src/internal/query-execution.ts` и `src/internal/query-selection.ts`.
+- Регистрация и ownership ресурсов размещены в `src/internal/resources.ts`.
+- Потоки copy и clone сущностей находятся в `src/internal/entity-copy.ts`.
+- Подготовка, запись, проверка заголовка, сериализация, flat codecs и циклы восстановления snapshot находятся в `src/internal/snapshot/`. World координирует safe point и lifecycle вокруг reset, публикации epoch, установки и cleanup.
 
-На контрольной точке `cf78cef` прошли build, проверки публичных типов, consumer typecheck и 161/161 обычных runtime-тестов. Benchmark benchdoraku из этого запуска был явно исключён. Ранее `182020c` прошёл 108 целевых тестов, `d0de320` — 43 теста relation index, а `a931738` — 48 тестов World/state/audit вместе с typecheck, consumer typecheck и build. Циклы исполнения Query вынесены, но World всё ещё отвечает за storage, clone, lifecycle, resources, query iterators и установку snapshot. Рефакторинг не завершён.
+На контрольной точке `abd9e0a` прошли build, проверки публичных типов, consumer typecheck и 161/161 обычных runtime-тестов. Benchmark benchdoraku остался явно исключён. Ранее `182020c` прошёл 108 целевых тестов, `d0de320` — 43 теста relation index, а `a931738` — 48 тестов World/state/audit вместе с typecheck, consumer typecheck и build. Исполнение и выбор Query, component-store, copy/clone, resources, snapshot preparation/write/restore и политика удаления target relation получили отдельные границы. Модульная переработка Core на этой ветке завершена. World сохраняет guards, entity lifecycle, wiring подсистем и snapshot commit/cleanup. Ветка ещё не влита в main, опубликованная версия остаётся 0.5.3. Улучшение производительности только за счёт переноса кода не заявляется.
 
 ## Основные контракты
 

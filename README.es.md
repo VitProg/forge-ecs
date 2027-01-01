@@ -17,7 +17,7 @@ ForgeECS ofrece mundos, entidades, componentes, consultas, sistemas, features, e
 - [Catálogo de ejemplos](docs/es/examples.md)
 - [Plugin de ESLint](docs/es/eslint.md)
 
-El repositorio continúa una modularización interna de Core. La ejecución de Query y la preparación de carga de snapshots ya tienen límites separados, mientras que World todavía conserva el almacenamiento, clone, lifecycle, resources e iterators de query. El punto de entrada público sigue siendo `src/index.ts`; este trabajo no añade imports públicos ni publica una nueva versión del paquete. Consulta la guía de [arquitectura](docs/es/ARCHITECTURE.md) para más detalles.
+La modularización de Core en esta rama está completa en el checkpoint `abd9e0a`. La ejecución y selección de Query, las operaciones de component store, copy/clone de entidades, resources y la preparación/escritura/restauración de snapshots tienen límites separados. World conserva guards, el ciclo de vida de entidades y la coordinación de subsistemas. El punto de entrada público sigue siendo `src/index.ts`. La rama aún no se ha integrado en main y la versión publicada del paquete sigue siendo 0.5.3. Consulta la guía de [arquitectura](docs/es/ARCHITECTURE.md) para más detalles.
 
 ## Funcionalidades
 

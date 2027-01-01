@@ -17,7 +17,7 @@ ForgeECS provides worlds, entities, components, queries, systems, features, even
 - [Runnable examples](docs/en/examples.md)
 - [ESLint plugin](docs/en/eslint.md)
 
-The repository is continuing an internal modularization of the Core implementation. Query execution and snapshot-load preparation have extracted boundaries, while World still owns storage, cloning, lifecycle, resources, and query iterators. The public entry point remains `src/index.ts`; this work does not introduce new public imports or a new package release. See the [architecture guide](docs/en/ARCHITECTURE.md) for details.
+The Core modularization on this branch is complete at checkpoint `abd9e0a`. Query execution and selection, component-store operations, entity copy/clone, resources, and snapshot preparation/write/restore have extracted boundaries. World retains guards, entity lifecycle, and subsystem coordination. The public entry point remains `src/index.ts`. The branch has not been merged into main, and the published package remains 0.5.3. See the [architecture guide](docs/en/ARCHITECTURE.md) for details.
 
 ## Features
 

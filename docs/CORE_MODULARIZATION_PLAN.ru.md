@@ -2,24 +2,28 @@
 
 ## Статус и порядок
 
-Декомпозиция City, её интеграция и актуализация документации завершены. Модульная работа Core начата на ветке `codex/core-modules`. Опубликованная версия пакета остаётся **0.5.3**. Это внутренний рефакторинг, для него не объявлен новый релиз.
+Декомпозиция City, её интеграция и актуализация документации завершены. Модульная переработка Core на ветке `codex/core-modules` завершена и прошла итоговую проверку на `abd9e0a`. Ветка пока не влита в main. Опубликованная версия пакета остаётся **0.5.3**, новый релиз не опубликован.
+
+Этот файл служит внутренним инженерным журналом этапов, а не пользовательским API-справочником. Он остаётся в репозитории и не добавляется в навигацию сайта.
 
 ### Текущий статус модулей
 
 | Область | Состояние | Граница в исходниках |
 | --- | --- | --- |
-| Entity и Query | Завершено на текущем проверенном этапе | `entity.ts`, `query.ts`, `query-types.ts` |
-| Регистрация и хранение компонентов | Выделено | `internal/world-store-registry.ts`, существующие `numeric.ts` и `multi.ts` |
+| Entity и Query | Завершено на проверенной контрольной точке | `entity.ts`, `query.ts`, `query-types.ts` |
+| Регистрация и операции хранилищ компонентов | Завершены и включены в итоговую контрольную точку | `internal/world-store-registry.ts`, `internal/component-store.ts`, `numeric.ts`, `multi.ts` |
 | Обход графа | Выделен | `internal/graph-traversal.ts` |
 | Query cache и компиляция фильтров | Выделены | `internal/query-cache.ts`, `internal/query-filter-compiler.ts` |
 | Features и системы | Фасады и registry/factory разделены | `features.ts`, `features/`, `systems/` |
 | State | Фасад, типы, factory, handle, registry, sections и codec разделены | `state.ts`, `state/` |
 | Relations и graph traversal | Обратный индекс и обход графа выделены; `d0de320` прошёл 43 теста | `internal/relation-index.ts`, `internal/graph-traversal.ts` |
-| Исполнение Query | Циклы entity/component вынесены в `internal/query-execution.ts`; query iterators и связанные обязанности ещё остаются в World/query-слое | `internal/query-execution.ts`, `query.ts`, `world.ts` |
-| Snapshot | Подготовка, header validation и сериализация выделены; `a931738` прошёл typecheck, consumer typecheck, build и 48 World/state/audit tests. `World.load` всё ещё отвечает за reset, reconstruction, installation и `onRestored` | `internal/snapshot/`, `world.ts` |
-| World coordinator | Существенная координация runtime остаётся в `world.ts` | `world.ts`, `world-internal.ts`, `world-types.ts` |
+| Исполнение и выбор Query | Циклы исполнения, selection terminals и lazy iterators вынесены | `internal/query-execution.ts`, `internal/query-selection.ts` |
+| Resources | Реестр и ownership ресурсов вынесены | `internal/resources.ts`, `world.ts` |
+| Entity copy/clone | Copy и clone flows вынесены | `internal/entity-copy.ts` |
+| Snapshot | Подготовка, запись, validation, serialization и restore loops выделены; World сохраняет safe-point, epoch, commit/cleanup координацию | `internal/snapshot/`, `world.ts` |
+| World coordinator | Координация guards, entity lifecycle, subsystem wiring и commit/cleanup остаётся в `world.ts`; вынесение подсистем завершено | `world.ts`, `world-internal.ts`, `world-types.ts` |
 
-Контрольная точка `cf78cef` прошла build, public type checks, consumer typecheck и 161/161 обычных runtime-тестов. benchdoraku был явно исключён из этого запуска. Более ранние результаты включают 108 целевых тестов на `182020c`, 43 теста relation index на `d0de320` и 48 World/state/audit тестов, typecheck, consumer typecheck и build на `a931738`. Остались storage, clone, lifecycle, resources, query iterators и часть snapshot installation в World. Core не считается завершённым.
+Итоговая контрольная точка `abd9e0a` прошла build, public type checks, consumer typecheck и 161/161 обычных runtime-тестов после последнего fix cycle. benchdoraku явно исключён. На этой точке World сохраняет координацию guards, entity lifecycle, subsystem wiring и snapshot commit/cleanup, а relation target deletion policy вынесена. Модульная переработка Core в текущем scope завершена. Отдельная интеграция в main ещё не выполнена, опубликованная версия остаётся 0.5.3. Улучшение производительности только за счёт перемещения кода не заявляется.
 
 ## Основание
 
@@ -48,15 +52,15 @@ Read-only аудит origin/main 76402fc, @forge-ecs/core 0.5.3:
 
 1. **Выполнено на проверенной контрольной точке.** Зафиксированы экспорты и внутренние контракты, прошли consumer/type checks.
 2. **Выполнено.** Entity, Query и связанные типы вынесены из `world.ts`.
-3. **Выделено.** Реестр хранения компонентов вынесен. Copy/clone и интеграцию Numeric/Multi сверить в итоговом аудите.
+3. **Выполнено на проверенной контрольной точке.** Store registry, component operations и copy/clone flows вынесены. Numeric/Multi integration прошла итоговую контрольную точку.
 4. **Выполнено на проверенных срезах.** Graph traversal и обратный индекс relations выделены; `d0de320` прошёл 43 теста.
-5. **Основные циклы выделены.** Query cache, filter compiler и entity/component execution loops вынесены. Query iterators и подтверждение hot-path/guard semantics остаются в остаточном списке World/query-слоя.
-6. **Подготовка выделена, установка остаётся в работе.** Snapshot preparation, schema, header validation и сериализация вынесены. `World.load` всё ещё владеет reset, реконструкцией, установкой и `onRestored`.
-7. **В работе.** World остаётся координатором, однако его внутренние runtime-обязанности ещё не полностью разделены.
+5. **Выполнено на проверенной контрольной точке.** Query cache, filter compiler, execution loops, selection terminals и lazy iterators вынесены. Сохранение hot-path и guard semantics покрыто текущей проверенной runtime suite.
+6. **Выполнено на итоговой контрольной точке.** Snapshot preparation, schema, validation, serialization, write и restore loops вынесены. World сохраняет safe point, reset, epoch, commit/cleanup и lifecycle hooks.
+7. **Выполнено на итоговой контрольной точке.** World сохраняет координацию guards, entity lifecycle и wiring подсистем; перенос этих обязанностей не требуется для завершения текущего scope.
 8. **Выполнено на проверенной контрольной точке.** State facade и внутренние модули выделены без намеренного изменения публичных setters/actions/dispatch.
 9. **Выполнено на проверенной контрольной точке.** Feature registry и system factories/registry разделены.
-10. **Не начиналось.** Numeric schema/storage разделять только при подтверждённой пользе. Это не блокер основных шагов.
-11. **В работе.** Архитектурные страницы и README обновляются по подтверждённой структуре. Финальный аудит exports, зависимостей, повторных реализаций и полный набор финальных проверок ещё впереди.
+10. **Отложено как необязательная работа.** Numeric schema/storage остаются в существующих модулях. Дополнительное разбиение не требуется для завершения Core и не предпринимается без подтверждённой пользы.
+11. **Выполнено на итоговой контрольной точке.** Архитектурные страницы и README синхронизированы с проверенной структурой. Финальный аудит exports, зависимостей и повторных реализаций завершён; build, public/consumer type checks и обычная runtime suite прошли на `abd9e0a`.
 
 ## Работа агентами
 
@@ -69,7 +73,7 @@ Read-only аудит origin/main 76402fc, @forge-ecs/core 0.5.3:
 
 - У внутренних модулей одна понятная область ответственности, World не содержит тела всех подсистем.
 - Нет утраты функциональности, циклических runtime-зависимостей, новых публичных служебных экспортов и устаревших дубликатов.
-- Прошли проверки сущностей/GID, queries/structural guards/numeric columns, relations/graphs, copy/clone, events/state, features/lifecycle, save/load/reset/dispose и DevTools catalogs/observation в затронутом объёме.
+- Для затронутого Core scope прошли проверки сущностей/GID, queries/structural guards/numeric columns, relations/graphs, copy/clone, events/state, features/lifecycle и save/load/reset/dispose. DevTools auto-discovery остаётся отдельной задачей в `plans/FOLLOW_UP_TASKS.ru.md` и не входит в завершённый Core refactor.
 - Публичные TypeScript consumer-контракты сохранены.
 - Документация описывает итоговую структуру и реальные ограничения; планы и отчёты согласованы с кодом.
-- Main и выпуск обновлять только после готового проверенного набора. Публикацию отдельного npm-релиза не считать автоматически необходимой только из-за внутренней перестановки файлов.
+- Проверенный source scope завершён на ветке `codex/core-modules` в `abd9e0a`, но ветка ещё не влита в main. Выпуск не создан; опубликованный пакет остаётся 0.5.3. Саму внутреннюю перестановку файлов не считать основанием для отдельного npm-релиза.
