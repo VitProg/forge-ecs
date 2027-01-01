@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Se actualizó la documentación del asentamiento con los nuevos costes, las viviendas y los viajes periódicos del barco.
 - Se documenta la demo independiente [Asentamiento](https://forge-ecs.vikbite.eu/es/showcase/settlement), que combina GOAP, búsqueda de rutas, encargos, inventario y cuadrícula en una simulación interactiva. El código y la compilación para navegador viven en el repositorio independiente `forge-ecs-settlement` y no forman parte de `@forge-ecs/examples`.
 
 ## 0.2.0

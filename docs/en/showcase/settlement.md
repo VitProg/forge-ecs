@@ -20,10 +20,14 @@ The demo uses [Jobs](../jobs.md) to track orders and worker assignments. [Invent
 
 The panel reads [State](../16-state.md) sections and reacts to change events. Pausing stops simulation time; selecting a unit or building still updates its details.
 
-The settlement first builds a stockpile from 10 units of wood. Workers walk to each site and mark it out before it appears on the map or receives materials. They carry one unit per trip and start building after the full delivery. The bridge costs 6 wood and opens the eastern island. Later, the barracks takes 20 wood and 10 stone.
+The settlement starts with eight homeless workers. It builds two houses with ten places each. Residents are assigned to ready houses and return home when idle. Each occupied house with a free place adds a resident after a seed-based interval of 180–300 simulation seconds. The five patrol members are trained from existing residents and retain their homes.
 
-Workers spend 5 simulation seconds cutting wood, 6 extracting stone and 8 crafting a set of equipment. Construction takes 10–14 simulation seconds, depending on the building. The settlement equips and trains five patrol members individually, at 15 simulation seconds of training per recruit. Travel and delivery add to these times.
+Construction costs in wood and stone are respectively stockpile 7/0, furnace 3/1, bridge 4/0, quarry 4/1, armory 5/3, barracks 13/7, each house 6/2, port 12/5 and ship 24/12. Workers mark out each site, carry one unit per trip and build after the full delivery. The bridge opens the eastern island.
 
-When a tree blocks the crossing, [GOAP](../goap.md) revises the plan to restore supply. After the fifth patrol member leaves the barracks, workers keep producing and delivering supplies. The furnace burns fuel, workers replenish it, and harvested trees regrow after a delay. Settlers without an order take short walks near the stockpile and return to work when assigned a job.
+The port follows the barracks and the ship follows the port. Once built, the ship repeatedly departs, sails to the map edge and returns to dock. Select the ship or port to inspect voyage status and completed voyages.
+
+Wood cutting takes 5 simulation seconds, stone extraction 6 and equipment crafting 8. Construction takes 10–24 seconds depending on the building. Training takes 15 seconds per patrol member. Travel and delivery add time.
+
+When a tree blocks the crossing, [GOAP](../goap.md) revises the plan to restore supply. Workers continue supplying the furnace after training, and harvested trees regrow after a delay.
 
 Open **Settlement simulation** in the [ForgeECS DevTools extension](../devtools.md) to inspect workers, jobs and rendered views in one world. A rendered worker has a `PixiView` on its own entity. Use the **Scene** panel to focus its view.

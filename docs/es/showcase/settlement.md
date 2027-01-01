@@ -20,10 +20,14 @@ En la demo, [Jobs](../jobs.md) registra los encargos y las asignaciones de traba
 
 El panel lee las secciones de [State](../16-state.md) y responde a eventos de cambio. La pausa detiene el tiempo de simulación, mientras que seleccionar una unidad o un edificio sigue actualizando sus detalles.
 
-El asentamiento construye primero un almacén con 10 unidades de madera. Un trabajador se desplaza al lugar y marca la obra antes de que aparezca en el mapa y empiece a recibir materiales. Los trabajadores llevan una unidad por viaje y construyen cuando completan la entrega. El puente cuesta 6 de madera y abre el paso a la isla oriental. Más tarde, el cuartel requiere 20 de madera y 10 de piedra.
+Al principio hay ocho trabajadores sin vivienda. El asentamiento construye dos casas con diez plazas cada una. Los residentes reciben una plaza cuando la casa está lista y vuelven a ella cuando están libres. En una casa habitada con plazas libres nace un residente tras un intervalo determinista de 180–300 segundos de simulación. Los cinco patrulleros se entrenan entre los residentes y conservan su vivienda.
 
-Talar madera lleva 5 segundos de simulación, extraer piedra lleva 6 y fabricar un equipo lleva 8. La construcción dura entre 10 y 14 segundos según el edificio. El asentamiento equipa y entrena por separado a cinco patrulleros, con 15 segundos de formación para cada uno. Los desplazamientos y las entregas llevan tiempo adicional.
+Los costes en madera y piedra, respectivamente, son almacén 7/0, horno 3/1, puente 4/0, cantera 4/1, armería 5/3, cuartel 13/7, cada casa 6/2, puerto 12/5 y barco 24/12. Los trabajadores marcan la obra, llevan una unidad por viaje y construyen tras completar la entrega. El puente abre el paso a la isla oriental.
 
-Cuando un árbol bloquea el paso, [GOAP](../goap.md) cambia el plan para restablecer el suministro. Tras salir el quinto patrullero del cuartel, continúa la producción y la entrega de recursos. El horno consume combustible, los trabajadores lo reponen y los árboles talados vuelven a crecer al cabo de un tiempo. Los colonos sin encargo pasean cerca del almacén y vuelven al trabajo cuando reciben una tarea.
+El puerto se construye después del cuartel y el barco después del puerto. Una vez listo, el barco sale hacia el borde del mapa y vuelve al muelle repetidamente. Selecciona el barco o el puerto para consultar el estado del viaje y los viajes completados.
+
+Talar madera lleva 5 segundos de simulación, extraer piedra 6 y fabricar equipo 8. La construcción dura entre 10 y 24 segundos según el edificio. Cada patrullero tarda 15 segundos en entrenarse. Los desplazamientos y las entregas requieren tiempo adicional.
+
+Cuando un árbol bloquea el paso, [GOAP](../goap.md) modifica el plan para restablecer el suministro. Tras el entrenamiento, los trabajadores siguen abasteciendo el horno y los árboles talados vuelven a crecer con el tiempo.
 
 Abre **Settlement simulation** en la [extensión ForgeECS DevTools](../devtools.md) para inspeccionar trabajadores, encargos y vistas en un único mundo. Cada trabajador visible tiene un `PixiView` en su propia entidad. El panel **Scene** permite enfocar su vista con la cámara.
