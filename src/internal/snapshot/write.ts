@@ -44,9 +44,11 @@ export function createSnapshot<Store, Resource>(
             if (store.kind === 'tag') {
                 saved = true;
             } else if (store.kind === 'multi') {
-                saved = [...(value as { values(): Iterable<unknown> }).values()].map((item) => {
-                    return store.write(item, context);
-                });
+                saved = [...(value as { values(): Iterable<unknown> }).values()].map(
+                    (item) => {
+                        return store.write(item, context);
+                    },
+                );
             } else if (store.kind === 'relation') {
                 saved = (value as readonly EntityGID[]).map((gid) => {
                     return context.encodeGid(gid);

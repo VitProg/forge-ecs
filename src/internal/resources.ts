@@ -112,6 +112,7 @@ export class ResourceRegistry {
         this.host.assertOpen();
 
         const entry = this.entriesByKey.get(def.key);
+
         if (!entry) {
             throw new Error('Resource absent');
         }
@@ -121,17 +122,20 @@ export class ResourceRegistry {
 
     tryGet<T>(def: ResourceDef<T>): T | undefined {
         this.host.assertOpen();
+
         return this.entriesByKey.get(def.key)?.value as T | undefined;
     }
 
     delete<T>(def: ResourceDef<T>): boolean {
         const entry = this.entriesByKey.get(def.key);
+
         if (!entry) {
             return false;
         }
 
         this.entriesByKey.delete(def.key);
         entry.remove();
+
         return true;
     }
 

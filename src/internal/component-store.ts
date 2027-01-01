@@ -160,9 +160,15 @@ export function createSimpleStore(def: TagDef | RelationDef, index: number): Sto
         copy: (value) => {
             return value;
         },
-        add: () => {},
-        remove: () => {},
-        observe: () => {},
+        add: () => {
+            /* Tags and relations have no payload lifecycle. */
+        },
+        remove: () => {
+            /* No payload resources to release. */
+        },
+        observe: () => {
+            /* Presence is tracked by the store bitset. */
+        },
         write: (value) => {
             return value;
         },

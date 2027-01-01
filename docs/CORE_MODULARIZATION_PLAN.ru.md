@@ -8,20 +8,20 @@
 
 ### Текущий статус модулей
 
-| Область | Состояние | Граница в исходниках |
-| --- | --- | --- |
-| Entity и Query | Завершено на проверенной контрольной точке | `entity.ts`, `query.ts`, `query-types.ts` |
-| Регистрация и операции хранилищ компонентов | Завершены и включены в итоговую контрольную точку | `internal/world-store-registry.ts`, `internal/component-store.ts`, `numeric.ts`, `multi.ts` |
-| Обход графа | Выделен | `internal/graph-traversal.ts` |
-| Query cache и компиляция фильтров | Выделены | `internal/query-cache.ts`, `internal/query-filter-compiler.ts` |
-| Features и системы | Фасады и registry/factory разделены | `features.ts`, `features/`, `systems/` |
-| State | Фасад, типы, factory, handle, registry, sections и codec разделены | `state.ts`, `state/` |
-| Relations и graph traversal | Обратный индекс и обход графа выделены; `d0de320` прошёл 43 теста | `internal/relation-index.ts`, `internal/graph-traversal.ts` |
-| Исполнение и выбор Query | Циклы исполнения, selection terminals и lazy iterators вынесены | `internal/query-execution.ts`, `internal/query-selection.ts` |
-| Resources | Реестр и ownership ресурсов вынесены | `internal/resources.ts`, `world.ts` |
-| Entity copy/clone | Copy и clone flows вынесены | `internal/entity-copy.ts` |
-| Snapshot | Подготовка, запись, validation, serialization и restore loops выделены; World сохраняет safe-point, epoch, commit/cleanup координацию | `internal/snapshot/`, `world.ts` |
-| World coordinator | Координация guards, entity lifecycle, subsystem wiring и commit/cleanup остаётся в `world.ts`; вынесение подсистем завершено | `world.ts`, `world-internal.ts`, `world-types.ts` |
+| Область                                     | Состояние                                                                                                                             | Граница в исходниках                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Entity и Query                              | Завершено на проверенной контрольной точке                                                                                            | `entity.ts`, `query.ts`, `query-types.ts`                                                   |
+| Регистрация и операции хранилищ компонентов | Завершены и включены в итоговую контрольную точку                                                                                     | `internal/world-store-registry.ts`, `internal/component-store.ts`, `numeric.ts`, `multi.ts` |
+| Обход графа                                 | Выделен                                                                                                                               | `internal/graph-traversal.ts`                                                               |
+| Query cache и компиляция фильтров           | Выделены                                                                                                                              | `internal/query-cache.ts`, `internal/query-filter-compiler.ts`                              |
+| Features и системы                          | Фасады и registry/factory разделены                                                                                                   | `features.ts`, `features/`, `systems/`                                                      |
+| State                                       | Фасад, типы, factory, handle, registry, sections и codec разделены                                                                    | `state.ts`, `state/`                                                                        |
+| Relations и graph traversal                 | Обратный индекс и обход графа выделены; `d0de320` прошёл 43 теста                                                                     | `internal/relation-index.ts`, `internal/graph-traversal.ts`                                 |
+| Исполнение и выбор Query                    | Циклы исполнения, selection terminals и lazy iterators вынесены                                                                       | `internal/query-execution.ts`, `internal/query-selection.ts`                                |
+| Resources                                   | Реестр и ownership ресурсов вынесены                                                                                                  | `internal/resources.ts`, `world.ts`                                                         |
+| Entity copy/clone                           | Copy и clone flows вынесены                                                                                                           | `internal/entity-copy.ts`                                                                   |
+| Snapshot                                    | Подготовка, запись, validation, serialization и restore loops выделены; World сохраняет safe-point, epoch, commit/cleanup координацию | `internal/snapshot/`, `world.ts`                                                            |
+| World coordinator                           | Координация guards, entity lifecycle, subsystem wiring и commit/cleanup остаётся в `world.ts`; вынесение подсистем завершено          | `world.ts`, `world-internal.ts`, `world-types.ts`                                           |
 
 Итоговая контрольная точка `abd9e0a` прошла build, public type checks, consumer typecheck и 161/161 обычных runtime-тестов после последнего fix cycle. benchdoraku явно исключён. На этой точке World сохраняет координацию guards, entity lifecycle, subsystem wiring и snapshot commit/cleanup, а relation target deletion policy вынесена. Модульная переработка Core в текущем scope завершена. Отдельная интеграция в main ещё не выполнена, опубликованная версия остаётся 0.5.3. Улучшение производительности только за счёт перемещения кода не заявляется.
 

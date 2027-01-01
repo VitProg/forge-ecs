@@ -31,9 +31,11 @@ const Position = component(() => {
 });
 const world = createWorld();
 const application = new Application();
+
 await application.init();
 document.body.appendChild(application.canvas);
 const view = new View3D({ autoResize: true });
+
 view.camera.position.set(8, 9, 12);
 view.camera.lookAt({ x: 0, y: 0, z: 0 });
 application.stage.addChild(view);
@@ -49,7 +51,9 @@ world.features.add(
 );
 world.initialize();
 
-const actor = world.newEntity().set(Position, { x: 2, y: 3 });
+const actor = world.newEntity()
+    .set(Position, { x: 2, y: 3 });
+
 setPixi3DVisual(actor, () => {
     return new Mesh3D({ geometry, material });
 });
@@ -106,7 +110,10 @@ Lease предоставляет защищённые низкоуровневы
 ```ts
 const pool = createPixi3DBatchSlotPool(batch);
 const lease = pool.allocate();
-if (lease) setPixi3DBatchSlot(actor, lease);
+
+if (lease) {
+    setPixi3DBatchSlot(actor, lease);
+}
 // Держите pool, пока его slots используются, затем вызовите pool.dispose().
 ```
 
@@ -140,6 +147,6 @@ corepack pnpm --filter @forge-ecs/pixi-3d example:browser
 | `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Helpers координат и интерполяции.                                                                                                                                                                                                           |
 | `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Дескрипторы событий выбора, типы payload и настройки жеста/фоновой цели.                                                                                                                                                                    |
 | `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Компонент, данные, lease, allocator и API назначения batch-slot.                                                                                                                                                                            |
-| `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime-ресурс и контекст для интеграций, которым нужны живые корни, batch-слоты, родитель, renderer или view. После удаления ресурса мира контексты становятся неактивными. `focusBounds` — callback камеры, предоставленный приложением. |
+| `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime-ресурс и контекст для интеграций, которым нужны живые корни, batch-слоты, родитель, renderer или view. После удаления ресурса мира контексты становятся неактивными. `focusBounds` — callback камеры, предоставленный приложением.  |
 
 Формы позы — `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale` и `Pixi3DWorldPosition`. Типы фабрики — `Pixi3DFeatureOptions`, `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData` и `Pixi3DCreationScope`. `Pixi3DDisplayObject` означает `Container3D | Mesh3D`. Пакет повторно экспортирует только как types `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D` и `PointData3D`. См. [объявления API](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).

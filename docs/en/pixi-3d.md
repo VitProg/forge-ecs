@@ -25,9 +25,11 @@ const Position = component(() => {
 });
 const world = createWorld();
 const application = new Application();
+
 await application.init();
 document.body.appendChild(application.canvas);
 const view = new View3D({ autoResize: true });
+
 view.camera.position.set(8, 9, 12);
 view.camera.lookAt({ x: 0, y: 0, z: 0 });
 application.stage.addChild(view);
@@ -43,7 +45,9 @@ world.features.add(
 );
 world.initialize();
 
-const actor = world.newEntity().set(Position, { x: 2, y: 3 });
+const actor = world.newEntity()
+    .set(Position, { x: 2, y: 3 });
+
 setPixi3DVisual(actor, () => {
     return new Mesh3D({ geometry, material });
 });
@@ -95,7 +99,10 @@ A lease also exposes guarded low-level `setGeometry`, `setMatrix`, `setVisible`,
 ```ts
 const pool = createPixi3DBatchSlotPool(batch);
 const lease = pool.allocate();
-if (lease) setPixi3DBatchSlot(actor, lease);
+
+if (lease) {
+    setPixi3DBatchSlot(actor, lease);
+}
 // Keep the pool while its slots are in use, then call pool.dispose().
 ```
 
@@ -115,14 +122,14 @@ From the workspace root, run `corepack pnpm --filter @forge-ecs/pixi-3d example:
 
 ## Public API reference
 
-| API                                                                                                                                                | Contract                                                                                                                                                                                                                  |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPixi3DFeature(options: Pixi3DFeatureOptions)`                                                                                               | Creates typed 3D, planar, or custom-reader features. Custom readers use `Pixi3DReadPose` and `Pixi3DMapPose`.                                                                                                             |
-| `Pixi3DVisual`, `Pixi3DView`, `Pixi3DVisible`, `Pixi3DDynamic`, `Pixi3DDirty`                                                                      | Components and tags for factory data, runtime roots, visibility, per-render sync, and dirty sync. Helpers include `setPixi3DVisual`, `setPixi3DVisible`, and `markPixi3DDirty`. `setPixi3DView` installs a root directly. |
-| `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Low-level system factories for creating direct roots and synchronizing roots or batch slots.                                                                                                                              |
-| `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Coordinate and interpolation helpers.                                                                                                                                                                                     |
-| `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Selection event descriptors, payloads, and gesture/background settings.                                                                                                                                                   |
-| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Component, data, lease, allocator, and assignment API for batch slots.                                                                                                                                                    |
+| API                                                                                                                                                | Contract                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPixi3DFeature(options: Pixi3DFeatureOptions)`                                                                                               | Creates typed 3D, planar, or custom-reader features. Custom readers use `Pixi3DReadPose` and `Pixi3DMapPose`.                                                                                                                             |
+| `Pixi3DVisual`, `Pixi3DView`, `Pixi3DVisible`, `Pixi3DDynamic`, `Pixi3DDirty`                                                                      | Components and tags for factory data, runtime roots, visibility, per-render sync, and dirty sync. Helpers include `setPixi3DVisual`, `setPixi3DVisible`, and `markPixi3DDirty`. `setPixi3DView` installs a root directly.                 |
+| `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Low-level system factories for creating direct roots and synchronizing roots or batch slots.                                                                                                                                              |
+| `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Coordinate and interpolation helpers.                                                                                                                                                                                                     |
+| `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Selection event descriptors, payloads, and gesture/background settings.                                                                                                                                                                   |
+| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Component, data, lease, allocator, and assignment API for batch slots.                                                                                                                                                                    |
 | `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime resource and context for integrations that inspect live roots, batch slots, the parent, renderer, or view. Contexts become inactive when the world resource is removed. `focusBounds` is an application-provided camera callback. |
 
 Pose shapes include `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale`, and `Pixi3DWorldPosition`. Other exported types include `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData`, `Pixi3DCreationScope`, `Pixi3DDisplayObject`, and `Pixi3DBatchSlotData`. The package re-exports `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D`, and `PointData3D` as types. See the [API declarations](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).

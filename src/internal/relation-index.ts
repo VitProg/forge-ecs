@@ -47,7 +47,9 @@ export class RelationIndex {
     }
 
     sources(relation: symbol, targetId: number): ReadonlySet<number> | undefined {
-        return this.byRelation.get(relation)?.get(targetId);
+        const targets = this.byRelation.get(relation);
+
+        return targets?.get(targetId);
     }
 
     clear(): void {

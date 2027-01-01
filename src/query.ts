@@ -16,6 +16,7 @@ import type {
     ComponentValues,
     SelectedComponents,
 } from './query-types.js';
+
 /** Snapshot candidates are stored in a reusable buffer for their nesting depth. */
 export class Query<T extends readonly EntityTypeDef[] = readonly EntityTypeDef[]> {
     constructor(

@@ -29,13 +29,17 @@ import {
     setPixiVisual,
 } from '@forge-ecs/pixi';
 
-const Position = component(() => ({ x: 0, y: 0 }));
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
 const Selected = tag({ name: 'Selected' });
 const app = new Application();
 const world = createWorld();
 const host = document.querySelector<HTMLElement>('#canvas');
 
-if (!host) throw new Error('Missing #canvas host element.');
+if (!host) {
+    throw new Error('Missing #canvas host element.');
+}
 
 await app.init({ resizeTo: host, background: '#18202b' });
 host.appendChild(app.canvas);
@@ -63,12 +67,17 @@ world.features.add(
 );
 
 function clearSelection() {
-    world.query(all(Selected)).forEach((entity) => entity.delete(Selected));
+    world.query(all(Selected))
+        .forEach((entity) => {
+            return entity.delete(Selected);
+        });
 }
 
 world.systems.addEventReceiver(PixiSelectionRequest, (request, ecs) => {
     clearSelection();
-    ecs.resolve(request.target)?.setTag(Selected);
+    const target = ecs.resolve(request.target);
+
+    target?.setTag(Selected);
 });
 world.systems.addEventReceiver(PixiSelectionClearRequest, () => {
     clearSelection();
@@ -76,19 +85,24 @@ world.systems.addEventReceiver(PixiSelectionClearRequest, () => {
 
 world.initialize();
 
-const marker = world.newEntity().set(Position, { x: 160, y: 120 });
+const marker = world.newEntity()
+    .set(Position, { x: 160, y: 120 });
+
 setPixiVisual(marker, () => {
     const sprite = new Sprite(Texture.WHITE);
+
     sprite.anchor.set(0.5);
     sprite.width = 48;
     sprite.height = 48;
     sprite.tint = 0x66ccff;
+
     return sprite;
 });
 marker.set(PixiVisible, { visible: true });
 
 app.ticker.add((ticker) => {
     const dt = Math.min(ticker.deltaMS / 1000, 0.05);
+
     world.update(dt);
     world.render(dt);
 });
@@ -148,16 +162,16 @@ The world resource `PixiRenderContexts` contains runtime-only `PixiRenderContext
 
 ## Public API
 
-| Export                                              | Purpose                                                                                                                                                                    |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPixiFeature(options)`                        | Registers the view components, selection events, and create/sync systems. Options use typed `position`/`rotation`/`scale` bindings or the explicit `readTransform` reader. |
-| `PixiVisual`, `PixiView`, `PixiVisible`             | Components for factory data, the live entity-owned root, and optional visibility.                                                                                          |
-| `setPixiVisual(entity, create, destroy?)`           | Sets an entity's model factory and optional per-instance cleanup callback.                                                                                                 |
-| `destroyPixiView(entity)`                           | Removes a view through its normal cleanup path.                                                                                                                            |
-| `PixiSelectionRequest`, `PixiSelectionClearRequest` | Event descriptors for selecting an exact entity GID and clearing application-owned selection.                                                                              |
-| `createPixiCreateSystem`, `createPixiSyncSystem`    | Lower-level system factories for a custom ECS schedule.                                                                                                                    |
-| `createPointerSelectionGesture`                     | Shared gesture helper exported from `@forge-ecs/pixi/pointer-selection`.                                                                                                   |
-| `PixiRenderContexts`, `PixiRenderContext`, `FORGE_RENDER_CONTEXTS` | Optional runtime context resource, its 2D context type, and the shared discovery marker. |
+| Export                                                             | Purpose                                                                                                                                                                    |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPixiFeature(options)`                                       | Registers the view components, selection events, and create/sync systems. Options use typed `position`/`rotation`/`scale` bindings or the explicit `readTransform` reader. |
+| `PixiVisual`, `PixiView`, `PixiVisible`                            | Components for factory data, the live entity-owned root, and optional visibility.                                                                                          |
+| `setPixiVisual(entity, create, destroy?)`                          | Sets an entity's model factory and optional per-instance cleanup callback.                                                                                                 |
+| `destroyPixiView(entity)`                                          | Removes a view through its normal cleanup path.                                                                                                                            |
+| `PixiSelectionRequest`, `PixiSelectionClearRequest`                | Event descriptors for selecting an exact entity GID and clearing application-owned selection.                                                                              |
+| `createPixiCreateSystem`, `createPixiSyncSystem`                   | Lower-level system factories for a custom ECS schedule.                                                                                                                    |
+| `createPointerSelectionGesture`                                    | Shared gesture helper exported from `@forge-ecs/pixi/pointer-selection`.                                                                                                   |
+| `PixiRenderContexts`, `PixiRenderContext`, `FORGE_RENDER_CONTEXTS` | Optional runtime context resource, its 2D context type, and the shared discovery marker.                                                                                   |
 
 Additional exported types include `PixiFeatureOptions`, `PixiFeatureBaseOptions`, `PixiSelectionOptions`, `PixiVisualData`, `PixiViewData`, `PixiVisibleData`, `PixiSelectionRequestData`, `PixiSelectionClearRequestData`, `PixiTransform`, `PixiPosition2D`, `PixiRotation2D`, `PixiScale2D`, `PixiRenderContext`, `PixiCreationScope`, `PixiDisplayObject`, and the pointer-selection types. `Container`, `Sprite`, and `Renderer` are type-only PixiJS exports. See the [package README](https://github.com/VitProg/forge-ecs/tree/main/packages/pixi#readme) and [source declarations](https://github.com/VitProg/forge-ecs/tree/main/packages/pixi/src).
 

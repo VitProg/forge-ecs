@@ -31,9 +31,11 @@ const Position = component(() => {
 });
 const world = createWorld();
 const application = new Application();
+
 await application.init();
 document.body.appendChild(application.canvas);
 const view = new View3D({ autoResize: true });
+
 view.camera.position.set(8, 9, 12);
 view.camera.lookAt({ x: 0, y: 0, z: 0 });
 application.stage.addChild(view);
@@ -49,7 +51,9 @@ world.features.add(
 );
 world.initialize();
 
-const actor = world.newEntity().set(Position, { x: 2, y: 3 });
+const actor = world.newEntity()
+    .set(Position, { x: 2, y: 3 });
+
 setPixi3DVisual(actor, () => {
     return new Mesh3D({ geometry, material });
 });
@@ -106,7 +110,10 @@ El lease ofrece operaciones protegidas de bajo nivel `setGeometry`, `setMatrix`,
 ```ts
 const pool = createPixi3DBatchSlotPool(batch);
 const lease = pool.allocate();
-if (lease) setPixi3DBatchSlot(actor, lease);
+
+if (lease) {
+    setPixi3DBatchSlot(actor, lease);
+}
 // Mantén el pool activo mientras se usen sus slots y luego llama a pool.dispose().
 ```
 
@@ -132,14 +139,14 @@ El ejemplo de desarrollo con Vite 8 requiere Node.js 24 y escucha en `http://127
 
 ## Referencia de la API pública
 
-| Exportación                                                                                                                                        | Uso                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPixi3DFeature(options: Pixi3DFeatureOptions)`                                                                                               | Crea una feature 3D tipada, planar `plane: 'xz'` o con reader personalizado. `Pixi3DReadPose` y `Pixi3DMapPose` describen callbacks personalizados.                                                                                                |
-| `Pixi3DVisual`, `Pixi3DView`, `Pixi3DVisible`, `Pixi3DDynamic`, `Pixi3DDirty`                                                                      | Componentes y tags para fábricas, raíces runtime, visibilidad, sincronización por render y sincronización dirty única. Helpers: `setPixi3DVisual`, `setPixi3DVisible` y `markPixi3DDirty`. `setPixi3DView` instala una raíz runtime de bajo nivel. |
-| `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Fábricas de sistemas para crear raíces y sincronizar raíces directas y batch slots.                                                                                                                                                                |
-| `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Helpers de coordenadas e interpolación.                                                                                                                                                                                                            |
-| `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Descriptores de eventos de selección, contratos de payload y opciones de gesto/fondo.                                                                                                                                                              |
-| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Componente, datos, lease, allocator y API de asignación de batch slots.                                                                                                                                                                            |
+| Exportación                                                                                                                                        | Uso                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPixi3DFeature(options: Pixi3DFeatureOptions)`                                                                                               | Crea una feature 3D tipada, planar `plane: 'xz'` o con reader personalizado. `Pixi3DReadPose` y `Pixi3DMapPose` describen callbacks personalizados.                                                                                                       |
+| `Pixi3DVisual`, `Pixi3DView`, `Pixi3DVisible`, `Pixi3DDynamic`, `Pixi3DDirty`                                                                      | Componentes y tags para fábricas, raíces runtime, visibilidad, sincronización por render y sincronización dirty única. Helpers: `setPixi3DVisual`, `setPixi3DVisible` y `markPixi3DDirty`. `setPixi3DView` instala una raíz runtime de bajo nivel.        |
+| `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Fábricas de sistemas para crear raíces y sincronizar raíces directas y batch slots.                                                                                                                                                                       |
+| `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Helpers de coordenadas e interpolación.                                                                                                                                                                                                                   |
+| `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Descriptores de eventos de selección, contratos de payload y opciones de gesto/fondo.                                                                                                                                                                     |
+| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Componente, datos, lease, allocator y API de asignación de batch slots.                                                                                                                                                                                   |
 | `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Recurso runtime y contexto para integraciones que inspeccionan raíces activas, slots, el padre, renderer o view. Los contextos quedan inactivos al eliminar el recurso del mundo. `focusBounds` es un callback de cámara proporcionado por la aplicación. |
 
 Las formas de pose son `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale` y `Pixi3DWorldPosition`. Los tipos de fábrica son `Pixi3DFeatureOptions`, `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData` y `Pixi3DCreationScope`. `Pixi3DDisplayObject` equivale a `Container3D | Mesh3D`. El paquete reexporta como types `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D` y `PointData3D`. Consulta las [declaraciones de la API](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).

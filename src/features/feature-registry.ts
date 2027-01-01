@@ -1,5 +1,6 @@
 import type { World } from '../world.js';
 import type { ExactSystem } from '../systems/system-types.js';
+
 /** Hooks register globally ordered world setup passes. */
 export interface FeatureDefinition {
     readonly registerTypes?: (ecs: World) => void;

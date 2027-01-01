@@ -25,9 +25,11 @@ const Position = component(() => {
 });
 const world = createWorld();
 const application = new Application();
+
 await application.init();
 document.body.appendChild(application.canvas);
 const view = new View3D({ autoResize: true });
+
 view.camera.position.set(8, 9, 12);
 view.camera.lookAt({ x: 0, y: 0, z: 0 });
 application.stage.addChild(view);
@@ -43,7 +45,9 @@ world.features.add(
 );
 world.initialize();
 
-const actor = world.newEntity().set(Position, { x: 2, y: 3 });
+const actor = world.newEntity()
+    .set(Position, { x: 2, y: 3 });
+
 setPixi3DVisual(actor, () => {
     return new Mesh3D({ geometry, material });
 });
@@ -95,7 +99,10 @@ Lease также предоставляет защищённые низкоур�
 ```ts
 const pool = createPixi3DBatchSlotPool(batch);
 const lease = pool.allocate();
-if (lease) setPixi3DBatchSlot(actor, lease);
+
+if (lease) {
+    setPixi3DBatchSlot(actor, lease);
+}
 // Держите pool, пока slots используются, затем вызовите pool.dispose().
 ```
 
@@ -115,14 +122,14 @@ Batch hit нельзя сопоставить с ECS-сущностью чере
 
 ## Справочник публичного API
 
-| API                                                                                                                                                | Контракт                                                                                                                                                                                                            |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createPixi3DFeature(options: Pixi3DFeatureOptions)`                                                                                               | Создаёт typed 3D, planar или custom-reader feature. `Pixi3DReadPose` и `Pixi3DMapPose` описывают пользовательские callbacks.                                                                                        |
-| `Pixi3DVisual`, `Pixi3DView`, `Pixi3DVisible`, `Pixi3DDynamic`, `Pixi3DDirty`                                                                      | Компоненты и tags фабрики, runtime-root, видимости, обновления каждый render и dirty-синхронизации. Helpers: `setPixi3DVisual`, `setPixi3DVisible`, `markPixi3DDirty`; `setPixi3DView` устанавливает root напрямую. |
-| `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Низкоуровневые фабрики систем для создания roots и синхронизации roots или batch slots.                                                                                                                             |
-| `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Helpers координат и интерполяции.                                                                                                                                                                                   |
-| `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Дескрипторы событий выбора, payload и настройки жеста/фоновой цели.                                                                                                                                                 |
-| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Компонент, данные, lease, allocator и API назначения batch-slot.                                                                                                                                                    |
+| API                                                                                                                                                | Контракт                                                                                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createPixi3DFeature(options: Pixi3DFeatureOptions)`                                                                                               | Создаёт typed 3D, planar или custom-reader feature. `Pixi3DReadPose` и `Pixi3DMapPose` описывают пользовательские callbacks.                                                                                                        |
+| `Pixi3DVisual`, `Pixi3DView`, `Pixi3DVisible`, `Pixi3DDynamic`, `Pixi3DDirty`                                                                      | Компоненты и tags фабрики, runtime-root, видимости, обновления каждый render и dirty-синхронизации. Helpers: `setPixi3DVisual`, `setPixi3DVisible`, `markPixi3DDirty`; `setPixi3DView` устанавливает root напрямую.                 |
+| `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Низкоуровневые фабрики систем для создания roots и синхронизации roots или batch slots.                                                                                                                                             |
+| `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Helpers координат и интерполяции.                                                                                                                                                                                                   |
+| `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Дескрипторы событий выбора, payload и настройки жеста/фоновой цели.                                                                                                                                                                 |
+| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Компонент, данные, lease, allocator и API назначения batch-slot.                                                                                                                                                                    |
 | `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime-ресурс и контекст для интеграций с живыми корнями, batch-слотами, родителем, renderer или view. После удаления ресурса мира контексты становятся неактивными. `focusBounds` — callback камеры, предоставленный приложением. |
 
 Формы позы — `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale` и `Pixi3DWorldPosition`. Другие экспортируемые типы — `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData`, `Pixi3DCreationScope`, `Pixi3DDisplayObject` и `Pixi3DBatchSlotData`. Пакет повторно экспортирует только как types `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D` и `PointData3D`. См. [объявления API](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).

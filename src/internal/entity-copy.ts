@@ -72,9 +72,10 @@ function prepareFromStores(
                 store.def.kind === 'component'
                     ? store.copy(original)
                     : store.def.kind === 'multi'
-                      ? (original as { values(): object[] }).values().map((item) => {
-                            return store.copy(item);
-                        })
+                      ? (original as { values(): object[] }).values()
+                            .map((item) => {
+                                return store.copy(item);
+                            })
                       : store.def.kind === 'relation'
                         ? [...(original as EntityGID[])]
                         : true;
@@ -94,6 +95,7 @@ export function prepareEntityCopy(
     host: EntityCopyHost,
 ): PreparedEntityCopyValue[] {
     host.assertEntity(source);
+
     return prepareFromStores(source, selectStores(types, host), host);
 }
 
@@ -149,7 +151,9 @@ export function copyEntity(
 
     host.assertEntity(source);
     const stores = selectedStores ?? selectStores(types, host);
+
     applyEntityCopy(target, prepareFromStores(source, stores, host), host);
+
     return target;
 }
 

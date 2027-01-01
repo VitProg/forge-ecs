@@ -17,7 +17,9 @@ import { component, createWorld } from '@forge-ecs/core';
 import { Application, Sprite, Texture } from 'pixi.js';
 import { createPixiFeature, setPixiVisual } from '@forge-ecs/pixi';
 
-const Position = component(() => ({ x: 0, y: 0 }));
+const Position = component(() => {
+    return { x: 0, y: 0 };
+});
 const app = new Application();
 const world = createWorld();
 
@@ -27,17 +29,22 @@ document.body.appendChild(app.canvas);
 world.features.add(createPixiFeature({ parent: app.stage, position: Position }));
 world.initialize();
 
-const entity = world.newEntity().set(Position, { x: 120, y: 80 });
+const entity = world.newEntity()
+    .set(Position, { x: 120, y: 80 });
+
 setPixiVisual(entity, () => {
     const sprite = new Sprite(Texture.WHITE);
+
     sprite.anchor.set(0.5);
     sprite.width = 48;
     sprite.height = 48;
+
     return sprite;
 });
 
 app.ticker.add((ticker) => {
     const dt = ticker.deltaMS / 1000;
+
     world.update(dt);
     world.render(dt);
 });

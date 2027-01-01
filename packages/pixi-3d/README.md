@@ -31,9 +31,11 @@ const Position = component(() => {
 });
 const world = createWorld();
 const application = new Application();
+
 await application.init();
 document.body.appendChild(application.canvas);
 const view = new View3D({ autoResize: true });
+
 view.camera.position.set(8, 9, 12);
 view.camera.lookAt({ x: 0, y: 0, z: 0 });
 application.stage.addChild(view);
@@ -49,7 +51,9 @@ world.features.add(
 );
 world.initialize();
 
-const actor = world.newEntity().set(Position, { x: 2, y: 3 });
+const actor = world.newEntity()
+    .set(Position, { x: 2, y: 3 });
+
 setPixi3DVisual(actor, () => {
     return new Mesh3D({ geometry, material });
 });
@@ -106,7 +110,10 @@ The lease provides guarded low-level operations for `setGeometry`, `setMatrix`, 
 ```ts
 const pool = createPixi3DBatchSlotPool(batch);
 const lease = pool.allocate();
-if (lease) setPixi3DBatchSlot(actor, lease);
+
+if (lease) {
+    setPixi3DBatchSlot(actor, lease);
+}
 // Keep `pool` alive while its slots are in use, then call pool.dispose().
 ```
 
@@ -139,7 +146,7 @@ The Vite 8 development example requires Node.js 24 and listens at `http://127.0.
 | `createPixi3DCreateSystem(...)`, `createPixi3DSyncSystem(...)`, `createPixi3DBatchSyncSystem(...)`                                                 | Low-level system factories for creating direct roots, synchronizing direct roots, and synchronizing batch slots.                                                                                                                                                       |
 | `mapLogicalXYToWorldXZ`, `planarAngleToYaw`, `clampPixi3DAlpha`, `shortestYawDelta`, `interpolatePixi3DPose`                                       | Coordinate and interpolation helpers.                                                                                                                                                                                                                                  |
 | `Pixi3DSelectionRequest`, `Pixi3DSelectionClearRequest`, `Pixi3DSelectionRequestData`, `Pixi3DSelectionClearRequestData`, `Pixi3DSelectionOptions` | Selection event descriptors, payload contracts, and gesture/background configuration.                                                                                                                                                                                  |
-| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Component, data, lease, allocator, and assignment API for batch slots. Leases expose guarded geometry, matrix, visibility, snapshot, and release operations.                                                                                                            |
+| `Pixi3DBatchSlot`, `Pixi3DBatchSlotData`, `Pixi3DBatchSlotLease`, `Pixi3DBatchSlotPool`, `createPixi3DBatchSlotPool`, `setPixi3DBatchSlot`         | Component, data, lease, allocator, and assignment API for batch slots. Leases expose guarded geometry, matrix, visibility, snapshot, and release operations.                                                                                                           |
 | `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime resource and context for integrations that inspect live roots, batch slots, the parent, renderer, or view. Contexts become inactive when the world resource is removed. `focusBounds` is an application-provided camera callback.                              |
 
 Pose shapes are `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale`, and `Pixi3DWorldPosition`. The factory types are `Pixi3DFeatureOptions`, `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData`, and `Pixi3DCreationScope`. `Pixi3DDisplayObject` is `Container3D | Mesh3D`. The package re-exports `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D`, and `PointData3D` as types. See the [API declarations](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).

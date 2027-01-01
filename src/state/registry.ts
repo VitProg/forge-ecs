@@ -9,6 +9,7 @@ import type {
     StateHandle,
     StateHost,
 } from './types.js';
+
 /** State registry, library dirty barrier, and logical snapshot. */
 export class CoreState {
     private readonly nodes = new Map<symbol, StateEntry>();

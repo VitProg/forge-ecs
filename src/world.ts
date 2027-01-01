@@ -109,6 +109,7 @@ import {
     reconstructSnapshotEntityTable,
     restoreSnapshotPayload,
 } from './internal/snapshot/restore.js';
+
 export { Entity, Query };
 export { flatCodec } from './internal/snapshot/flat-codec.js';
 export * from './query-filters.js';
@@ -301,6 +302,7 @@ export class World {
         },
         addPreparedMulti: (entity, store, value) => {
             const multi = this.multi(entity, store.def as MultiDef<object>);
+
             multi.addPrepared(value);
         },
         addInverse: (store, id, targets) => {
@@ -613,6 +615,7 @@ export class World {
         const entity = this.entitySlots.create((id, generation) => {
             return new Entity(this, id, generation, this.epoch);
         });
+
         this.changedStructure();
 
         if (entries.length) {
@@ -682,9 +685,12 @@ export class World {
     getEntities(): readonly Entity[] {
         this.assertOpen();
 
-        return this.entitySlots.values().filter((entity): entity is Entity => {
-            return entity !== undefined;
-        });
+        return (
+            this.entitySlots.values()
+                .filter((entity): entity is Entity => {
+                    return entity !== undefined;
+                })
+        );
     }
 
     private entityRef(value: EntityRef, staleAllowed = false): Entity | undefined {
@@ -855,6 +861,7 @@ export class World {
 
         this.register(createSimpleStore(def, this.storeRegistry.size));
     }
+
     private register(store: Store): void {
         this.storeRegistry.register(store);
     }
@@ -1005,12 +1012,14 @@ export class World {
         ...types: readonly EntityTypeDef[]
     ): Entity {
         this.assertMutable();
+
         return copyEntityData(sourceRef, targetRef, types, this.entityCopyHost);
     }
 
     /** Clone failure releases the newly created entity. */
     clone(sourceRef: EntityRef, ...types: readonly EntityTypeDef[]): Entity {
         this.assertMutable();
+
         return cloneEntityData(this.entityRef(sourceRef)!, types, this.entityCopyHost);
     }
 
@@ -1019,8 +1028,10 @@ export class World {
         ...types: readonly EntityTypeDef[]
     ): readonly Entity[] {
         this.assertMutable();
+
         return cloneEntityBatch(values, types, this.entityCopyHost);
     }
+
     ref<T extends object>(id: number, def: ComponentDef<T>): T {
         const store = this.store(def);
         const value = store.values.get(id);
@@ -1292,7 +1303,11 @@ export class World {
             changedStructure: () => {
                 this.changedStructure();
             },
-            removeInverse: (store: Store, source: number, targets: readonly EntityGID[]) => {
+            removeInverse: (
+                store: Store,
+                source: number,
+                targets: readonly EntityGID[],
+            ) => {
                 this.removeInverse(store, source, targets);
             },
             addInverse: (store: Store, source: number, targets: readonly EntityGID[]) => {
@@ -1334,6 +1349,7 @@ export class World {
             },
         });
     }
+
     query<const F extends readonly QueryFilter[]>(
         ...filters: F
     ): Query<SelectedComponents<F>> {
@@ -1369,6 +1385,7 @@ export class World {
         if (binding.cache?.version === this.structureVersion) {
             return binding.cache;
         }
+
         const cache = buildQueryCache(
             binding,
             this.structureVersion,
@@ -1377,6 +1394,7 @@ export class World {
                 return this.entitySlots.get(id);
             },
         );
+
         this.cachedBindings.add(binding);
 
         return cache;
@@ -1403,6 +1421,7 @@ export class World {
             this.queryExecutionHost,
         );
     }
+
     /** @internal Между next нет блокировок: Reset/Load инвалидирует начатый iterator. */
     iterateQuery(
         binding: QueryBinding,
@@ -1428,6 +1447,7 @@ export class World {
             this.queryExecutionHost,
         );
     }
+
     /** @internal Column mode не создаёт numeric Ref-views и блокирует структурные операции. */
     runColumns(
         binding: QueryBinding,
@@ -1436,6 +1456,7 @@ export class World {
     ): void {
         executeColumns(binding, callback, predicate, this.queryExecutionHost);
     }
+
     /** @internal Предикат должен быть синхронным; structural mutations запрещены на время проверки. */
     testPredicate(predicate: EntityPredicate, entity: Entity): boolean {
         this.stableDepth++;
@@ -1509,6 +1530,7 @@ export class World {
     deleteResource<T>(def: ResourceDef<T>): boolean {
         return this.resources.delete(def);
     }
+
     sendEvent<T>(def: EventDef<T>, value: NoInfer<T>): void {
         this.assertOpen();
         this.invoke(() => {
@@ -1532,46 +1554,52 @@ export class World {
         this.assertSafePoint();
 
         const snapshot = createSnapshot({
-            entities: this.entitySlots.values().flatMap((entity) => {
-                return entity
-                    ? [{ id: entity.id, generation: entity.gid.generation }]
-                    : [];
-            }),
+            entities: this.entitySlots.values()
+                .flatMap((entity) => {
+                    return entity
+                        ? [{ id: entity.id, generation: entity.gid.generation }]
+                        : [];
+                }),
             generations: this.entitySlots.allGenerations(),
             stores: () => {
-                return Array.from(this.storeRegistry.values(), (store) => ({
-                    handle: store,
-                    stableId: store.def.stableId,
-                    kind: store.def.kind,
-                    has: (id: number) => {
-                        return store.values.has(id);
-                    },
-                    get: (id: number) => {
-                        return store.values.get(id);
-                    },
-                    write: (value: unknown, context: CodecContext) => {
-                        return store.write(value, context);
-                    },
-                }));
+                return Array.from(this.storeRegistry.values(), (store) => {
+                    return {
+                        handle: store,
+                        stableId: store.def.stableId,
+                        kind: store.def.kind,
+                        has: (id: number) => {
+                            return store.values.has(id);
+                        },
+                        get: (id: number) => {
+                            return store.values.get(id);
+                        },
+                        write: (value: unknown, context: CodecContext) => {
+                            return store.write(value, context);
+                        },
+                    };
+                });
             },
             resources: () => {
-                return Array.from(this.resources.values(), (entry) => ({
-                    stableId: entry.def.stableId,
-                    owned: entry.owned,
-                    write: (context: CodecContext) => {
-                        return entry.write(context);
-                    },
-                }));
+                return Array.from(this.resources.values(), (entry) => {
+                    return {
+                        stableId: entry.def.stableId,
+                        owned: entry.owned,
+                        write: (context: CodecContext) => {
+                            return entry.write(context);
+                        },
+                    };
+                });
             },
             createCodecContext: () => {
                 return this.context(
                     this.epoch,
                     new Map(
-                        this.entitySlots.values().flatMap((entity) => {
-                            return entity
-                                ? [[entity.id, entity.gid.generation] as const]
-                                : [];
-                        }),
+                        this.entitySlots.values()
+                            .flatMap((entity) => {
+                                return entity
+                                    ? [[entity.id, entity.gid.generation] as const]
+                                    : [];
+                            }),
                     ),
                 );
             },
@@ -1655,6 +1683,7 @@ export class World {
                     return new Entity(this, id, generation, entityEpoch);
                 },
             );
+
             this.entitySlots.replace(table.generations, table.entities, table.free);
 
             // Bare entities тоже меняют query membership, даже если ни одного component payload нет.

@@ -126,11 +126,12 @@ export function compileQueryFilter(
 
                     if (
                         entity &&
-                        host.neighbors(relation, entity, direction).some((next) => {
-                            return children.every((child) => {
-                                return child.test(next);
-                            });
-                        })
+                        host.neighbors(relation, entity, direction)
+                            .some((next) => {
+                                return children.every((child) => {
+                                    return child.test(next);
+                                });
+                            })
                     ) {
                         bits |= 1 << bit;
                     }

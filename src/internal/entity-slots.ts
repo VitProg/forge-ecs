@@ -38,6 +38,7 @@ export class EntitySlots {
 
         const generation = this.generations[id]!;
         const entity = createEntity(id, generation);
+
         this.entities[id] = entity;
 
         return entity;

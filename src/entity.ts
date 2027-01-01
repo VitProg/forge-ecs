@@ -13,6 +13,7 @@ import type {
 } from './query-filters.js';
 import type { MultiValue } from './multi.js';
 import type { World } from './world.js';
+
 /** A wrapper is never reused for another lifetime. */
 export class Entity {
     readonly id: number;

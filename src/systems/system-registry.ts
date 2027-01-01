@@ -14,6 +14,7 @@ import {
     type SystemPhase,
     type SystemRegistrationInfo,
 } from './system-types.js';
+
 type Phase = SystemPhase;
 type ExecutionObserver = (entry: SystemExecutionObservation) => void;
 

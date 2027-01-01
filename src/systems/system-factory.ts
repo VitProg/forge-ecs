@@ -13,6 +13,7 @@ import {
     type SystemFunction,
     type SystemMetadata,
 } from './system-types.js';
+
 /** Creates a stateful descriptor whose context is isolated for every registration. */
 export function createSystem<Context extends object, S extends SystemDefinition<Context>>(
     definition: ExactSystem<S, SystemDefinition<Context>>,

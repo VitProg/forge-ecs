@@ -1,5 +1,10 @@
 import type { ComponentDef } from '../descriptors.js';
-import type { ComponentEntries, ComponentToken, EntityRef, EntityTypeDef } from '../query-filters.js';
+import type {
+    ComponentEntries,
+    ComponentToken,
+    EntityRef,
+    EntityTypeDef,
+} from '../query-filters.js';
 import type { Entity } from '../entity.js';
 import type { NumericRecord, NumericSchema } from '../numeric.js';
 import type { Store } from '../world-internal.js';
@@ -127,7 +132,7 @@ export function runDestroyEntities(
 export function runSetMany<const D extends readonly ComponentToken[]>(
     host: SetManyHost,
     entity: Entity,
-    entries: ComponentEntries<D>
+    entries: ComponentEntries<D>,
 ): void {
     host.assertMutable();
     host.assertEntity(entity);

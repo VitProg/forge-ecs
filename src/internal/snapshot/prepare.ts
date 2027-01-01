@@ -74,6 +74,7 @@ function prepareEntityValue<Store, Resource>(
     seen.add(entry.type);
 
     const store = host.resolveStore(entry.type);
+
     if (!store) {
         throw new Error('Unknown snapshot component');
     }
@@ -151,6 +152,7 @@ export function prepareSnapshotLoad<Store, Resource>(
         resourceIds.add(value.type);
 
         const resource = host.resolveOwnedResource(value.type);
+
         if (!resource) {
             throw new Error('Unknown resource snapshot');
         }
