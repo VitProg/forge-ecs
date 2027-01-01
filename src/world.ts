@@ -39,6 +39,7 @@ import {
     traverseGraph,
 } from './internal/graph-traversal.js';
 import { buildQueryCache, matchesQueryBinding } from './internal/query-cache.js';
+import { compileQueryFilter } from './internal/query-filter-compiler.js';
 import type {
     BoundFilter,
     QueryBinding,
@@ -1730,181 +1731,28 @@ export class World {
 
     /** Компилирует bitmap-expression; graph masks переиспользуются до structural mutation. */
     private compileFilter(filter: QueryFilter): BoundFilter {
-        const bound = (key: string, word: (index: number) => number): BoundFilter => {
-            return {
-                key,
-                word,
-                test: (entity) => {
-                    return (word(entity.id >>> 5) & (1 << (entity.id & 31))) !== 0;
-                },
-            };
-        };
-
-        if (filter.mode === 'all' || filter.mode === 'none' || filter.mode === 'any') {
-            const stores = filter.types.map((def) => {
+        return compileQueryFilter(filter, {
+            identity: this.identity,
+            getStore: (def) => {
                 return this.store(def);
-            });
-            const mode = filter.mode;
-
-            return bound(
-                `${mode}[${stores
-                    .map((store) => {
-                        return store.index;
-                    })
-                    .join(',')}]`,
-                (index) => {
-                    let bits = mode === 'any' ? 0 : -1;
-
-                    for (const store of stores) {
-                        const value = store.bits[index] ?? 0;
-
-                        if (mode === 'any') {
-                            bits |= value;
-                        } else {
-                            bits &= mode === 'none' ? ~value : value;
-                        }
-                    }
-
-                    return bits;
-                },
-            );
-        }
-
-        if (filter.mode === 'and' || filter.mode === 'or') {
-            const children = filter.filters.map((child) => {
-                return this.compileFilter(child);
-            });
-            const mode = filter.mode;
-
-            return bound(
-                `${mode}(${children
-                    .map((child) => {
-                        return child.key;
-                    })
-                    .join(';')})`,
-                (index) => {
-                    let bits = mode === 'and' ? -1 : 0;
-
-                    for (const child of children) {
-                        if (mode === 'and') {
-                            bits &= child.word(index);
-                        } else {
-                            bits |= child.word(index);
-                        }
-                    }
-
-                    return bits;
-                },
-            );
-        }
-
-        if (filter.mode === 'not') {
-            const child = this.compileFilter(filter.filter);
-
-            return bound(`not(${child.key})`, (index) => {
-                return ~child.word(index);
-            });
-        }
-
-        if (!('relation' in filter) || filter.relation.kind !== 'relation') {
-            throw new TypeError('Invalid query filter');
-        }
-
-        const relation = filter.relation;
-        const store = this.store(relation);
-
-        if (filter.mode === 'with-target' || filter.mode === 'with-source') {
-            const children = filter.filters.map((child) => {
-                return this.compileFilter(child);
-            });
-            const direction = filter.mode === 'with-target' ? 'outgoing' : 'incoming';
-
-            return bound(
-                `${filter.mode}:${store.index}(${children
-                    .map((child) => {
-                        return child.key;
-                    })
-                    .join(';')})`,
-                (index) => {
-                    let bits = 0;
-
-                    for (let bit = 0; bit < 32; bit++) {
-                        const entity = this.entities[index * 32 + bit];
-
-                        if (
-                            entity &&
-                            this.neighbors(relation, entity, direction)
-                                .some((next) => {
-                                    return children.every((child) => {
-                                        return child.test(next);
-                                    });
-                                })
-                        ) {
-                            bits |= 1 << bit;
-                        }
-                    }
-
-                    return bits;
-                },
-            );
-        }
-
-        if (!('target' in filter)) {
-            throw new TypeError('Invalid relation filter');
-        }
-
-        const gid = filter.target instanceof Entity ? filter.target.gid : filter.target;
-
-        if (gid.world !== this.identity) {
-            throw new Error('Foreign graph query endpoint');
-        }
-
-        const direct = filter.mode === 'related-to' || filter.mode === 'related-from';
-        const config = normalizeGraphOptions(filter.options);
-        const maxDepth = direct ? 1 : config.maxDepth;
-        const direction =
-            filter.mode === 'related-to' || filter.mode === 'reachable-to'
-                ? 'incoming'
-                : 'outgoing';
-        let version = -1;
-        let bits = new Uint32Array(0);
-        const refresh = (): void => {
-            if (version === this.structureVersion) {
-                return;
-            }
-
-            bits = new Uint32Array(Math.ceil(this.entities.length / 32));
-
-            const root = this.resolve(gid);
-
-            if (root) {
-                for (const entity of traverseGraph(
-                    root,
-                    direction,
-                    maxDepth,
-                    !direct && config.includeStart,
-                    (current, nextDirection) => {
-                        return this.neighbors(relation, current, nextDirection);
-                    },
-                    true,
-                )) {
-                    bits[entity.id >>> 5]! |= 1 << (entity.id & 31);
-                }
-            }
-
-            version = this.structureVersion;
-        };
-
-        return bound(
-            `${filter.mode}:${store.index}:${gid.epoch}:${gid.id}:${gid.generation}:${maxDepth}:${!direct && config.includeStart}`,
-            (index) => {
-                refresh();
-
-                return bits[index] ?? 0;
             },
-        );
+            getEntity: (id) => {
+                return this.entities[id];
+            },
+            getEntityCount: () => {
+                return this.entities.length;
+            },
+            resolve: (gid) => {
+                return this.resolve(gid);
+            },
+            getStructureVersion: () => {
+                return this.structureVersion;
+            },
+            neighbors: (def, entity, direction) => {
+                return this.neighbors(def, entity, direction);
+            },
+        });
     }
-
     query<const F extends readonly QueryFilter[]>(
         ...filters: F
     ): Query<SelectedComponents<F>> {
