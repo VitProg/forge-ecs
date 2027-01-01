@@ -150,3 +150,9 @@ The Vite 8 development example requires Node.js 24 and listens at `http://127.0.
 | `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime resource and context for integrations that inspect live roots, batch slots, the parent, renderer, or view. Contexts become inactive when the world resource is removed. `focusBounds` is an application-provided camera callback.                              |
 
 Pose shapes are `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale`, and `Pixi3DWorldPosition`. The factory types are `Pixi3DFeatureOptions`, `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData`, and `Pixi3DCreationScope`. `Pixi3DDisplayObject` is `Container3D | Mesh3D`. The package re-exports `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D`, and `PointData3D` as types. See the [API declarations](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).
+
+## Optional diagnostic highlighting
+
+The feature exposes a lazy `createInspectionHighlight` callback in its render context. Custom render contexts can use `createPixi3DInspectionHighlight(parent)` to create the same session-owned controller. Call `update` with a direct node or a current batch-slot lease, then `clear` or `dispose` when inspection ends.
+
+The outline uses depth-tested, expanded geometry and a soft outer layer. It shares source geometry without changing gameplay materials. Flat, deformed, billboarded, sheared, or unsupported direct materials fall back to the caller's screen-space highlight when `update` returns false.

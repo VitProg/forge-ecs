@@ -11,10 +11,28 @@ import type {
     Pixi3DReadPose,
 } from './index.js';
 
+/** A diagnostic target with either a direct scene root or one leased batch slot. */
+export type Pixi3DInspectionTarget =
+    | { readonly kind: 'node'; readonly node: Container3D }
+    | { readonly kind: 'slot'; readonly lease: Pixi3DBatchSlotLease };
+
+/** Session-owned, optional diagnostic rendering. No gameplay resources are owned. */
+export interface Pixi3DInspectionHighlight {
+    /** Updates the current target. False means the caller should use its fallback. */
+    update(target: Pixi3DInspectionTarget): boolean;
+    /** Removes diagnostic scene nodes. */
+    clear(): void;
+    /** Releases diagnostic resources. Safe to call more than once. */
+    dispose(): void;
+    /** Identifies diagnostic nodes that must be excluded from inspection. */
+    owns(node: Container3D): boolean;
+}
+
 /** Runtime context of a world-owned 3D rendering feature. */
 export interface Pixi3DRenderContext {
     readonly kind: 'pixi-3d';
     readonly parent: Container3D;
+    readonly createInspectionHighlight?: () => Promise<Pixi3DInspectionHighlight>;
     readonly focusBounds?: (bounds: Pixi3DBounds) => void;
     readonly view?: View3D;
     readonly renderer?: Renderer;

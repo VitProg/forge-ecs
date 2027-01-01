@@ -150,3 +150,9 @@ corepack pnpm --filter @forge-ecs/pixi-3d example:browser
 | `Pixi3DRenderContexts`, `Pixi3DRenderContext`, `Pixi3DBounds`                                                                                      | Runtime-ресурс и контекст для интеграций, которым нужны живые корни, batch-слоты, родитель, renderer или view. После удаления ресурса мира контексты становятся неактивными. `focusBounds` — callback камеры, предоставленный приложением.  |
 
 Формы позы — `Pixi3DPose`, `Pixi3DQuaternion`, `Pixi3DPosition`, `Pixi3DPlanarPosition`, `Pixi3DEulerRotation`, `Pixi3DPlanarRotation`, `Pixi3DScaleComponent`, `Pixi3DScale` и `Pixi3DWorldPosition`. Типы фабрики — `Pixi3DFeatureOptions`, `Pixi3DVisualData`, `Pixi3DViewData`, `Pixi3DVisibleData` и `Pixi3DCreationScope`. `Pixi3DDisplayObject` означает `Container3D | Mesh3D`. Пакет повторно экспортирует только как types `BatchedMesh3D`, `Container3D`, `Destroy3DOptions`, `Matrix4`, `Mesh3D` и `PointData3D`. См. [объявления API](https://github.com/VitProg/forge-ecs/blob/main/packages/pixi-3d/src/index.ts).
+
+## Необязательная подсветка диагностики
+
+Контекст рендера предоставляет ленивый callback `createInspectionHighlight`. Для собственного контекста можно вызвать `createPixi3DInspectionHighlight(parent)`. Передавайте в `update` узел или актуальную аренду batch-слота, затем вызывайте `clear` или `dispose` после инспекции.
+
+Контур использует расширенную геометрию с проверкой глубины и мягким внешним слоем. Геометрия остаётся общей, игровые материалы не изменяются. Для плоской, деформированной, billboard-геометрии, сдвига осей и неподдерживаемых материалов прямых узлов `update` возвращает false, позволяя показать экранную подсветку.
