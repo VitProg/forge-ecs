@@ -46,6 +46,7 @@ export async function createPixi3DInspectionHighlight(
     parent: Container3D,
 ): Promise<Pixi3DInspectionHighlight> {
     const { createInspectionHighlight } = await import('./inspection-highlight.js');
+
     return createInspectionHighlight(parent);
 }
 
@@ -969,8 +970,9 @@ export function createPixi3DFeature(options: Pixi3DFeatureOptions<any, any, any>
         registerServices(world) {
             const context: Pixi3DRenderContext = {
                 kind: 'pixi-3d',
-                createInspectionHighlight: () =>
-                    createPixi3DInspectionHighlight(options.parent),
+                createInspectionHighlight: () => {
+                    return createPixi3DInspectionHighlight(options.parent);
+                },
                 parent: options.parent,
                 readPose,
                 getAlpha,

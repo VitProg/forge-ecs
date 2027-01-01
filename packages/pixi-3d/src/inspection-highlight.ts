@@ -37,9 +37,11 @@ export function createInspectionHighlight(
             alpha,
             alphaMode: 'blend',
         });
+
         material.state.cullMode = 'front';
         material.state.depthTest = true;
         material.state.depthMask = false;
+
         return material;
     });
     let disposed = false;
@@ -49,8 +51,12 @@ export function createInspectionHighlight(
     function clear(): void {
         if (!root.destroyed) {
             root.removeFromParent();
-            for (const mesh of root.removeChildren()) mesh.destroy({ children: true });
+
+            for (const mesh of root.removeChildren()) {
+                mesh.destroy({ children: true });
+            }
         }
+
         sources = [];
         shells = [];
     }
@@ -59,14 +65,17 @@ export function createInspectionHighlight(
         if (target.kind === 'slot') {
             const snapshot = target.lease.readSnapshot();
             const slot = target.lease.batch.items[target.lease.index];
+
             if (
                 !snapshot?.visible ||
                 !snapshot.geometry ||
                 !slot ||
                 slot.billboardMode !== 'none' ||
                 snapshot.geometry.morphTargetCount
-            )
+            ) {
                 return null;
+            }
+
             return [
                 {
                     identity: target.lease,
@@ -77,20 +86,32 @@ export function createInspectionHighlight(
                 },
             ];
         }
+
         const result: Source[] = [];
         const stack = [target.node];
         const seen = new Set<Container3D>();
+
         while (stack.length) {
             const node = stack.pop()!;
-            if (node === root || seen.has(node) || node.destroyed || !node.visible)
+
+            if (node === root || seen.has(node) || node.destroyed || !node.visible) {
                 continue;
+            }
+
             seen.add(node);
-            if (seen.size > 4096 || node instanceof BatchedMesh3D) return null;
+
+            if (seen.size > 4096 || node instanceof BatchedMesh3D) {
+                return null;
+            }
+
             if (node instanceof Mesh3D) {
                 const material = node.material;
                 const standard = [FlatMaterial, Material3D, PhongMaterial].some(
-                    (type) => material.constructor === type,
+                    (type) => {
+                        return material.constructor === type;
+                    },
                 );
+
                 if (
                     !standard ||
                     material.alphaMode !== 'opaque' ||
@@ -100,28 +121,36 @@ export function createInspectionHighlight(
                     node.weights ||
                     node.geometry.morphTargetCount ||
                     node.billboardMode !== 'none'
-                )
+                ) {
                     return null;
-                if (result.length >= 128) return null;
+                }
+
+                if (result.length >= 128) {
+                    return null;
+                }
+
                 result.push({
                     identity: node,
                     geometry: node.geometry,
                     world: node.getGlobalTransform(),
                 });
             }
+
             stack.push(...node.children);
         }
+
         return result.length ? result : null;
     }
 
-    const position = new Vector3(),
-        scale = new Vector3(),
-        rotation = new Quaternion();
-    const inverse = new Matrix4(),
-        local = new Matrix4(),
-        rebuilt = new Matrix4();
-    const offset = new Matrix4(),
-        expansion = new Matrix4();
+    const position = new Vector3();
+    const scale = new Vector3();
+    const rotation = new Quaternion();
+    const inverse = new Matrix4();
+    const local = new Matrix4();
+    const rebuilt = new Matrix4();
+    const offset = new Matrix4();
+    const expansion = new Matrix4();
+
     function place(mesh: Mesh3D, source: Source, factor: number): boolean {
         const bounds = source.geometry.bounds3D;
         const extent = [
@@ -129,62 +158,91 @@ export function createInspectionHighlight(
             bounds.max.y - bounds.min.y,
             bounds.max.z - bounds.min.z,
         ];
-        if (!extent.every((value) => Number.isFinite(value) && value > 1e-8))
+
+        if (
+            !extent.every((value) => {
+                return Number.isFinite(value) && value > 1e-8;
+            })
+        ) {
             return false;
+        }
+
         const center = {
             x: (bounds.min.x + bounds.max.x) / 2,
             y: (bounds.min.y + bounds.max.y) / 2,
             z: (bounds.min.z + bounds.max.z) / 2,
         };
-        if (![center.x, center.y, center.z].every(Number.isFinite)) return false;
-        local.copyFrom(inverse).append(source.world)
+
+        if (![center.x, center.y, center.z].every(Number.isFinite)) {
+            return false;
+        }
+
+        local.copyFrom(inverse)
+            .append(source.world)
             .append(offset.makeTranslation(center.x, center.y, center.z))
             .append(expansion.makeScale(factor, factor, factor))
             .append(offset.makeTranslation(-center.x, -center.y, -center.z));
+
         if (
-            !Array.from(local.elements).every(Number.isFinite) ||
+            !Array.from(local.elements)
+                .every(Number.isFinite) ||
             Math.abs(local.determinant()) < 1e-10
-        )
+        ) {
             return false;
+        }
+
         local.decompose(position, rotation, scale);
         rebuilt.compose(position, rotation, scale);
+
         // A TRS scene node cannot represent shear exactly.
         if (
-            local.elements.some(
-                (value, i) =>
+            local.elements.some((value, i) => {
+                return (
                     Math.abs(value - rebuilt.elements[i]!) >
-                    1e-4 * Math.max(1, Math.abs(value)),
-            )
-        )
+                    1e-4 * Math.max(1, Math.abs(value))
+                );
+            })
+        ) {
             return false;
+        }
+
         mesh.position.set(position.x, position.y, position.z);
         mesh.quaternion = rotation;
         mesh.scale.set(scale.x, scale.y, scale.z);
+
         return true;
     }
 
     return {
         update(target) {
-            if (disposed || parent.destroyed) return false;
+            if (disposed || parent.destroyed) {
+                return false;
+            }
+
             try {
                 const next = collect(target);
+
                 if (!next) {
                     clear();
+
                     return false;
                 }
+
                 inverse.getInverse(parent.getGlobalTransform(), true);
+
                 if (
                     next.length !== sources.length ||
-                    next.some(
-                        (s, i) =>
+                    next.some((s, i) => {
+                        return (
                             s.identity !== sources[i]?.identity ||
-                            s.geometry !== sources[i]?.geometry,
-                    )
+                            s.geometry !== sources[i]?.geometry
+                        );
+                    })
                 ) {
                     clear();
                     sources = next;
-                    shells = next.map((source) =>
-                        layers.map((_, i) => {
+                    shells = next.map((source) => {
+                        return layers.map((_, i) => {
                             const mesh = new Mesh3D({
                                 geometry: source.geometry,
                                 material: materials[i]!,
@@ -194,35 +252,56 @@ export function createInspectionHighlight(
                                 eventMode: 'none',
                                 renderOrder: i + 1,
                             });
+
                             root.addChild(mesh);
+
                             return mesh;
-                        }),
-                    );
+                        });
+                    });
                 }
+
                 for (let i = 0; i < next.length; i++) {
                     for (let j = 0; j < layers.length; j++) {
                         if (!place(shells[i]![j]!, next[i]!, layers[j]!.scale)) {
                             clear();
+
                             return false;
                         }
                     }
                 }
-                if (root.parent !== parent) parent.addChild(root);
+
+                if (root.parent !== parent) {
+                    parent.addChild(root);
+                }
+
                 sources = next;
+
                 return true;
             } catch {
                 clear();
+
                 return false;
             }
         },
         clear,
         dispose() {
-            if (disposed) return;
+            if (disposed) {
+                return;
+            }
+
             disposed = true;
             clear();
-            if (!root.destroyed) root.destroy({ children: true });
-            for (const material of materials) material.destroy();
+
+            if (!root.destroyed) {
+                root.destroy({ children: true });
+            }
+
+            for (const material of materials) {
+                material.destroy();
+            }
         },
-        owns: (node) => node === root,
+        owns: (node) => {
+            return node === root;
+        },
     };
 }
