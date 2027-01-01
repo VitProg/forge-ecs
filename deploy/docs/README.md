@@ -52,7 +52,8 @@ that mount. The supplied include expects that mount at `/srv/sites/forge-ecs`.
    actual 404 responses, scene controls and DevTools renderer discovery.
 7. Remove superseded releases only after acceptance, retaining `previous`.
 
-The include resolves clean documentation URLs, redirects standalone demo entry
+The include resolves clean documentation URLs and canonicalizes trailing slashes
+while preserving query parameters. It redirects standalone demo entry
 URLs to `/showcase/...`, and continues serving versioned native modules under
 `/demos/.../native/...`. HTML is revalidated; fingerprinted assets are immutable.
 Missing assets are checked in `previous`, keeping already-open pages functional.
