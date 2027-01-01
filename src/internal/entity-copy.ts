@@ -27,6 +27,8 @@ export interface EntityCopyHost {
 
     isAlive(gid: EntityGID): boolean;
 
+    ensureMulti(entity: Entity, store: Store): void;
+
     addPreparedMulti(entity: Entity, store: Store, value: object): void;
 
     addInverse(store: Store, id: number, targets: EntityGID[]): void;
@@ -106,6 +108,8 @@ export function applyEntityCopy(
         host.deleteStore(target.id, store);
 
         if (store.def.kind === 'multi') {
+            host.ensureMulti(target, store);
+
             for (const item of value as object[]) {
                 host.addPreparedMulti(target, store, item);
             }
