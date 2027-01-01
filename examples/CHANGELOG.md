@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Update Settlement documentation with revised construction costs, resident housing and recurring ship voyages.
+- Update Settlement documentation for the coastal port and pier, 105-second off-map voyages, residents entering homes and housing construction priority.
 - Document the separate [Settlement showcase](https://forge-ecs.vikbite.eu/showcase/settlement), which combines GOAP, Path Finding, Jobs, Inventory, and Grid in an interactive simulation. Its source and runnable browser build live in the separate `forge-ecs-settlement` repository and are not included in `@forge-ecs/examples`.
 
 ## 0.2.0

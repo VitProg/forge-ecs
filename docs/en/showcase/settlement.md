@@ -24,11 +24,11 @@ The demo uses [Jobs](../jobs.md) to track orders and worker assignments. [Invent
 
 The panel reads [State](../16-state.md) sections and reacts to change events. Pausing stops simulation time; selecting a unit or building still updates its details.
 
-The settlement starts with eight homeless workers. It builds two houses with ten places each. Residents are assigned to ready houses and return home when idle. Each occupied house with a free place adds a resident after a seed-based interval of 180–300 simulation seconds. The five patrol members are trained from existing residents and retain their homes.
+The settlement starts with eight homeless workers. It builds two houses with ten places each. After the furnace, housing takes priority over the bridge and armory. Residents are assigned to ready houses, walk to their doors and enter when idle. They leave home when assigned work. Each occupied house with a free place adds a resident after a seed-based interval of 180–300 simulation seconds. The five patrol members are trained from existing residents and retain their homes.
 
 Construction costs in wood and stone are respectively stockpile 7/0, furnace 3/1, bridge 4/0, quarry 4/1, armory 5/3, barracks 13/7, each house 6/2, port 12/5 and ship 24/12. Workers mark out each site, carry one unit per trip and build after the full delivery. The bridge opens the eastern island.
 
-The port follows the barracks and the ship follows the port. Once built, the ship repeatedly departs, sails to the map edge and returns to dock. Select the ship or port to inspect voyage status and completed voyages.
+The port is built on a coastal footprint spanning land and water, with a shore building and a pier. It follows the barracks, and the ship follows the port. Ship construction waits for the five patrol members to be trained. Once launched, the ship sails beyond the visible map, stays away for 105 simulation seconds and returns to the pier. Select the ship or port to inspect voyage status and completed voyages.
 
 Wood cutting takes 5 simulation seconds, stone extraction 6 and equipment crafting 8. Construction takes 10–24 seconds depending on the building. Training takes 15 seconds per patrol member. Travel and delivery add time.
 

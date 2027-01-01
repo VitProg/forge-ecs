@@ -24,11 +24,11 @@ En la demo, [Jobs](../jobs.md) registra los encargos y las asignaciones de traba
 
 El panel lee las secciones de [State](../16-state.md) y responde a eventos de cambio. La pausa detiene el tiempo de simulación, mientras que seleccionar una unidad o un edificio sigue actualizando sus detalles.
 
-Al principio hay ocho trabajadores sin vivienda. El asentamiento construye dos casas con diez plazas cada una. Los residentes reciben una plaza cuando la casa está lista y vuelven a ella cuando están libres. En una casa habitada con plazas libres nace un residente tras un intervalo determinista de 180–300 segundos de simulación. Los cinco patrulleros se entrenan entre los residentes y conservan su vivienda.
+Al principio hay ocho trabajadores sin vivienda. El asentamiento construye dos casas con diez plazas cada una. Después del horno, las viviendas tienen prioridad sobre el puente y la armería. Los residentes reciben una plaza en las casas listas, caminan hasta la puerta y entran cuando están libres. Salen cuando se les asigna un trabajo. En una casa habitada con plazas libres nace un residente tras un intervalo determinista de 180–300 segundos de simulación. Los cinco patrulleros se entrenan entre los residentes y conservan su vivienda.
 
 Los costes en madera y piedra, respectivamente, son almacén 7/0, horno 3/1, puente 4/0, cantera 4/1, armería 5/3, cuartel 13/7, cada casa 6/2, puerto 12/5 y barco 24/12. Los trabajadores marcan la obra, llevan una unidad por viaje y construyen tras completar la entrega. El puente abre el paso a la isla oriental.
 
-El puerto se construye después del cuartel y el barco después del puerto. Una vez listo, el barco sale hacia el borde del mapa y vuelve al muelle repetidamente. Selecciona el barco o el puerto para consultar el estado del viaje y los viajes completados.
+El puerto ocupa celdas de tierra y agua e incluye un edificio costero y un muelle. Se construye después del cuartel y el barco después del puerto y del entrenamiento de cinco patrulleros. El barco sale del mapa visible, permanece fuera durante 105 segundos de simulación y vuelve al muelle. Selecciona el barco o el puerto para consultar el estado del viaje y los viajes completados.
 
 Talar madera lleva 5 segundos de simulación, extraer piedra 6 y fabricar equipo 8. La construcción dura entre 10 y 24 segundos según el edificio. Cada patrullero tarda 15 segundos en entrenarse. Los desplazamientos y las entregas requieren tiempo adicional.
 
