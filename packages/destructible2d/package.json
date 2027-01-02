@@ -1,0 +1,58 @@
+{
+    "name": "@forge-ecs/destructible2d",
+    "version": "0.1.0",
+    "private": false,
+    "type": "module",
+    "author": "VitProg",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/VitProg/forge-ecs.git",
+        "directory": "packages/destructible2d"
+    },
+    "homepage": "https://forge-ecs.vikbite.eu/",
+    "bugs": {
+        "url": "https://github.com/VitProg/forge-ecs/issues"
+    },
+    "keywords": [
+        "ecs",
+        "destruction",
+        "geometry",
+        "2d",
+        "fragments"
+    ],
+    "description": "Backend-neutral staged 2D destruction queue and fragment contracts",
+    "license": "MIT",
+    "exports": {
+        ".": {
+            "types": "./dist/src/index.d.ts",
+            "import": "./dist/src/index.js"
+        }
+    },
+    "files": [
+        "dist/src",
+        "examples",
+        "README.md",
+        "README.ru.md",
+        "README.es.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json",
+        "test": "npm run build && node --test test/*.test.mjs",
+        "example": "npm run build && node examples/headless.mjs",
+        "prepack": "npm run build"
+    },
+    "peerDependencies": {
+        "@forge-geometry2d/core": "^0.1.0"
+    },
+    "devDependencies": {
+        "@forge-geometry2d/core": "workspace:^"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "publishConfig": {
+        "access": "public",
+        "provenance": true
+    }
+}

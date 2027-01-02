@@ -27,18 +27,15 @@ export function prepare(root, config, selection, from) {
 
         const version = requested || bump(item.manifest.version);
 
+        if (!/^\d+\.\d+\.\d+$/u.test(version)) {
+            throw Error('Choose a new stable version');
+        }
+
+        const comparison = compareStableVersions(version, item.manifest.version);
+
         if (
-            !/^\d+\.\d+\.\d+$/u.test(version) ||
-            version.split('.')
-                .reduce((n, part, index) => {
-                    return (
-                        n ||
-                        Math.sign(
-                            Number(part) -
-                                Number(item.manifest.version.split('.')[index]),
-                        )
-                    );
-                }, 0) <= 0
+            comparison < 0 ||
+            (comparison === 0 && !isInitialRelease(root, item, version, from))
         ) {
             throw Error('Choose a new stable version');
         }
@@ -168,6 +165,62 @@ export function prepare(root, config, selection, from) {
     });
 
     return planFile;
+}
+
+function compareStableVersions(left, right) {
+    const a = left.split('.').map(Number);
+    const b = right.split('.').map(Number);
+
+    for (let index = 0; index < 3; index += 1) {
+        if (a[index] !== b[index]) return Math.sign(a[index] - b[index]);
+    }
+
+    return 0;
+}
+
+function isInitialRelease(root, item, version, from) {
+    if (!from) {
+        throw Error(
+            'An initial release at the current manifest version requires --from=<base commit/tag>',
+        );
+    }
+
+    const baseline = run('git', ['rev-parse', '--verify', from + '^{commit}'], {
+        cwd: root,
+    });
+    const manifestAtBaseline = item.dir + '/package.json';
+
+    try {
+        run('git', ['cat-file', '-e', baseline + ':' + manifestAtBaseline], {
+            cwd: root,
+        });
+        throw Error(
+            'The package already existed at the selected baseline; choose a newer stable version',
+        );
+    } catch (error) {
+        if (error.message.includes('already existed at the selected baseline'))
+            throw error;
+    }
+
+    try {
+        run('npm', ['view', item.manifest.name + '@' + version, 'version', '--json'], {
+            cwd: root,
+            timeout: 30000,
+        });
+    } catch (error) {
+        const output = error.output || error.message;
+
+        if (/\bE404\b|\b404 Not Found\b/iu.test(output)) return true;
+
+        throw Error(
+            'Cannot verify that the initial release version is absent from npm for ' +
+                item.manifest.name,
+        );
+    }
+
+    throw Error(
+        'The initial release version is already present on npm for ' + item.manifest.name,
+    );
 }
 
 export function loadPlan(file, root, config) {

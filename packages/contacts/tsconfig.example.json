@@ -1,0 +1,17 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "outDir": "dist",
+        "declaration": false,
+        "declarationMap": false,
+        "sourceMap": false,
+        "skipLibCheck": true
+    },
+    "include": [
+        "examples/headless.ts",
+        "examples/ecs-synthetic.ts",
+        "examples/browser/main.ts"
+    ],
+    "exclude": ["dist", "node_modules"]
+}
