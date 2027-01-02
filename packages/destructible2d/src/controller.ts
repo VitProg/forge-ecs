@@ -7,7 +7,7 @@ import {
     type Polygon2,
     type PolygonSet,
     type Triangle2,
-} from '@forge-geometry2d/core';
+} from '@forge-ecs/geometry2d';
 import type {
     DestructionApplyFailureReason,
     DestructionApplyResult,

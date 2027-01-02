@@ -4,7 +4,7 @@ import type {
     PolygonSet,
     Point2,
     Triangle2,
-} from '@forge-geometry2d/core';
+} from '@forge-ecs/geometry2d';
 
 /** Exact transport identity compatible with Core EntityGID without importing Core at runtime. */
 export interface DestructionGid {

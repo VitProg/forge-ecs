@@ -63,11 +63,11 @@
         }
     },
     "devDependencies": {
-        "@forge-ecs/core": "workspace:^",
-        "@forge-ecs/spatial": "workspace:^",
-        "@forge-ecs/pixi": "workspace:^",
         "pixi.js": "8.24.0",
-        "vite": "8.4.6"
+        "vite": "8.4.6",
+        "@forge-ecs/core": "^0.5.4",
+        "@forge-ecs/pixi": "^0.2.1",
+        "@forge-ecs/spatial": "^0.2.0"
     },
     "description": "Backend-neutral contact tracking with optional ForgeECS 2D adapters",
     "files": [

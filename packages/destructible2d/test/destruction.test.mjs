@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createPolygonSet } from '@forge-geometry2d/core';
-import { Clipper2WasmEarcutBackend } from '@forge-geometry2d/core/clipper2wasm';
+import { createPolygonSet } from '@forge-ecs/geometry2d';
+import { Clipper2WasmEarcutBackend } from '@forge-ecs/geometry2d/clipper2wasm';
 import { DestructionController } from '../dist/src/index.js';
 
 test('stages split atomically, acknowledges fresh identities, and accepts a later child cut', async () => {

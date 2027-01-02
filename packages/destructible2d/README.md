@@ -7,14 +7,14 @@ This package owns no ForgeECS World, Rapier body, renderer, score, damage policy
 ## Install
 
 ```sh
-npm install @forge-ecs/destructible2d@0.1.0 @forge-geometry2d/core@0.1.0
+npm install @forge-ecs/destructible2d@0.1.0 @forge-ecs/geometry2d@0.1.0
 ```
 
 ## Stage and acknowledge a split
 
 ```ts
-import { createPolygonSet } from '@forge-geometry2d/core';
-import { Clipper2WasmEarcutBackend } from '@forge-geometry2d/core/clipper2wasm';
+import { createPolygonSet } from '@forge-ecs/geometry2d';
+import { Clipper2WasmEarcutBackend } from '@forge-ecs/geometry2d/clipper2wasm';
 import { DestructionController } from '@forge-ecs/destructible2d';
 
 const geometry = await Clipper2WasmEarcutBackend.create({ unitsPerUnit: 1000 });

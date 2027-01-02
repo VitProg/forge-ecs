@@ -1,7 +1,7 @@
-import { createPolygonSet } from '@forge-geometry2d/core';
+import { createPolygonSet } from '@forge-ecs/geometry2d';
 import { DestructionController } from '../dist/src/index.js';
 
-const backendModule = await import('@forge-geometry2d/core/clipper2wasm');
+const backendModule = await import('@forge-ecs/geometry2d/clipper2wasm');
 const backend = await backendModule.Clipper2WasmEarcutBackend.create({ unitsPerUnit: 1000 });
 const world = Symbol('headless-example-world');
 const sourceGid = Object.freeze({ world, epoch: 0, id: 1, generation: 0 });

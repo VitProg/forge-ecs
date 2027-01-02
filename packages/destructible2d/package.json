@@ -43,10 +43,10 @@
         "prepack": "npm run build"
     },
     "peerDependencies": {
-        "@forge-geometry2d/core": "^0.1.0"
+        "@forge-ecs/geometry2d": "^0.1.0"
     },
     "devDependencies": {
-        "@forge-geometry2d/core": "workspace:^"
+        "@forge-ecs/geometry2d": "^0.1.0"
     },
     "engines": {
         "node": ">=22"

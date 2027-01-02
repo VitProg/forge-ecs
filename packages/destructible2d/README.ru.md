@@ -7,7 +7,7 @@ Backend-neutral слой состояния разрушения 2D-геомет
 ## Установка
 
 ```sh
-npm install @forge-ecs/destructible2d@0.1.0 @forge-geometry2d/core@0.1.0
+npm install @forge-ecs/destructible2d@0.1.0 @forge-ecs/geometry2d@0.1.0
 ```
 
 ## Публичный API и lifecycle
